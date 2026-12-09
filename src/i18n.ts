@@ -39,6 +39,37 @@ const es = {
     { title: 'Listo', hint: 'Pasa por la barra con tu número' },
     { title: 'Recogido', hint: '¡Que aproveche!' },
   ],
+  agenda: {
+    title: 'Agenda',
+    heading: 'Próximo en la praza',
+    filter: 'Tipo de evento',
+    categories: {
+      all: 'Todo',
+      football: 'Fútbol',
+      music: 'Música',
+      special_menu: 'Comida',
+      party: 'Fiesta',
+    } as Record<string, string>,
+    loading: 'Cargando…',
+    error: 'No pudimos cargar la agenda.',
+    empty: 'No hay eventos a la vista. Vuelve pronto.',
+    missing: 'No encontramos ese evento',
+    back: '← Toda la agenda',
+    capacity: 'Aforo',
+    addToCalendar: 'Añadir al calendario',
+  },
+  pages: {
+    missing: 'Esta página aún no está publicada',
+    error: 'No pudimos cargar esta página.',
+  },
+  footer: {
+    label: 'Más del bar',
+    agenda: 'Agenda',
+    historia: 'Historia',
+    aviso: 'Aviso legal',
+    privacidad: 'Privacidad',
+    cookies: 'Cookies',
+  },
 }
 
 export type Texts = typeof es
@@ -82,6 +113,37 @@ const gl: Texts = {
     { title: 'Listo', hint: 'Pasa pola barra co teu número' },
     { title: 'Recollido', hint: 'Bo proveito!' },
   ],
+  agenda: {
+    title: 'Axenda',
+    heading: 'Próximo na praza',
+    filter: 'Tipo de evento',
+    categories: {
+      all: 'Todo',
+      football: 'Fútbol',
+      music: 'Música',
+      special_menu: 'Comida',
+      party: 'Festa',
+    } as Record<string, string>,
+    loading: 'Cargando…',
+    error: 'Non puidemos cargar a axenda.',
+    empty: 'Non hai eventos á vista. Volve pronto.',
+    missing: 'Non atopamos ese evento',
+    back: '← Toda a axenda',
+    capacity: 'Aforo',
+    addToCalendar: 'Engadir ao calendario',
+  },
+  pages: {
+    missing: 'Esta páxina aínda non está publicada',
+    error: 'Non puidemos cargar esta páxina.',
+  },
+  footer: {
+    label: 'Máis do bar',
+    agenda: 'Axenda',
+    historia: 'Historia',
+    aviso: 'Aviso legal',
+    privacidad: 'Privacidade',
+    cookies: 'Cookies',
+  },
 }
 
 export const TEXTS: Record<Lang, Texts> = { es, gl }

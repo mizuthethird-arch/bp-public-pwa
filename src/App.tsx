@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { Route, Routes } from 'react-router'
+import { Link, Route, Routes } from 'react-router'
 import { TEXTS, type Lang } from './i18n'
 import { Icon } from './icons/Icon'
+import { AgendaPage } from './content/AgendaPage'
+import { ContentPage } from './content/ContentPage'
+import { EventPage } from './content/EventPage'
 import { TrackingPage } from './tracking/TrackingPage'
 
 const LANGS: Lang[] = ['es', 'gl']
+const PAGES = ['historia', 'aviso-legal', 'privacidad', 'cookies'] as const
 
 /** The public app shell: the band header with the language switch, and the pages. */
 export function App() {
@@ -43,6 +47,15 @@ export function App() {
       </header>
       <Routes>
         <Route path="/pedido/:id" element={<TrackingPage texts={texts} />} />
+        <Route path="/agenda" element={<AgendaPage texts={texts} lang={lang} />} />
+        <Route path="/agenda/:id" element={<EventPage texts={texts} lang={lang} />} />
+        {PAGES.map((slug) => (
+          <Route
+            key={slug}
+            path={`/${slug}`}
+            element={<ContentPage key={lang} slug={slug} texts={texts} lang={lang} />}
+          />
+        ))}
         <Route
           path="*"
           element={
@@ -52,6 +65,15 @@ export function App() {
           }
         />
       </Routes>
+      <footer className="pfoot">
+        <nav aria-label={texts.footer.label} className="row" style={{ flexWrap: 'wrap', gap: 12 }}>
+          <Link to="/agenda">{texts.footer.agenda}</Link>
+          <Link to="/historia">{texts.footer.historia}</Link>
+          <Link to="/aviso-legal">{texts.footer.aviso}</Link>
+          <Link to="/privacidad">{texts.footer.privacidad}</Link>
+          <Link to="/cookies">{texts.footer.cookies}</Link>
+        </nav>
+      </footer>
     </div>
   )
 }
