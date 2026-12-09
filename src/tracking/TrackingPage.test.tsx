@@ -60,7 +60,9 @@ class FakeEventSource {
 
   send(status: string, at: string) {
     act(() => {
-      this.listeners['status']?.(new MessageEvent('status', { data: JSON.stringify({ status, at }) }))
+      this.listeners['status']?.(
+        new MessageEvent('status', { data: JSON.stringify({ status, at }) }),
+      )
     })
   }
 
@@ -149,15 +151,38 @@ describe('the tracking page', () => {
     stream().send('cancelled', '2026-11-20T20:14:00.000Z')
     expect(screen.getByRole('alert')).toHaveTextContent('El bar ha cancelado tu pedido #47')
     expect(screen.getByRole('heading', { name: 'Lo sentimos' })).toBeInTheDocument()
-    expect(screen.getByText(/Cancelado · 21:14/)).toBeInTheDocument()
+    expect(screen.getByText('Cancelado').closest('li')).toHaveTextContent('Cancelado · 21:14')
     expect(stream().closed).toBe(true)
   })
 
   it('shows a collected order as done and opens no stream', async () => {
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...order, status: 'collected' }), { status: 200 }))
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...order, status: 'collected' }), { status: 200 }),
+    )
     show(`/pedido/o-1#${TOKEN}`)
     expect(await screen.findByText('¡Que aproveche!')).toBeInTheDocument()
     expect(screen.getAllByText('Recogido').length).toBeGreaterThan(0)
+    expect(FakeEventSource.last).toBeUndefined()
+  })
+
+  it('shows a paid order with every step done and no pickup time when it has none', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...order, status: 'paid', pickup_at: null }), { status: 200 }),
+    )
+    show(`/pedido/o-1#${TOKEN}`)
+    const steps = await screen.findByRole('list', { name: 'Estado del pedido' })
+    const items = within(steps).getAllByRole('listitem')
+    expect(items.every((step) => step.className.includes('done'))).toBe(true)
+    expect(screen.queryByText('Recoger')).not.toBeInTheDocument()
+  })
+
+  it('shows an order that was already cancelled, without a cancel time', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...order, status: 'cancelled' }), { status: 200 }),
+    )
+    show(`/pedido/o-1#${TOKEN}`)
+    expect(await screen.findByRole('heading', { name: 'Lo sentimos' })).toBeInTheDocument()
+    expect(screen.getByText('Cancelado').closest('li')).toHaveTextContent(/^Cancelado$/)
     expect(FakeEventSource.last).toBeUndefined()
   })
 
@@ -174,11 +199,21 @@ describe('the tracking page', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     show(`/pedido/o-1#${TOKEN}`)
     await screen.findByText('47')
+    await act(() => vi.advanceTimersByTimeAsync(10))
     stream().fail(2)
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...order, status: 'ready' }), { status: 200 }))
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce(new Response('{}', { status: 404 }))
+      .mockResolvedValue(
+        new Response(JSON.stringify({ ...order, status: 'ready' }), { status: 200 }),
+      )
+    await act(() => vi.advanceTimersByTimeAsync(15_000))
+    expect(screen.getByRole('status')).toHaveTextContent('Reconectando')
+    await act(() => vi.advanceTimersByTimeAsync(15_000))
+    expect(screen.getByText('47')).toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(15_000))
     expect(screen.getByRole('heading', { name: '¡Pedido listo!' })).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
   it.each([
@@ -186,14 +221,18 @@ describe('the tracking page', () => {
     ['a malformed token', '/pedido/o-1#<script>'],
   ])('shows the not found message for %s without calling the API', async (_label, path) => {
     show(path)
-    expect(await screen.findByRole('heading', { name: 'No encontramos ese pedido' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
+    ).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('shows the not found message when the API answers 404', async () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 404 }))
     show(`/pedido/o-1#${TOKEN}`)
-    expect(await screen.findByRole('heading', { name: 'No encontramos ese pedido' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
+    ).toBeInTheDocument()
   })
 
   it('shows an error with a retry when the API fails', async () => {
