@@ -44,3 +44,15 @@ export const fetchPage = (slug: string, lang: Lang) => read<Page>(`/pages/${slug
 
 /** Where the calendar file of an event is served. */
 export const icsUrl = (id: string) => `/api/v1/events/${encodeURIComponent(id)}.ics`
+
+export interface Announcement {
+  id: string
+  text_es: string
+  text_gl: string
+}
+
+/** The announcements switched on that have not ended, newest first. */
+export async function fetchAnnouncements(): Promise<Announcement[]> {
+  const body = await read<{ items: Announcement[] }>('/announcements')
+  return body?.items ?? []
+}
