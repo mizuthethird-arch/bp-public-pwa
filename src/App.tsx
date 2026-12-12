@@ -5,6 +5,7 @@ import { Icon } from './icons/Icon'
 import { AgendaPage } from './content/AgendaPage'
 import { ContentPage } from './content/ContentPage'
 import { EventPage } from './content/EventPage'
+import { HomePage } from './content/HomePage'
 import { TrackingPage } from './tracking/TrackingPage'
 
 const LANGS: Lang[] = ['es', 'gl']
@@ -46,6 +47,7 @@ export function App() {
         </span>
       </header>
       <Routes>
+        <Route path="/" element={<HomePage texts={texts} lang={lang} />} />
         <Route path="/pedido/:id" element={<TrackingPage texts={texts} />} />
         <Route path="/agenda" element={<AgendaPage texts={texts} lang={lang} />} />
         <Route path="/agenda/:id" element={<EventPage texts={texts} lang={lang} />} />

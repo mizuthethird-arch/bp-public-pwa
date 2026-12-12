@@ -58,6 +58,9 @@ const es = {
     capacity: 'Aforo',
     addToCalendar: 'Añadir al calendario',
   },
+  homeNext: {
+    all: 'Toda la agenda',
+  },
   pages: {
     missing: 'Esta página aún no está publicada',
     error: 'No pudimos cargar esta página.',
@@ -131,6 +134,9 @@ const gl: Texts = {
     back: '← Toda a axenda',
     capacity: 'Aforo',
     addToCalendar: 'Engadir ao calendario',
+  },
+  homeNext: {
+    all: 'Toda a axenda',
   },
   pages: {
     missing: 'Esta páxina aínda non está publicada',

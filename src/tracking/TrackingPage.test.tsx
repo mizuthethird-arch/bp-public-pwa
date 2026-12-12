@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -90,6 +90,7 @@ beforeEach(() => {
   fetchMock.mockReset().mockResolvedValue(new Response(JSON.stringify(order), { status: 200 }))
 })
 afterEach(() => {
+  cleanup()
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
@@ -121,12 +122,13 @@ describe('the tracking page', () => {
     expect(screen.getByText('2× Pulpo á feira · Media')).toBeInTheDocument()
     expect(screen.getByText('25,50 €')).toBeInTheDocument()
     expect(screen.getByText('Enlace privado de seguimiento · no lo compartas')).toBeInTheDocument()
-    expect(stream().url).toBe('/api/v1/orders/o-1/events')
+    await waitFor(() => expect(stream().url).toBe('/api/v1/orders/o-1/events'))
   })
 
   it('moves the steps forward as the stream sends each status, with its time', async () => {
     show(`/pedido/o-1#${TOKEN}`)
     await screen.findByText('47')
+    await waitFor(() => stream())
     stream().open()
     expect(screen.getByText('En directo')).toBeInTheDocument()
     stream().send('preparing', '2026-11-20T20:12:00.000Z')
@@ -140,6 +142,7 @@ describe('the tracking page', () => {
   it('shows the ready screen with the number to say at the bar', async () => {
     show(`/pedido/o-1#${TOKEN}`)
     await screen.findByText('47')
+    await waitFor(() => stream())
     stream().send('ready', '2026-11-20T20:25:00.000Z')
     expect(screen.getByRole('heading', { name: '¡Pedido listo!' })).toBeInTheDocument()
     expect(screen.getByText('Pasa por la barra y di tu número')).toBeInTheDocument()
@@ -148,6 +151,7 @@ describe('the tracking page', () => {
   it('shows the cancelled screen and closes the stream', async () => {
     show(`/pedido/o-1#${TOKEN}`)
     await screen.findByText('47')
+    await waitFor(() => stream())
     stream().send('cancelled', '2026-11-20T20:14:00.000Z')
     expect(screen.getByRole('alert')).toHaveTextContent('El bar ha cancelado tu pedido #47')
     expect(screen.getByRole('heading', { name: 'Lo sentimos' })).toBeInTheDocument()
@@ -189,6 +193,7 @@ describe('the tracking page', () => {
   it('tells the customer it reconnects when the connection drops', async () => {
     show(`/pedido/o-1#${TOKEN}`)
     await screen.findByText('47')
+    await waitFor(() => stream())
     stream().fail(0)
     expect(screen.getByRole('status')).toHaveTextContent('Reconectando')
     stream().open()
