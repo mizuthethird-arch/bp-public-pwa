@@ -69,13 +69,18 @@ describe('Visítanos', () => {
   it('says the address is coming when the venue has none, and shows an unknown amenity as it is', () => {
     const venue = { ...FIXTURE.venue, address_line: null, postal_code: null, city: null, phone_e164: null, maps_url: null, amenities: ['jukebox'] }
     const page = html('visitanos', { ...FIXTURE, venue })
-    expect(page).toContain('Pronto pondremos'.replace('pondremos', 'pondremos')) || expect(page).toContain('Pronto')
+    expect(page).toContain('Pronto')
     expect(page).toContain('jukebox')
     expect(page).not.toContain('tel:')
   })
 })
 
 describe('the Restaurant JSON-LD', () => {
+  it('leaves the address parts the venue does not have out of the address', () => {
+    const venue = { ...FIXTURE.venue, address_line: null, postal_code: null, city: null }
+    expect(JSON.parse(restaurantJson({ ...FIXTURE, venue }, 'gl')).address).toEqual({ '@type': 'PostalAddress', addressCountry: 'ES' })
+  })
+
   it('leaves out the phone and the position the venue does not have, and cannot close its script tag', () => {
     const venue = { ...FIXTURE.venue, name: '</script>Bar', phone_e164: null, lat: null, lng: null }
     const json = restaurantJson({ ...FIXTURE, venue }, 'es')

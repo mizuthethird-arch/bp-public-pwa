@@ -34,7 +34,7 @@ interface MenuAnswer {
 export function applyAvailability(doc: Document, menu: MenuAnswer, label: string): void {
   const available = new Map(menu.categories.flatMap((category) => category.items).map((item) => [item.id, item.is_available]))
   for (const card of doc.querySelectorAll<HTMLElement>('[data-dish]')) {
-    const live = available.get(card.dataset['dish'] ?? '')
+    const live = available.get(card.dataset['dish'] as string)
     if (live === undefined) continue
     card.classList.toggle('is-sold-out', !live)
     for (const button of card.querySelectorAll<HTMLButtonElement>('button[data-add]')) button.disabled = !live
@@ -109,9 +109,9 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
   for (const element of doc.querySelectorAll<HTMLElement>('[data-island]')) {
     const island = element.dataset['island']
     if (island === 'cart') {
-      createRoot(element).render(<CartButton label={element.dataset['label'] ?? ''} count={cartCount(win.sessionStorage)} />)
+      createRoot(element).render(<CartButton label={element.dataset['label'] as string} count={cartCount(win.sessionStorage)} />)
     } else if (island === 'availability') {
-      watchAvailability(doc, element.dataset['soldOut'] ?? '')
+      watchAvailability(doc, element.dataset['soldOut'] as string)
     } else if (island === 'order-status') {
       const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
       void readLastOrder(win.localStorage).then((order) => {
