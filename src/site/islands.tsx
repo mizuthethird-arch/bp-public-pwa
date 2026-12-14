@@ -47,8 +47,9 @@ export function applyAvailability(doc: Document, menu: MenuAnswer, label: string
     const live = available.get(card.dataset['dish'] as string)
     if (live === undefined) continue
     card.classList.toggle('is-sold-out', !live)
-    for (const button of card.querySelectorAll<HTMLButtonElement>('button[data-add]'))
-      button.disabled = !live
+    for (const button of card.querySelectorAll<HTMLButtonElement>('button[data-add]')) {
+      button.disabled = !live || doc.documentElement.dataset['ordersBlocked'] === 'true'
+    }
     const tag = card.querySelector('.tag-out')
     if (live && tag !== null) tag.remove()
     if (!live && tag === null) {
@@ -237,6 +238,7 @@ export function applyVenueStatus(doc: Document, status: PublicStatus): void {
       return banner
     }),
   )
+  doc.documentElement.dataset['ordersBlocked'] = String(blocked)
   for (const button of doc.querySelectorAll<HTMLButtonElement>('button[data-add]')) {
     button.disabled = blocked || button.closest('.is-sold-out') !== null
   }
