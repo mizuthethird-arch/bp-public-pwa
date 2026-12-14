@@ -2,11 +2,16 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   applyAvailability,
+  applyVenueStatus,
+  attachSearch,
+  bindAdd,
   cartCount,
   mountIslands,
+  normalize,
   OrderStatus,
   readLastOrder,
   watchAvailability,
+  watchVenueStatus,
 } from './islands'
 import { render, screen } from '@testing-library/react'
 
@@ -180,5 +185,173 @@ describe('mountIslands', () => {
       'Ver pedido',
     )
     expect(document.querySelector('[data-island="order-status"]')?.innerHTML).toBe('')
+  })
+})
+
+describe('T154 search, add to cart and the status of the venue', () => {
+  const carta = `
+    <div data-island="venue-status" data-demo="CARTA DE PRUEBA" data-paused="Pedidos en pausa hasta {time}" data-paused-open="Pedidos en pausa" data-closed="Cerrado · abrimos a las {time}" data-closed-no-time="Cerrado" data-closed-today="Cerrado hoy"></div>
+    <form data-island="search" data-empty="No hay platos con esa búsqueda."><input type="search" id="q" /></form>
+    <section data-category id="a"><article data-dish="p-1" class="dish"><div class="dish-body"><h3>Pulpo á feira</h3><span class="allergen">Moluscos</span><button data-add="v-1" data-name="Pulpo á feira" data-price="1100">Añadir</button></div></article></section>
+    <section data-category id="b"><article data-dish="p-2" class="dish is-sold-out"><div class="dish-body"><h3>Albariño</h3><button data-add="v-3" data-name="Albariño" data-price="320" disabled>Añadir</button></div></article></section>`
+  const status = (extra: object = {}) => ({
+    accepting_orders: true,
+    paused_until: null,
+    open_now: true,
+    closes_at: '2026-12-14T23:00:00+01:00',
+    opens_at: null,
+    demo_mode: false,
+    closed_reason: null,
+    ...extra,
+  })
+
+  it('filters the dishes by name or allergen, ignoring accents and case, and hides empty categories', () => {
+    document.body.innerHTML = carta
+    attachSearch(document)
+    const input = document.getElementById('q') as HTMLInputElement
+    const type = (value: string): void => {
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+    }
+    type('PULPO')
+    expect(document.querySelector('[data-dish="p-1"]')?.hasAttribute('hidden')).toBe(false)
+    type('albarino')
+    expect(document.querySelector('[data-dish="p-1"]')?.hasAttribute('hidden')).toBe(true)
+    expect(document.getElementById('a')?.hasAttribute('hidden')).toBe(true)
+    expect(document.getElementById('b')?.hasAttribute('hidden')).toBe(false)
+    type('moluscos')
+    expect(document.querySelector('[data-dish="p-1"]')?.hasAttribute('hidden')).toBe(false)
+    type('zzz')
+    expect(document.querySelector('[data-no-results]')?.textContent).toBe(
+      'No hay platos con esa búsqueda.',
+    )
+    type('')
+    expect(document.querySelector('[data-no-results]')).toBeNull()
+    expect(document.querySelectorAll('[hidden]')).toHaveLength(0)
+  })
+
+  it('keeps the accents when it searches for them', () => {
+    expect(normalize('Albariño Á')).toBe('albarino a')
+  })
+
+  it('shows the demo banner', () => {
+    document.body.innerHTML = carta
+    applyVenueStatus(document, status({ demo_mode: true }))
+    expect(document.querySelector('.banner')?.textContent).toBe('CARTA DE PRUEBA')
+  })
+
+  it('says until when orders are paused, and only that they are paused when there is no end, and blocks the buttons', () => {
+    document.body.innerHTML = carta
+    applyVenueStatus(
+      document,
+      status({ accepting_orders: false, paused_until: '2026-12-14T20:30:00.000Z' }),
+    )
+    expect(document.querySelector('.banner')?.textContent).toBe('Pedidos en pausa hasta 21:30')
+    expect((document.querySelector('[data-add="v-1"]') as HTMLButtonElement).disabled).toBe(true)
+    applyVenueStatus(document, status({ accepting_orders: false }))
+    expect(document.querySelector('.banner')?.textContent).toBe('Pedidos en pausa')
+  })
+
+  it('says when the bar opens, or only that it is closed, or closed today, and blocks the buttons', () => {
+    document.body.innerHTML = carta
+    applyVenueStatus(document, status({ open_now: false, opens_at: '2026-12-14T12:00:00+01:00' }))
+    expect(document.querySelector('.banner')?.textContent).toBe('Cerrado · abrimos a las 12:00')
+    expect((document.querySelector('[data-add="v-1"]') as HTMLButtonElement).disabled).toBe(true)
+    applyVenueStatus(document, status({ open_now: false }))
+    expect(document.querySelector('.banner')?.textContent).toBe('Cerrado')
+    applyVenueStatus(document, status({ open_now: false, closed_reason: 'closed_today' }))
+    expect(document.querySelector('.banner')?.textContent).toBe('Cerrado hoy')
+  })
+
+  it('opens the buttons again when orders resume, but never one of a sold-out dish', () => {
+    document.body.innerHTML = carta
+    applyVenueStatus(document, status({ open_now: false }))
+    applyVenueStatus(document, status())
+    expect(document.querySelectorAll('.banner')).toHaveLength(0)
+    expect((document.querySelector('[data-add="v-1"]') as HTMLButtonElement).disabled).toBe(false)
+    expect((document.querySelector('[data-add="v-3"]') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('reads the status now and every 30 seconds, and ignores a failure', async () => {
+    document.body.innerHTML = carta
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(status({ demo_mode: true })) })
+      .mockRejectedValue(new Error('offline')) as unknown as typeof fetch
+    const stop = watchVenueStatus(document, fetcher)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetcher).toHaveBeenCalledWith('/api/v1/venue/public-status', { cache: 'no-store' })
+    expect(document.querySelector('.banner')?.textContent).toBe('CARTA DE PRUEBA')
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(document.querySelector('.banner')?.textContent).toBe('CARTA DE PRUEBA')
+    stop()
+  })
+
+  it('reads the status again on focus unless the page is hidden, and stops', async () => {
+    document.body.innerHTML = carta
+    const fetcher = vi.fn(() => Promise.resolve({ ok: false })) as unknown as typeof fetch
+    const stop = watchVenueStatus(document, fetcher)
+    await vi.advanceTimersByTimeAsync(0)
+    window.dispatchEvent(new Event('focus'))
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    hidden.mockRestore()
+    stop()
+    window.dispatchEvent(new Event('focus'))
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('adds a size to the cart, counts the same size again and ignores a disabled button', () => {
+    document.body.innerHTML = carta
+    bindAdd(document, window)
+    const events: number[] = []
+    window.addEventListener('bp-cart', () => events.push(cartCount(sessionStorage)))
+    ;(document.querySelector('[data-add="v-1"]') as HTMLElement).click()
+    ;(document.querySelector('[data-add="v-1"]') as HTMLElement).click()
+    ;(document.querySelector('[data-add="v-3"]') as HTMLElement).click()
+    document.body.click()
+    expect(JSON.parse(sessionStorage.getItem('bp-cart') as string)).toEqual([
+      { variant_id: 'v-1', name: 'Pulpo á feira', price_cents: 1100, qty: 2 },
+    ])
+    expect(events).toEqual([1, 2])
+  })
+
+  it('refreshes the cart button when something is added', async () => {
+    document.body.innerHTML = '<span data-island="cart" data-label="Ver pedido"></span>'
+    await act(async () => {
+      mountIslands(document)
+    })
+    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe(
+      'Ver pedido',
+    )
+    sessionStorage.setItem('bp-cart', '[{"qty":3}]')
+    await act(async () => {
+      window.dispatchEvent(new Event('bp-cart'))
+    })
+    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe(
+      'Ver pedido (3)',
+    )
+  })
+
+  it('starts the search and the status watch from mountIslands', async () => {
+    document.body.innerHTML = carta
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve(status({ demo_mode: true })) }),
+      ),
+    )
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(document.querySelector('.banner')?.textContent).toBe('CARTA DE PRUEBA')
+    const input = document.getElementById('q') as HTMLInputElement
+    input.value = 'zzz'
+    input.dispatchEvent(new Event('input'))
+    expect(document.querySelector('[data-no-results]')).not.toBeNull()
+    vi.unstubAllGlobals()
   })
 })

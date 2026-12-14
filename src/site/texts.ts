@@ -16,6 +16,21 @@ export interface SiteTexts {
     soldOut: string
     add: string
     empty: string
+    categories: string
+    search: string
+    searchPlaceholder: string
+    noResults: string
+    sheet: string
+    pairs: string
+    sizes: string
+    banners: {
+      demo: string
+      paused: string
+      pausedOpen: string
+      closed: string
+      closedNoTime: string
+      closedToday: string
+    }
   }
   hoy: { heading: string; dish: string; season: string; house: string; empty: string }
   visitanos: {
@@ -62,6 +77,21 @@ const es: SiteTexts = {
     soldOut: 'Agotado',
     add: 'Añadir',
     empty: 'La carta no está disponible ahora mismo.',
+    categories: 'Categorías',
+    search: 'Buscar en la carta',
+    searchPlaceholder: 'Pulpo, tortilla, albariño…',
+    noResults: 'No hay platos con esa búsqueda.',
+    sheet: 'Detalle',
+    pairs: 'Va bien con',
+    sizes: 'Tamaños',
+    banners: {
+      demo: 'CARTA DE PRUEBA',
+      paused: 'Pedidos en pausa hasta {time}',
+      pausedOpen: 'Pedidos en pausa',
+      closed: 'Cerrado · abrimos a las {time}',
+      closedNoTime: 'Cerrado',
+      closedToday: 'Cerrado hoy',
+    },
   },
   hoy: {
     heading: 'Hoy en la barra',
@@ -114,6 +144,21 @@ const gl: SiteTexts = {
     soldOut: 'Esgotado',
     add: 'Engadir',
     empty: 'A carta non está dispoñible agora mesmo.',
+    categories: 'Categorías',
+    search: 'Buscar na carta',
+    searchPlaceholder: 'Polbo, tortilla, albariño…',
+    noResults: 'Non hai pratos con esa busca.',
+    sheet: 'Detalle',
+    pairs: 'Vai ben con',
+    sizes: 'Tamaños',
+    banners: {
+      demo: 'CARTA DE PROBA',
+      paused: 'Pedidos en pausa ata as {time}',
+      pausedOpen: 'Pedidos en pausa',
+      closed: 'Pechado · abrimos ás {time}',
+      closedNoTime: 'Pechado',
+      closedToday: 'Pechado hoxe',
+    },
   },
   hoy: {
     heading: 'Hoxe na barra',

@@ -18,7 +18,90 @@ export function pathOf(route: Route, lang: Lang): string {
   return route === 'inicio' ? '/gl/' : `/gl/${SLUG[route]}`
 }
 
-function DishCard({ dish, texts }: { dish: Dish; texts: SiteTexts }) {
+function AllergenIcon({ code }: { code: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+      className="allergen-icon"
+    >
+      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <text x="8" y="11.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor">
+        {code.slice(0, 1).toUpperCase()}
+      </text>
+    </svg>
+  )
+}
+
+function Allergens({ dish, texts }: { dish: Dish; texts: SiteTexts }) {
+  return (
+    <p className="muted dish-allergens">
+      {texts.carta.allergens}:{' '}
+      {dish.allergens.length === 0
+        ? texts.carta.noAllergens
+        : dish.allergens.map((a) => (
+            <span key={a.code} className="allergen">
+              <AllergenIcon code={a.code} />
+              {a.may_contain ? `${a.name} (trazas)` : a.name}
+            </span>
+          ))}
+    </p>
+  )
+}
+
+function Sheet({
+  dish,
+  texts,
+  names,
+}: {
+  dish: Dish
+  texts: SiteTexts
+  names: Map<string, string>
+}) {
+  const pairs = dish.pairs_with
+    .map((id) => names.get(id))
+    .filter((name): name is string => name !== undefined)
+  return (
+    <details className="sheet">
+      <summary>{texts.carta.sheet}</summary>
+      {dish.photo_url !== null && dish.photo_thumb_url !== null && (
+        <img
+          src={dish.photo_thumb_url}
+          srcSet={`${dish.photo_thumb_url} 480w, ${dish.photo_url} 1200w`}
+          sizes="(max-width: 600px) 100vw, 480px"
+          alt={dish.name}
+          width="480"
+          height="360"
+          loading="lazy"
+        />
+      )}
+      <h4>{texts.carta.sizes}</h4>
+      <ul>
+        {dish.variants.map((variant) => (
+          <li key={variant.id}>{formatPrices([variant])}</li>
+        ))}
+      </ul>
+      {pairs.length > 0 && (
+        <p>
+          {texts.carta.pairs}: {pairs.join(' · ')}
+        </p>
+      )}
+    </details>
+  )
+}
+
+function DishCard({
+  dish,
+  texts,
+  names,
+}: {
+  dish: Dish
+  texts: SiteTexts
+  names: Map<string, string>
+}) {
   const soldOut = !dish.is_available
   return (
     <article className={`dish card${soldOut ? ' is-sold-out' : ''}`} data-dish={dish.id}>
@@ -27,20 +110,36 @@ function DishCard({ dish, texts }: { dish: Dish; texts: SiteTexts }) {
         <h3 className="dish-name">{dish.name}</h3>
         {dish.description !== null && <p className="muted">{dish.description}</p>}
         <p className="dish-price">{formatPrices(dish.variants)}</p>
-        <p className="muted dish-allergens">
-          {texts.carta.allergens}:{' '}
-          {dish.allergens.length === 0
-            ? texts.carta.noAllergens
-            : dish.allergens
-                .map((a) => (a.may_contain ? `${a.name} (trazas)` : a.name))
-                .join(' · ')}
+        <Allergens dish={dish} texts={texts} />
+        <Sheet dish={dish} texts={texts} names={names} />
+        <p className="dish-add">
+          {dish.variants.map((variant) => (
+            <button
+              key={variant.id}
+              type="button"
+              data-add={variant.id}
+              data-name={dish.name}
+              data-price={variant.price_cents}
+              className="btn btn-sm"
+              disabled={soldOut}
+            >
+              {dish.variants.length > 1 ? `${texts.carta.add} ${variant.name}` : texts.carta.add}
+            </button>
+          ))}
         </p>
       </div>
     </article>
   )
 }
 
+function namesOf(data: SiteData): Map<string, string> {
+  return new Map(
+    data.menu.categories.flatMap((category) => category.items).map((dish) => [dish.id, dish.name]),
+  )
+}
+
 function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
+  const names = namesOf(data)
   const dish = data.today.plato_del_dia
   return (
     <>
@@ -51,7 +150,7 @@ function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
           <h2 id="hoy-inicio" className="secband">
             {texts.inicio.todayTitle}
           </h2>
-          <DishCard dish={dish} texts={texts} />
+          <DishCard dish={dish} texts={texts} names={names} />
         </section>
       )}
       <p className="row actions">
@@ -66,20 +165,76 @@ function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
   )
 }
 
+function StatusIsland({ texts }: { texts: SiteTexts }) {
+  const b = texts.carta.banners
+  return (
+    <div
+      data-island="venue-status"
+      data-demo={b.demo}
+      data-paused={b.paused}
+      data-paused-open={b.pausedOpen}
+      data-closed={b.closed}
+      data-closed-no-time={b.closedNoTime}
+      data-closed-today={b.closedToday}
+      className="status-banners"
+    />
+  )
+}
+
 function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
+  const names = namesOf(data)
   const empty = data.menu.categories.every((category) => category.items.length === 0)
+  const today = [
+    data.today.plato_del_dia,
+    ...data.today.temporada,
+    ...data.today.de_la_casa,
+  ].filter((dish): dish is Dish => dish !== null)
   return (
     <>
       <h1 className="h1p">{texts.carta.heading}</h1>
+      <StatusIsland texts={texts} />
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
+      <form
+        role="search"
+        className="search"
+        data-island="search"
+        data-empty={texts.carta.noResults}
+        onSubmit={undefined}
+      >
+        <label htmlFor="carta-search">{texts.carta.search}</label>
+        <input
+          id="carta-search"
+          type="search"
+          name="q"
+          placeholder={texts.carta.searchPlaceholder}
+          autoComplete="off"
+        />
+      </form>
+      <nav className="cat-tabs" aria-label={texts.carta.categories}>
+        {data.menu.categories.map((category) => (
+          <a key={category.slug} href={`#cat-${category.slug}`}>
+            {category.name}
+          </a>
+        ))}
+      </nav>
+      {today.length > 0 && (
+        <section aria-labelledby="carta-hoy">
+          <h2 id="carta-hoy" className="secband">
+            {texts.inicio.todayTitle}
+          </h2>
+          {today.map((dish) => (
+            <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
+          ))}
+        </section>
+      )}
       {empty && <p className="muted">{texts.carta.empty}</p>}
       {data.menu.categories.map((category) => (
-        <section key={category.slug} aria-labelledby={`cat-${category.slug}`}>
+        <section key={category.slug} aria-labelledby={`cat-${category.slug}`} data-category>
           <h2 id={`cat-${category.slug}`} className="secband">
             {category.name}
           </h2>
           {category.items.map((dish) => (
-            <DishCard key={dish.id} dish={dish} texts={texts} />
+            <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
           ))}
         </section>
       ))}
@@ -87,19 +242,30 @@ function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   )
 }
 
-function DishGroup({ title, dishes, texts }: { title: string; dishes: Dish[]; texts: SiteTexts }) {
+function DishGroup({
+  title,
+  dishes,
+  texts,
+  names,
+}: {
+  title: string
+  dishes: Dish[]
+  texts: SiteTexts
+  names: Map<string, string>
+}) {
   if (dishes.length === 0) return null
   return (
     <section aria-label={title}>
       <h2 className="secband">{title}</h2>
       {dishes.map((dish) => (
-        <DishCard key={dish.id} dish={dish} texts={texts} />
+        <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
       ))}
     </section>
   )
 }
 
 function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
+  const names = namesOf(data)
   const { today } = data
   const day = Number(today.date.slice(8, 10))
   const none =
@@ -111,14 +277,16 @@ function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
       </p>
       <h1 className="h1p">{texts.hoy.heading}</h1>
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
+      <StatusIsland texts={texts} />
       {none && <p className="muted">{texts.hoy.empty}</p>}
       <DishGroup
         title={texts.hoy.dish}
         dishes={today.plato_del_dia === null ? [] : [today.plato_del_dia]}
         texts={texts}
+        names={names}
       />
-      <DishGroup title={texts.hoy.season} dishes={today.temporada} texts={texts} />
-      <DishGroup title={texts.hoy.house} dishes={today.de_la_casa} texts={texts} />
+      <DishGroup title={texts.hoy.season} dishes={today.temporada} texts={texts} names={names} />
+      <DishGroup title={texts.hoy.house} dishes={today.de_la_casa} texts={texts} names={names} />
     </>
   )
 }

@@ -52,7 +52,8 @@ describe('the carta', () => {
       menu: { categories: [{ slug: 'raciones', name: 'Raciones', items: [traces, none] }] },
     }
     const page = html('carta', data)
-    expect(page).toContain('Gluten (trazas) · Lácteos')
+    expect(page).toContain('Gluten (trazas)</span><span class="allergen">')
+    expect(page).toContain('Lácteos</span>')
     expect(page).toContain('Sin alérgenos declarados')
   })
 
@@ -129,5 +130,60 @@ describe('the Restaurant JSON-LD', () => {
     expect(json).not.toContain('geo')
     expect(json).not.toContain('</script>')
     expect(JSON.parse(json).name).toBe('</script>Bar')
+  })
+})
+
+describe('T154 the carta', () => {
+  const carta = html('carta', FIXTURE)
+  const cartaGl = html('carta', FIXTURE, 'gl')
+
+  it('shows every allergen as an icon with its name in full', () => {
+    expect(carta).toMatch(
+      /<span class="allergen"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Moluscos<\/span>/,
+    )
+    expect(carta).toMatch(/<span class="allergen">.*Sulfitos<\/span>/)
+    expect(cartaGl).toContain('Alérxenos')
+  })
+
+  it('has sticky category tabs that point at the categories, and a search box', () => {
+    expect(carta).toContain('<nav class="cat-tabs" aria-label="Categorías">')
+    expect(carta).toContain('<a href="#cat-raciones">Raciones</a>')
+    expect(carta).toContain('type="search"')
+    expect(carta).toContain('data-island="search"')
+    expect(carta).toContain('Buscar en la carta')
+    expect(cartaGl).toContain('Buscar na carta')
+  })
+
+  it('opens the sheet of a dish with its sizes, its pairings and a photo that has a srcset', () => {
+    expect(carta).toContain('<details class="sheet"')
+    expect(carta).toContain('Media 11,00 €')
+    expect(carta).toContain('Va bien con')
+    expect(carta).toContain('Albariño, copa')
+    expect(carta).toContain(
+      'srcSet="https://bp.localhost/media/p-2/thumb.webp 480w, https://bp.localhost/media/p-2/large.webp 1200w"',
+    )
+    expect(carta).toContain('loading="lazy"')
+  })
+
+  it('has an add button for each size and none can be pressed for a dish that is sold out', () => {
+    expect(carta.match(/<button type="button" data-add=/g)).toHaveLength(3)
+    expect(carta).toMatch(/<button type="button" data-add="v-3"[^>]*disabled/)
+    expect(carta).not.toMatch(/<button type="button" data-add="v-1"[^>]*disabled/)
+  })
+
+  it('holds a place for the status banners of the venue and the live search', () => {
+    expect(carta).toContain('data-island="venue-status"')
+    expect(carta).toContain('data-demo="CARTA DE PRUEBA"')
+    expect(carta).toContain('data-closed="Cerrado · abrimos a las {time}"')
+    expect(carta).toContain('data-paused="Pedidos en pausa hasta {time}"')
+    expect(cartaGl).toContain('data-paused="Pedidos en pausa ata as {time}"')
+  })
+
+  it('shows Hoy en la barra above the categories when today has dishes', () => {
+    const today = { date: '2026-12-14', plato_del_dia: dish(), temporada: [], de_la_casa: [] }
+    const page = html('carta', { ...FIXTURE, today })
+    expect(page.indexOf('Hoy en la barra')).toBeGreaterThan(-1)
+    expect(page.indexOf('Hoy en la barra')).toBeLessThan(page.indexOf('id="cat-raciones"'))
+    expect(carta).not.toContain('Hoy en la barra')
   })
 })
