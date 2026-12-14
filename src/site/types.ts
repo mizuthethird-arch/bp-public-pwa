@@ -1,0 +1,58 @@
+export type Lang = 'es' | 'gl'
+
+export interface Allergen {
+  code: string
+  name: string
+  may_contain: boolean
+}
+
+export interface Dish {
+  id: string
+  name: string
+  description: string | null
+  badge: string | null
+  photo_url: string | null
+  photo_thumb_url: string | null
+  variants: { id: string; name: string; price_cents: number }[]
+  prices_cents: number[]
+  is_available: boolean
+  sold_out_reason: string | null
+  allergens: Allergen[]
+  pairs_with: string[]
+}
+
+export interface Menu {
+  categories: { slug: string; name: string; items: Dish[] }[]
+}
+
+export interface Today {
+  date: string
+  plato_del_dia: Dish | null
+  temporada: Dish[]
+  de_la_casa: Dish[]
+}
+
+export interface Venue {
+  name: string
+  address_line: string | null
+  postal_code: string | null
+  city: string | null
+  country: string
+  lat: number | null
+  lng: number | null
+  phone_e164: string | null
+  maps_url: string | null
+  instagram_url: string | null
+  facebook_url: string | null
+  default_locale: string
+  timezone: string
+  amenities: string[]
+}
+
+export interface SiteData {
+  menu: Menu
+  today: Today
+  venue: Venue
+}
+
+export type Route = 'inicio' | 'carta' | 'hoy' | 'visitanos'

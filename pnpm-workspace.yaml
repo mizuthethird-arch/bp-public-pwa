@@ -1,3 +1,5 @@
 packages: []
 minimumReleaseAgeExclude:
   - react-router@8.5.1
+allowBuilds:
+  esbuild: true

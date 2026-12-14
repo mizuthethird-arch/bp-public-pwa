@@ -1,0 +1,155 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { ORIGIN, PageBody, pathOf } from './pages'
+import { TEXTS } from './texts'
+import type { Lang, Route, SiteData } from './types'
+
+export interface Assets {
+  script: string
+  style: string
+}
+
+const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos']
+
+/** The Restaurant description of the bar for search engines, as JSON that cannot close its own script tag. */
+export function restaurantJson(data: SiteData, lang: Lang): string {
+  const { venue } = data
+  const json = {
+    '@context': 'https://schema.org',
+    '@type': 'Restaurant',
+    name: venue.name,
+    url: `${ORIGIN}${pathOf('inicio', lang)}`,
+    servesCuisine: 'Gallega',
+    inLanguage: lang,
+    hasMenu: `${ORIGIN}${pathOf('carta', lang)}`,
+    ...(venue.phone_e164 === null ? {} : { telephone: venue.phone_e164 }),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: venue.address_line ?? undefined,
+      postalCode: venue.postal_code ?? undefined,
+      addressLocality: venue.city ?? undefined,
+      addressCountry: venue.country,
+    },
+    ...(venue.lat === null || venue.lng === null
+      ? {}
+      : { geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng } }),
+  }
+  return JSON.stringify(json).replace(/</g, '\\u003c')
+}
+
+function Page({
+  route,
+  lang,
+  data,
+  assets,
+  ld,
+}: {
+  route: Route
+  lang: Lang
+  data: SiteData
+  assets: Assets
+  ld: string
+}) {
+  const texts = TEXTS[lang]
+  const other: Lang = lang === 'es' ? 'gl' : 'es'
+  return (
+    <html lang={lang}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#1C1A17" />
+        <title>{texts.title[route]}</title>
+        <meta name="description" content={texts.description[route]} />
+        <link rel="canonical" href={`${ORIGIN}${pathOf(route, lang)}`} />
+        <link rel="alternate" hrefLang="es" href={`${ORIGIN}${pathOf(route, 'es')}`} />
+        <link rel="alternate" hrefLang="gl" href={`${ORIGIN}${pathOf(route, 'gl')}`} />
+        <link rel="alternate" hrefLang="x-default" href={`${ORIGIN}${pathOf(route, 'es')}`} />
+        <link rel="icon" href="/p/brand/logo-praza.png" />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/p/fonts/archivo-latin-400-normal.woff2"
+          crossOrigin=""
+        />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/p/fonts/archivo-latin-700-normal.woff2"
+          crossOrigin=""
+        />
+        <link rel="stylesheet" href={assets.style} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
+      </head>
+      <body>
+        <div className="bp pub">
+          <header className="ptop">
+            <a className="home" href={pathOf('inicio', lang)} aria-label={texts.siteName}>
+              <img className="tile" src="/p/brand/logo-praza.png" alt="" width="40" height="40" />
+              <span className="wm">
+                <small>BAR</small>PRAZA
+              </span>
+            </a>
+            <nav className="lang" aria-label={texts.languageLabel}>
+              <a
+                href={pathOf(route, 'es')}
+                lang="es"
+                className={lang === 'es' ? 'on' : ''}
+                aria-current={lang === 'es' ? 'true' : undefined}
+              >
+                ES
+              </a>
+              <a
+                href={pathOf(route, 'gl')}
+                lang="gl"
+                className={lang === 'gl' ? 'on' : ''}
+                aria-current={lang === 'gl' ? 'true' : undefined}
+              >
+                GL
+              </a>
+            </nav>
+            <span data-island="cart" data-label={texts.cart} className="tbtn" />
+          </header>
+          <nav className="tabs" aria-label={texts.navLabel}>
+            {ROUTES.map((name) => (
+              <a
+                key={name}
+                href={pathOf(name, lang)}
+                aria-current={name === route ? 'page' : undefined}
+              >
+                {texts.nav[name]}
+              </a>
+            ))}
+          </nav>
+          <main className="pbody">
+            <PageBody route={route} lang={lang} data={data} />
+          </main>
+          <footer className="pfoot">
+            <span data-island="order-status" data-lang={lang} />
+            <a href={pathOf('inicio', other)} lang={other}>
+              {other === 'gl' ? 'Galego' : 'Español'}
+            </a>
+          </footer>
+        </div>
+        <script src={assets.script} defer />
+      </body>
+    </html>
+  )
+}
+
+/** One full HTML page, and the JSON-LD it carries so the build can put its hash in the CSP. */
+export function renderPage(
+  route: Route,
+  lang: Lang,
+  data: SiteData,
+  assets: Assets,
+): { html: string; ld: string } {
+  const ld = restaurantJson(data, lang)
+  const markup = renderToStaticMarkup(
+    <Page route={route} lang={lang} data={data} assets={assets} ld={ld} />,
+  )
+  return {
+    html: `<!doctype html>${markup.replace(/ hrefLang=/g, ' hreflang=').replace(/ charSet=/g, ' charset=')}`,
+    ld,
+  }
+}

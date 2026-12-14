@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { loadSiteData } from './data'
+import { FIXTURE } from './fixtures'
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('loadSiteData', () => {
+  it('reads the menu, today and the venue from the gateway', async () => {
+    const fetcher = vi.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            url.endsWith('/menu')
+              ? FIXTURE.menu
+              : url.endsWith('/menu/today')
+                ? FIXTURE.today
+                : FIXTURE.venue,
+          ),
+      }),
+    )
+    vi.stubGlobal('fetch', fetcher)
+    expect(await loadSiteData('http://gateway/api/v1')).toEqual(FIXTURE)
+    expect(fetcher.mock.calls.map((call) => call[0]).sort()).toEqual([
+      'http://gateway/api/v1/menu',
+      'http://gateway/api/v1/menu/today',
+      'http://gateway/api/v1/venue',
+    ])
+  })
+
+  it('fails when one of them does not answer', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({}) }),
+    )
+    await expect(loadSiteData('http://gateway/api/v1')).rejects.toThrow('503')
+  })
+})

@@ -1,0 +1,48 @@
+.pub .tabs a {
+  text-decoration: none;
+  color: inherit;
+  padding: 10px 14px;
+}
+.pub .tabs a[aria-current='page'] {
+  font-weight: 700;
+  border-bottom: 3px solid var(--naranja);
+}
+.pub .lead {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+.pub .actions {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.pub .dish-name {
+  margin: 4px 0;
+}
+.pub .dish-price {
+  font-weight: 700;
+  margin: 6px 0;
+}
+.pub .dish-allergens {
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+.pub .is-sold-out .dish-name {
+  text-decoration: line-through;
+}
+.pub .tag-out {
+  background: var(--vino);
+  color: #fff;
+}
+.pub .facts dt {
+  font-weight: 700;
+  margin-top: 12px;
+}
+.pub .facts dd {
+  margin: 2px 0 0;
+}
+.pub .pfoot {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
