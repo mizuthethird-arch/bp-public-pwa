@@ -272,6 +272,16 @@ describe('T154 search, add to cart and the status of the venue', () => {
     expect((document.querySelector('[data-add="v-3"]') as HTMLButtonElement).disabled).toBe(true)
   })
 
+  it('keeps the buttons blocked when the availability is read again while orders are paused', () => {
+    document.body.innerHTML = carta
+    applyVenueStatus(document, status({ accepting_orders: false }))
+    applyAvailability(document, menu(true), 'Agotado')
+    expect((document.querySelector('[data-add="v-1"]') as HTMLButtonElement).disabled).toBe(true)
+    applyVenueStatus(document, status())
+    applyAvailability(document, menu(true), 'Agotado')
+    expect((document.querySelector('[data-add="v-1"]') as HTMLButtonElement).disabled).toBe(false)
+  })
+
   it('reads the status now and every 30 seconds, and ignores a failure', async () => {
     document.body.innerHTML = carta
     const fetcher = vi
