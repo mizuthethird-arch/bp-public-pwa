@@ -16,7 +16,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "build:site": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && vite build -c vite.site.config.ts && tsx --tsconfig tsconfig.app.json scripts/prerender.ts"
+    "build:site": "node scripts/clean-dist.mjs && vite build -c vite.site.config.ts && tsx --tsconfig tsconfig.app.json scripts/prerender.ts"
   },
   "dependencies": {
     "react": "19.3.1",
