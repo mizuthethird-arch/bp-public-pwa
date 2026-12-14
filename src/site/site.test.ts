@@ -80,6 +80,10 @@ describe('the prerendered site', () => {
     expect(html).not.toMatch(/\son[a-z]+=/)
   })
 
+  it('preloads the fonts of the first paint from the same origin', () => {
+    expect(read('index.html')).toContain('<link rel="preload" as="font" type="font/woff2" href="/p/fonts/archivo-latin-400-normal.woff2" crossorigin=""/>')
+  })
+
   it('sets no cookie and links no third party', () => {
     for (const [file] of PAGES) {
       const html = read(file)
