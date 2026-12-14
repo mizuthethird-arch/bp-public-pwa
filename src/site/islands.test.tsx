@@ -2,11 +2,16 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   applyAvailability,
+  applyVenueStatus,
+  attachSearch,
+  bindAdd,
   cartCount,
   mountIslands,
+  normalize,
   OrderStatus,
   readLastOrder,
   watchAvailability,
+  watchVenueStatus,
 } from './islands'
 import { render, screen } from '@testing-library/react'
 
@@ -208,7 +213,7 @@ describe('T154 search, add to cart and the status of the venue', () => {
       input.value = value
       input.dispatchEvent(new Event('input'))
     }
-    type('POLPO')
+    type('PULPO')
     expect(document.querySelector('[data-dish="p-1"]')?.hasAttribute('hidden')).toBe(false)
     type('albarino')
     expect(document.querySelector('[data-dish="p-1"]')?.hasAttribute('hidden')).toBe(true)
@@ -272,6 +277,22 @@ describe('T154 search, add to cart and the status of the venue', () => {
     await vi.advanceTimersByTimeAsync(30_000)
     expect(document.querySelector('.banner')?.textContent).toBe('CARTA DE PRUEBA')
     stop()
+  })
+
+  it('reads the status again on focus unless the page is hidden, and stops', async () => {
+    document.body.innerHTML = carta
+    const fetcher = vi.fn(() => Promise.resolve({ ok: false })) as unknown as typeof fetch
+    const stop = watchVenueStatus(document, fetcher)
+    await vi.advanceTimersByTimeAsync(0)
+    window.dispatchEvent(new Event('focus'))
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    hidden.mockRestore()
+    stop()
+    window.dispatchEvent(new Event('focus'))
+    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 
   it('adds a size to the cart, counts the same size again and ignores a disabled button', () => {

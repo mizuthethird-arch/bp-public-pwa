@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
 
@@ -5,6 +6,7 @@ const MENU_URL = '/api/v1/menu'
 const REFRESH_MS = 30_000
 const CART_KEY = 'bp-cart'
 const ORDER_KEY = 'bp-last-order'
+const STATUS_URL = '/api/v1/venue/public-status'
 
 /** The number of dishes in the cart kept for this visit; 0 when there is none or it cannot be read. */
 export function cartCount(storage: Pick<Storage, 'getItem'>): number {
@@ -145,17 +147,141 @@ export async function readLastOrder(
   }
 }
 
+/** The cart button, kept up to date when a dish is added. */
+function CartIsland({ label, storage }: { label: string; storage: Storage }) {
+  const [count, setCount] = useState(() => cartCount(storage))
+  useEffect(() => {
+    const refresh = (): void => setCount(cartCount(storage))
+    window.addEventListener('bp-cart', refresh)
+    return () => window.removeEventListener('bp-cart', refresh)
+  }, [storage])
+  return <CartButton label={label} count={count} />
+}
+
+/** Lower case without accents, so "polbo" finds "Pólbo" and "albarino" finds "Albariño". */
+export function normalize(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+/** Filters the dishes of the carta as the person types, and hides the categories that end up empty. */
+export function attachSearch(doc: Document): void {
+  const form = doc.querySelector<HTMLElement>('[data-island="search"]')
+  const input = form?.querySelector('input')
+  if (form === null || input === null || input === undefined) return
+  input.addEventListener('input', () => {
+    const wanted = normalize(input.value.trim())
+    for (const card of doc.querySelectorAll<HTMLElement>('[data-dish]')) {
+      card.hidden = wanted !== '' && !normalize(card.textContent).includes(wanted)
+    }
+    for (const category of doc.querySelectorAll<HTMLElement>('[data-category]')) {
+      category.hidden = category.querySelector('[data-dish]:not([hidden])') === null
+    }
+    doc.querySelector('[data-no-results]')?.remove()
+    if (doc.querySelector('[data-dish]:not([hidden])') === null) {
+      const none = doc.createElement('p')
+      none.className = 'muted'
+      none.setAttribute('data-no-results', '')
+      none.textContent = form.dataset['empty'] as string
+      form.after(none)
+    }
+  })
+}
+
+interface PublicStatus {
+  accepting_orders: boolean
+  paused_until: string | null
+  open_now: boolean
+  opens_at: string | null
+  demo_mode: boolean
+  closed_reason: string | null
+}
+
+const madridTime = (iso: string): string =>
+  new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(new Date(iso))
+
+/** Shows what a customer must know before ordering and blocks the add buttons while the bar cannot take orders. */
+export function applyVenueStatus(doc: Document, status: PublicStatus): void {
+  const box = doc.querySelector<HTMLElement>('[data-island="venue-status"]')
+  if (box === null) return
+  const text = box.dataset
+  const notes: string[] = []
+  if (status.demo_mode) notes.push(text['demo'] as string)
+  const blocked = !status.open_now || !status.accepting_orders
+  if (status.closed_reason === 'closed_today') notes.push(text['closedToday'] as string)
+  else if (!status.open_now) {
+    notes.push(status.opens_at === null ? (text['closedNoTime'] as string) : (text['closed'] as string).replace('{time}', madridTime(status.opens_at)))
+  } else if (!status.accepting_orders) {
+    notes.push(status.paused_until === null ? (text['pausedOpen'] as string) : (text['paused'] as string).replace('{time}', madridTime(status.paused_until)))
+  }
+  box.replaceChildren(
+    ...notes.map((note) => {
+      const banner = doc.createElement('p')
+      banner.className = 'banner banner-info'
+      banner.setAttribute('role', 'status')
+      banner.textContent = note
+      return banner
+    }),
+  )
+  for (const button of doc.querySelectorAll<HTMLButtonElement>('button[data-add]')) {
+    button.disabled = blocked || button.closest('.is-sold-out') !== null
+  }
+}
+
+/** Reads the status of the venue now, on focus and every 30 seconds. Answers a function that stops it. */
+export function watchVenueStatus(doc: Document, fetcher: typeof fetch = fetch): () => void {
+  const refresh = (): void => {
+    fetcher(STATUS_URL, { cache: 'no-store' })
+      .then((response) => (response.ok ? (response.json() as Promise<PublicStatus>) : null))
+      .then((status) => {
+        if (status !== null) applyVenueStatus(doc, status)
+      })
+      .catch(() => undefined)
+  }
+  const timer = setInterval(refresh, REFRESH_MS)
+  const onFocus = (): void => {
+    if (doc.visibilityState !== 'hidden') refresh()
+  }
+  doc.defaultView?.addEventListener('focus', onFocus)
+  doc.addEventListener('visibilitychange', onFocus)
+  refresh()
+  return () => {
+    clearInterval(timer)
+    doc.defaultView?.removeEventListener('focus', onFocus)
+    doc.removeEventListener('visibilitychange', onFocus)
+  }
+}
+
+/** Puts a size in the cart of this visit when its add button is pressed. */
+const bound = new WeakSet<Document>()
+
+export function bindAdd(doc: Document, win: Window): void {
+  if (bound.has(doc)) return
+  bound.add(doc)
+  doc.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-add]')
+    if (button === null || button.disabled) return
+    const lines = JSON.parse(win.sessionStorage.getItem(CART_KEY) ?? '[]') as { variant_id: string; name: string; price_cents: number; qty: number }[]
+    const id = button.dataset['add'] as string
+    const line = lines.find((candidate) => candidate.variant_id === id)
+    if (line === undefined) {
+      lines.push({ variant_id: id, name: button.dataset['name'] as string, price_cents: Number(button.dataset['price']), qty: 1 })
+    } else line.qty += 1
+    win.sessionStorage.setItem(CART_KEY, JSON.stringify(lines))
+    win.dispatchEvent(new Event('bp-cart'))
+  })
+}
+
 /** Starts every island of the page. The rest of the page stays plain HTML. */
 export function mountIslands(doc: Document, win: Window & typeof globalThis = window): void {
+  bindAdd(doc, win)
   for (const element of doc.querySelectorAll<HTMLElement>('[data-island]')) {
     const island = element.dataset['island']
     if (island === 'cart') {
-      createRoot(element).render(
-        <CartButton
-          label={element.dataset['label'] as string}
-          count={cartCount(win.sessionStorage)}
-        />,
-      )
+      createRoot(element).render(<CartIsland label={element.dataset['label'] as string} storage={win.sessionStorage} />)
+    } else if (island === 'venue-status') {
+      watchVenueStatus(doc)
+    } else if (island === 'search') {
+      attachSearch(doc)
     } else if (island === 'availability') {
       watchAvailability(doc, element.dataset['soldOut'] as string)
     } else if (island === 'order-status') {
