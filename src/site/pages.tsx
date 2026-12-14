@@ -5,7 +5,12 @@ import type { Dish, Lang, Route, SiteData } from './types'
 
 export const ORIGIN = 'https://bp.localhost'
 
-const SLUG: Record<Route, string> = { inicio: '', carta: 'carta', hoy: 'hoy', visitanos: 'visitanos' }
+const SLUG: Record<Route, string> = {
+  inicio: '',
+  carta: 'carta',
+  hoy: 'hoy',
+  visitanos: 'visitanos',
+}
 
 /** The path of a page: Spanish at the root, Galician under /gl. The home page ends in a slash only in Galician. */
 export function pathOf(route: Route, lang: Lang): string {
@@ -26,7 +31,9 @@ function DishCard({ dish, texts }: { dish: Dish; texts: SiteTexts }) {
           {texts.carta.allergens}:{' '}
           {dish.allergens.length === 0
             ? texts.carta.noAllergens
-            : dish.allergens.map((a) => (a.may_contain ? `${a.name} (trazas)` : a.name)).join(' · ')}
+            : dish.allergens
+                .map((a) => (a.may_contain ? `${a.name} (trazas)` : a.name))
+                .join(' · ')}
         </p>
       </div>
     </article>
@@ -95,7 +102,8 @@ function DishGroup({ title, dishes, texts }: { title: string; dishes: Dish[]; te
 function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   const { today } = data
   const day = Number(today.date.slice(8, 10))
-  const none = today.plato_del_dia === null && today.temporada.length === 0 && today.de_la_casa.length === 0
+  const none =
+    today.plato_del_dia === null && today.temporada.length === 0 && today.de_la_casa.length === 0
   return (
     <>
       <p className="eyebrow">
@@ -104,7 +112,11 @@ function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
       <h1 className="h1p">{texts.hoy.heading}</h1>
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
       {none && <p className="muted">{texts.hoy.empty}</p>}
-      <DishGroup title={texts.hoy.dish} dishes={today.plato_del_dia === null ? [] : [today.plato_del_dia]} texts={texts} />
+      <DishGroup
+        title={texts.hoy.dish}
+        dishes={today.plato_del_dia === null ? [] : [today.plato_del_dia]}
+        texts={texts}
+      />
       <DishGroup title={texts.hoy.season} dishes={today.temporada} texts={texts} />
       <DishGroup title={texts.hoy.house} dishes={today.de_la_casa} texts={texts} />
     </>
@@ -113,7 +125,9 @@ function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
 
 function Visitanos({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   const { venue } = data
-  const address = [venue.address_line, [venue.postal_code, venue.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const address = [venue.address_line, [venue.postal_code, venue.city].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ')
   return (
     <>
       <h1 className="h1p">{texts.visitanos.heading}</h1>
@@ -145,7 +159,15 @@ function Visitanos({ data, texts }: { data: SiteData; texts: SiteTexts }) {
 }
 
 /** The body of one page of the public site. */
-export function PageBody({ route, lang, data }: { route: Route; lang: Lang; data: SiteData }): ReactNode {
+export function PageBody({
+  route,
+  lang,
+  data,
+}: {
+  route: Route
+  lang: Lang
+  data: SiteData
+}): ReactNode {
   const texts = TEXTS[lang]
   if (route === 'carta') return <Carta data={data} texts={texts} />
   if (route === 'hoy') return <Hoy data={data} texts={texts} />

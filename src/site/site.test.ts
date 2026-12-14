@@ -28,17 +28,24 @@ describe('the prerendered site', () => {
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })
 
-  it.each(PAGES)('%s has a title, a description, a canonical link and both hreflang links', (file, lang, path) => {
-    const html = read(file)
-    expect(html).toContain(`<html lang="${lang}">`)
-    expect(html).toMatch(/<title>[^<]{5,}<\/title>/)
-    expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/)
-    expect(html).toContain(`<link rel="canonical" href="https://bp.localhost${path}"/>`)
-    expect(html).toMatch(/<link rel="alternate" hreflang="es" href="https:\/\/bp\.localhost[^"]*"\/>/)
-    expect(html).toMatch(/<link rel="alternate" hreflang="gl" href="https:\/\/bp\.localhost\/gl[^"]*"\/>/)
-    expect(html).toContain('<script type="application/ld+json">')
-    expect(html).toContain('"@type":"Restaurant"')
-  })
+  it.each(PAGES)(
+    '%s has a title, a description, a canonical link and both hreflang links',
+    (file, lang, path) => {
+      const html = read(file)
+      expect(html).toContain(`<html lang="${lang}">`)
+      expect(html).toMatch(/<title>[^<]{5,}<\/title>/)
+      expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/)
+      expect(html).toContain(`<link rel="canonical" href="https://bp.localhost${path}"/>`)
+      expect(html).toMatch(
+        /<link rel="alternate" hreflang="es" href="https:\/\/bp\.localhost[^"]*"\/>/,
+      )
+      expect(html).toMatch(
+        /<link rel="alternate" hreflang="gl" href="https:\/\/bp\.localhost\/gl[^"]*"\/>/,
+      )
+      expect(html).toContain('<script type="application/ld+json">')
+      expect(html).toContain('"@type":"Restaurant"')
+    },
+  )
 
   it('names the Spanish and the Galician page of each route as alternates of each other', () => {
     expect(read('carta/index.html')).toContain('hreflang="gl" href="https://bp.localhost/gl/carta"')

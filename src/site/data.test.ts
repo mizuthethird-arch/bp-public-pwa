@@ -9,7 +9,14 @@ describe('loadSiteData', () => {
     const fetcher = vi.fn((url: string) =>
       Promise.resolve({
         ok: true,
-        json: () => Promise.resolve(url.endsWith('/menu') ? FIXTURE.menu : url.endsWith('/menu/today') ? FIXTURE.today : FIXTURE.venue),
+        json: () =>
+          Promise.resolve(
+            url.endsWith('/menu')
+              ? FIXTURE.menu
+              : url.endsWith('/menu/today')
+                ? FIXTURE.today
+                : FIXTURE.venue,
+          ),
       }),
     )
     vi.stubGlobal('fetch', fetcher)
@@ -22,7 +29,9 @@ describe('loadSiteData', () => {
   })
 
   it('fails when one of them does not answer', async () => {
-    vi.stubGlobal('fetch', () => Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({}) }))
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({}) }),
+    )
     await expect(loadSiteData('http://gateway/api/v1')).rejects.toThrow('503')
   })
 })

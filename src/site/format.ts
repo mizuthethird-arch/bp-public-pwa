@@ -5,6 +5,9 @@ export function formatPrice(cents: number): string {
 
 /** The prices of a dish: one for a dish with one size, "Media 11,00 € · Ración 19,00 €" for several. */
 export function formatPrices(variants: { name: string; price_cents: number }[]): string {
-  if (variants.length === 1) return formatPrice((variants[0] as { price_cents: number }).price_cents)
-  return variants.map((variant) => `${variant.name} ${formatPrice(variant.price_cents)}`).join(' · ')
+  if (variants.length === 1)
+    return formatPrice((variants[0] as { price_cents: number }).price_cents)
+  return variants
+    .map((variant) => `${variant.name} ${formatPrice(variant.price_cents)}`)
+    .join(' · ')
 }

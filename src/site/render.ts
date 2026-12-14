@@ -6,7 +6,12 @@ import type { Lang, Route, SiteData } from './types'
 
 const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos']
 const LANGS: Lang[] = ['es', 'gl']
-const DIRECTORY: Record<Route, string> = { inicio: '', carta: 'carta', hoy: 'hoy', visitanos: 'visitanos' }
+const DIRECTORY: Record<Route, string> = {
+  inicio: '',
+  carta: 'carta',
+  hoy: 'hoy',
+  visitanos: 'visitanos',
+}
 
 /** The Content-Security-Policy of the public pages. The only inline script is the JSON-LD, allowed by its hash. */
 export function policy(hashes: string[]): string {
@@ -33,12 +38,18 @@ export function renderSite(data: SiteData, outDir: string, assets: Assets): stri
     for (const route of ROUTES) {
       const { html, ld } = renderPage(route, lang, data, assets)
       hashes.add(createHash('sha256').update(ld).digest('base64'))
-      const file = join(lang === 'es' ? '' : 'gl', DIRECTORY[route], 'index.html').replace(/\\/g, '/')
+      const file = join(lang === 'es' ? '' : 'gl', DIRECTORY[route], 'index.html').replace(
+        /\\/g,
+        '/',
+      )
       mkdirSync(dirname(join(outDir, file)), { recursive: true })
       writeFileSync(join(outDir, file), html)
       written.push(file)
     }
   }
-  writeFileSync(join(outDir, 'csp.conf'), `map $host $bp_csp {\n  default "${policy([...hashes])}";\n}\n`)
+  writeFileSync(
+    join(outDir, 'csp.conf'),
+    `map $host $bp_csp {\n  default "${policy([...hashes])}";\n}\n`,
+  )
   return written
 }

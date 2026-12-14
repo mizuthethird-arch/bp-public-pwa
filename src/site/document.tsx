@@ -29,12 +29,26 @@ export function restaurantJson(data: SiteData, lang: Lang): string {
       addressLocality: venue.city ?? undefined,
       addressCountry: venue.country,
     },
-    ...(venue.lat === null || venue.lng === null ? {} : { geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng } }),
+    ...(venue.lat === null || venue.lng === null
+      ? {}
+      : { geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng } }),
   }
   return JSON.stringify(json).replace(/</g, '\\u003c')
 }
 
-function Page({ route, lang, data, assets, ld }: { route: Route; lang: Lang; data: SiteData; assets: Assets; ld: string }) {
+function Page({
+  route,
+  lang,
+  data,
+  assets,
+  ld,
+}: {
+  route: Route
+  lang: Lang
+  data: SiteData
+  assets: Assets
+  ld: string
+}) {
   const texts = TEXTS[lang]
   const other: Lang = lang === 'es' ? 'gl' : 'es'
   return (
@@ -63,10 +77,20 @@ function Page({ route, lang, data, assets, ld }: { route: Route; lang: Lang; dat
               </span>
             </a>
             <nav className="lang" aria-label={texts.languageLabel}>
-              <a href={pathOf(route, 'es')} lang="es" className={lang === 'es' ? 'on' : ''} aria-current={lang === 'es' ? 'true' : undefined}>
+              <a
+                href={pathOf(route, 'es')}
+                lang="es"
+                className={lang === 'es' ? 'on' : ''}
+                aria-current={lang === 'es' ? 'true' : undefined}
+              >
                 ES
               </a>
-              <a href={pathOf(route, 'gl')} lang="gl" className={lang === 'gl' ? 'on' : ''} aria-current={lang === 'gl' ? 'true' : undefined}>
+              <a
+                href={pathOf(route, 'gl')}
+                lang="gl"
+                className={lang === 'gl' ? 'on' : ''}
+                aria-current={lang === 'gl' ? 'true' : undefined}
+              >
                 GL
               </a>
             </nav>
@@ -74,7 +98,11 @@ function Page({ route, lang, data, assets, ld }: { route: Route; lang: Lang; dat
           </header>
           <nav className="tabs" aria-label={texts.navLabel}>
             {ROUTES.map((name) => (
-              <a key={name} href={pathOf(name, lang)} aria-current={name === route ? 'page' : undefined}>
+              <a
+                key={name}
+                href={pathOf(name, lang)}
+                aria-current={name === route ? 'page' : undefined}
+              >
                 {texts.nav[name]}
               </a>
             ))}
@@ -96,8 +124,18 @@ function Page({ route, lang, data, assets, ld }: { route: Route; lang: Lang; dat
 }
 
 /** One full HTML page, and the JSON-LD it carries so the build can put its hash in the CSP. */
-export function renderPage(route: Route, lang: Lang, data: SiteData, assets: Assets): { html: string; ld: string } {
+export function renderPage(
+  route: Route,
+  lang: Lang,
+  data: SiteData,
+  assets: Assets,
+): { html: string; ld: string } {
   const ld = restaurantJson(data, lang)
-  const markup = renderToStaticMarkup(<Page route={route} lang={lang} data={data} assets={assets} ld={ld} />)
-  return { html: `<!doctype html>${markup.replace(/ hrefLang=/g, ' hreflang=').replace(/ charSet=/g, ' charset=')}`, ld }
+  const markup = renderToStaticMarkup(
+    <Page route={route} lang={lang} data={data} assets={assets} ld={ld} />,
+  )
+  return {
+    html: `<!doctype html>${markup.replace(/ hrefLang=/g, ' hreflang=').replace(/ charSet=/g, ' charset=')}`,
+    ld,
+  }
 }

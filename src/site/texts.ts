@@ -9,9 +9,23 @@ export interface SiteTexts {
   title: Record<Route, string>
   description: Record<Route, string>
   inicio: { tagline: string; todayTitle: string; cartaButton: string; hoyButton: string }
-  carta: { heading: string; allergens: string; noAllergens: string; soldOut: string; add: string; empty: string }
+  carta: {
+    heading: string
+    allergens: string
+    noAllergens: string
+    soldOut: string
+    add: string
+    empty: string
+  }
   hoy: { heading: string; dish: string; season: string; house: string; empty: string }
-  visitanos: { heading: string; address: string; phone: string; map: string; amenities: string; noAddress: string }
+  visitanos: {
+    heading: string
+    address: string
+    phone: string
+    map: string
+    amenities: string
+    noAddress: string
+  }
   amenity: Record<string, string>
   footer: string
 }
@@ -29,7 +43,8 @@ const es: SiteTexts = {
     visitanos: 'Visítanos · Bar Praza',
   },
   description: {
-    inicio: 'Bar Praza: cocina gallega de siempre, pulpo, tortilla y vino de la casa. Pide para recoger en la barra.',
+    inicio:
+      'Bar Praza: cocina gallega de siempre, pulpo, tortilla y vino de la casa. Pide para recoger en la barra.',
     carta: 'Toda la carta del Bar Praza con precios, alérgenos y lo que está agotado ahora mismo.',
     hoy: 'El plato del día, lo de temporada y lo de la casa que sirve hoy el Bar Praza.',
     visitanos: 'Dónde está el Bar Praza, cómo llamar y cómo llegar a la barra.',
@@ -80,7 +95,8 @@ const gl: SiteTexts = {
     visitanos: 'Visítanos · Bar Praza',
   },
   description: {
-    inicio: 'Bar Praza: cociña galega de sempre, polbo, tortilla e viño da casa. Pide para recoller na barra.',
+    inicio:
+      'Bar Praza: cociña galega de sempre, polbo, tortilla e viño da casa. Pide para recoller na barra.',
     carta: 'Toda a carta do Bar Praza con prezos, alérxenos e o que está esgotado agora mesmo.',
     hoy: 'O prato do día, o de tempada e o da casa que serve hoxe o Bar Praza.',
     visitanos: 'Onde está o Bar Praza, como chamar e como chegar á barra.',

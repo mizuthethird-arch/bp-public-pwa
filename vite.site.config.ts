@@ -14,7 +14,10 @@ export default defineConfig({
       input: 'src/site/islands-entry.ts',
       output: {
         entryFileNames: 'assets/islands.js',
-        assetFileNames: (info) => (info.names.some((name) => name.endsWith('.css')) ? 'assets/site.css' : 'assets/[name]-[hash][extname]'),
+        assetFileNames: (info) =>
+          info.names.some((name) => name.endsWith('.css'))
+            ? 'assets/site.css'
+            : 'assets/[name]-[hash][extname]',
       },
     },
   },
