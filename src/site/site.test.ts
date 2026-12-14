@@ -1,0 +1,88 @@
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { describe, expect, it } from 'vitest'
+import { FIXTURE } from './fixtures'
+import { renderSite } from './render'
+
+const dir = mkdtempSync(join(tmpdir(), 'site-'))
+const assets = { script: '/p/assets/islands.js', style: '/p/assets/site.css' }
+const files = renderSite(FIXTURE, dir, assets)
+const read = (path: string) => readFileSync(join(dir, path), 'utf8')
+
+const PAGES = [
+  ['index.html', 'es', '/'],
+  ['carta/index.html', 'es', '/carta'],
+  ['hoy/index.html', 'es', '/hoy'],
+  ['visitanos/index.html', 'es', '/visitanos'],
+  ['gl/index.html', 'gl', '/gl/'],
+  ['gl/carta/index.html', 'gl', '/gl/carta'],
+  ['gl/hoy/index.html', 'gl', '/gl/hoy'],
+  ['gl/visitanos/index.html', 'gl', '/gl/visitanos'],
+] as const
+
+describe('the prerendered site', () => {
+  it('writes the four pages in Spanish and in Galician', () => {
+    for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
+    expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
+  })
+
+  it.each(PAGES)('%s has a title, a description, a canonical link and both hreflang links', (file, lang, path) => {
+    const html = read(file)
+    expect(html).toContain(`<html lang="${lang}">`)
+    expect(html).toMatch(/<title>[^<]{5,}<\/title>/)
+    expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/)
+    expect(html).toContain(`<link rel="canonical" href="https://bp.localhost${path}"/>`)
+    expect(html).toMatch(/<link rel="alternate" hreflang="es" href="https:\/\/bp\.localhost[^"]*"\/>/)
+    expect(html).toMatch(/<link rel="alternate" hreflang="gl" href="https:\/\/bp\.localhost\/gl[^"]*"\/>/)
+    expect(html).toContain('<script type="application/ld+json">')
+    expect(html).toContain('"@type":"Restaurant"')
+  })
+
+  it('names the Spanish and the Galician page of each route as alternates of each other', () => {
+    expect(read('carta/index.html')).toContain('hreflang="gl" href="https://bp.localhost/gl/carta"')
+    expect(read('gl/carta/index.html')).toContain('hreflang="es" href="https://bp.localhost/carta"')
+    expect(read('index.html')).toContain('hreflang="gl" href="https://bp.localhost/gl/"')
+  })
+
+  it('shows the dishes with prices from cents and allergen names', () => {
+    const html = read('carta/index.html')
+    expect(html).toContain('Pulpo á feira')
+    expect(html).toContain('11,00 €')
+    expect(html).toContain('Moluscos')
+    expect(read('gl/carta/index.html')).toContain('Alérxenos')
+  })
+
+  it('hydrates only islands: no page loads the whole app and every script is one island bundle', () => {
+    const html = read('carta/index.html')
+    expect(html).toContain('data-island="availability"')
+    expect(html).toContain('data-island="cart"')
+    expect(html).not.toContain('id="root"')
+    expect(html.match(/<script src=/g)).toHaveLength(1)
+    expect(html).toContain('<script src="/p/assets/islands.js" defer=""></script>')
+  })
+
+  it('writes inline JSON-LD only, and lists its hash for the CSP', () => {
+    const html = read('index.html')
+    const ld = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(html)?.[1] ?? ''
+    expect(JSON.parse(ld)).toMatchObject({ '@type': 'Restaurant', name: 'Bar Praza' })
+    const hash = createHash('sha256').update(ld).digest('base64')
+    expect(read('csp.conf')).toContain(`'sha256-${hash}'`)
+    expect(html).not.toMatch(/<script(?![^>]*(src=|type="application\/ld\+json"))/)
+    expect(html).not.toMatch(/\son[a-z]+=/)
+  })
+
+  it('sets no cookie and links no third party', () => {
+    for (const [file] of PAGES) {
+      const html = read(file)
+      expect(html).not.toContain('document.cookie')
+      expect(html).not.toMatch(/(src|href)="https?:\/\/(?!bp\.localhost|maps\.example)/)
+    }
+  })
+
+  it('answers the venue on the Visítanos page and the day on Hoy', () => {
+    expect(read('visitanos/index.html')).toContain('Praza Maior 1')
+    expect(read('hoy/index.html')).toContain('14')
+  })
+})
