@@ -64,8 +64,20 @@ function Page({
         <link rel="alternate" hrefLang="gl" href={`${ORIGIN}${pathOf(route, 'gl')}`} />
         <link rel="alternate" hrefLang="x-default" href={`${ORIGIN}${pathOf(route, 'es')}`} />
         <link rel="icon" href="/p/brand/logo-praza.png" />
-        <link rel="preload" as="font" type="font/woff2" href="/p/fonts/archivo-latin-400-normal.woff2" crossOrigin="" />
-        <link rel="preload" as="font" type="font/woff2" href="/p/fonts/archivo-latin-700-normal.woff2" crossOrigin="" />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/p/fonts/archivo-latin-400-normal.woff2"
+          crossOrigin=""
+        />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/p/fonts/archivo-latin-700-normal.woff2"
+          crossOrigin=""
+        />
         <link rel="stylesheet" href={assets.style} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
       </head>
