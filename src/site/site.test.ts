@@ -80,6 +80,10 @@ describe('the prerendered site', () => {
     expect(html).not.toMatch(/\son[a-z]+=/)
   })
 
+  it('writes srcset in lower case so every parser reads it', () => {
+    expect(read('carta/index.html')).toContain(' srcset="https://bp.localhost/media/p-2/thumb.webp 480w, ')
+  })
+
   it('preloads the fonts of the first paint from the same origin', () => {
     expect(read('index.html')).toContain(
       '<link rel="preload" as="font" type="font/woff2" href="/p/fonts/archivo-latin-400-normal.woff2" crossorigin=""/>',

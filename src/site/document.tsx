@@ -149,7 +149,7 @@ export function renderPage(
     <Page route={route} lang={lang} data={data} assets={assets} ld={ld} />,
   )
   return {
-    html: `<!doctype html>${markup.replace(/ hrefLang=/g, ' hreflang=').replace(/ charSet=/g, ' charset=')}`,
+    html: `<!doctype html>${markup.replace(/ hrefLang=/g, ' hreflang=').replace(/ srcSet=/g, ' srcset=').replace(/ charSet=/g, ' charset=')}`,
     ld,
   }
 }

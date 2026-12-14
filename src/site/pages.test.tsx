@@ -52,7 +52,8 @@ describe('the carta', () => {
       menu: { categories: [{ slug: 'raciones', name: 'Raciones', items: [traces, none] }] },
     }
     const page = html('carta', data)
-    expect(page).toContain('Gluten (trazas) · Lácteos')
+    expect(page).toContain('Gluten (trazas)</span><span class="allergen">')
+    expect(page).toContain('Lácteos</span>')
     expect(page).toContain('Sin alérgenos declarados')
   })
 
@@ -156,7 +157,7 @@ describe('T154 the carta', () => {
     expect(carta).toContain('Media 11,00 €')
     expect(carta).toContain('Va bien con')
     expect(carta).toContain('Albariño, copa')
-    expect(carta).toContain('srcset="https://bp.localhost/media/p-2/thumb.webp 480w, https://bp.localhost/media/p-2/large.webp 1200w"')
+    expect(carta).toContain('srcSet="https://bp.localhost/media/p-2/thumb.webp 480w, https://bp.localhost/media/p-2/large.webp 1200w"')
     expect(carta).toContain('loading="lazy"')
   })
 
