@@ -222,7 +222,9 @@ describe('T154 search, add to cart and the status of the venue', () => {
     type('moluscos')
     expect(document.querySelector('[data-dish="p-1"]')?.hasAttribute('hidden')).toBe(false)
     type('zzz')
-    expect(document.querySelector('[data-no-results]')?.textContent).toBe('No hay platos con esa búsqueda.')
+    expect(document.querySelector('[data-no-results]')?.textContent).toBe(
+      'No hay platos con esa búsqueda.',
+    )
     type('')
     expect(document.querySelector('[data-no-results]')).toBeNull()
     expect(document.querySelectorAll('[hidden]')).toHaveLength(0)
@@ -240,7 +242,10 @@ describe('T154 search, add to cart and the status of the venue', () => {
 
   it('says until when orders are paused, and only that they are paused when there is no end, and blocks the buttons', () => {
     document.body.innerHTML = carta
-    applyVenueStatus(document, status({ accepting_orders: false, paused_until: '2026-12-14T20:30:00.000Z' }))
+    applyVenueStatus(
+      document,
+      status({ accepting_orders: false, paused_until: '2026-12-14T20:30:00.000Z' }),
+    )
     expect(document.querySelector('.banner')?.textContent).toBe('Pedidos en pausa hasta 21:30')
     expect((document.querySelector('[data-add="v-1"]') as HTMLButtonElement).disabled).toBe(true)
     applyVenueStatus(document, status({ accepting_orders: false }))
@@ -269,7 +274,10 @@ describe('T154 search, add to cart and the status of the venue', () => {
 
   it('reads the status now and every 30 seconds, and ignores a failure', async () => {
     document.body.innerHTML = carta
-    const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(status({ demo_mode: true })) }).mockRejectedValue(new Error('offline')) as unknown as typeof fetch
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(status({ demo_mode: true })) })
+      .mockRejectedValue(new Error('offline')) as unknown as typeof fetch
     const stop = watchVenueStatus(document, fetcher)
     await vi.advanceTimersByTimeAsync(0)
     expect(fetcher).toHaveBeenCalledWith('/api/v1/venue/public-status', { cache: 'no-store' })
@@ -304,7 +312,9 @@ describe('T154 search, add to cart and the status of the venue', () => {
     ;(document.querySelector('[data-add="v-1"]') as HTMLElement).click()
     ;(document.querySelector('[data-add="v-3"]') as HTMLElement).click()
     document.body.click()
-    expect(JSON.parse(sessionStorage.getItem('bp-cart') as string)).toEqual([{ variant_id: 'v-1', name: 'Pulpo á feira', price_cents: 1100, qty: 2 }])
+    expect(JSON.parse(sessionStorage.getItem('bp-cart') as string)).toEqual([
+      { variant_id: 'v-1', name: 'Pulpo á feira', price_cents: 1100, qty: 2 },
+    ])
     expect(events).toEqual([1, 2])
   })
 
@@ -313,17 +323,26 @@ describe('T154 search, add to cart and the status of the venue', () => {
     await act(async () => {
       mountIslands(document)
     })
-    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe('Ver pedido')
+    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe(
+      'Ver pedido',
+    )
     sessionStorage.setItem('bp-cart', '[{"qty":3}]')
     await act(async () => {
       window.dispatchEvent(new Event('bp-cart'))
     })
-    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe('Ver pedido (3)')
+    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe(
+      'Ver pedido (3)',
+    )
   })
 
   it('starts the search and the status watch from mountIslands', async () => {
     document.body.innerHTML = carta
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(status({ demo_mode: true })) })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve(status({ demo_mode: true })) }),
+      ),
+    )
     await act(async () => {
       mountIslands(document)
       await vi.advanceTimersByTimeAsync(0)

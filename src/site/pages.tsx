@@ -20,7 +20,14 @@ export function pathOf(route: Route, lang: Lang): string {
 
 function AllergenIcon({ code }: { code: string }) {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" className="allergen-icon">
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+      className="allergen-icon"
+    >
       <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
       <text x="8" y="11.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor">
         {code.slice(0, 1).toUpperCase()}
@@ -45,8 +52,18 @@ function Allergens({ dish, texts }: { dish: Dish; texts: SiteTexts }) {
   )
 }
 
-function Sheet({ dish, texts, names }: { dish: Dish; texts: SiteTexts; names: Map<string, string> }) {
-  const pairs = dish.pairs_with.map((id) => names.get(id)).filter((name): name is string => name !== undefined)
+function Sheet({
+  dish,
+  texts,
+  names,
+}: {
+  dish: Dish
+  texts: SiteTexts
+  names: Map<string, string>
+}) {
+  const pairs = dish.pairs_with
+    .map((id) => names.get(id))
+    .filter((name): name is string => name !== undefined)
   return (
     <details className="sheet">
       <summary>{texts.carta.sheet}</summary>
@@ -76,7 +93,15 @@ function Sheet({ dish, texts, names }: { dish: Dish; texts: SiteTexts; names: Ma
   )
 }
 
-function DishCard({ dish, texts, names }: { dish: Dish; texts: SiteTexts; names: Map<string, string> }) {
+function DishCard({
+  dish,
+  texts,
+  names,
+}: {
+  dish: Dish
+  texts: SiteTexts
+  names: Map<string, string>
+}) {
   const soldOut = !dish.is_available
   return (
     <article className={`dish card${soldOut ? ' is-sold-out' : ''}`} data-dish={dish.id}>
@@ -108,7 +133,9 @@ function DishCard({ dish, texts, names }: { dish: Dish; texts: SiteTexts; names:
 }
 
 function namesOf(data: SiteData): Map<string, string> {
-  return new Map(data.menu.categories.flatMap((category) => category.items).map((dish) => [dish.id, dish.name]))
+  return new Map(
+    data.menu.categories.flatMap((category) => category.items).map((dish) => [dish.id, dish.name]),
+  )
 }
 
 function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
@@ -157,15 +184,31 @@ function StatusIsland({ texts }: { texts: SiteTexts }) {
 function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   const names = namesOf(data)
   const empty = data.menu.categories.every((category) => category.items.length === 0)
-  const today = [data.today.plato_del_dia, ...data.today.temporada, ...data.today.de_la_casa].filter((dish): dish is Dish => dish !== null)
+  const today = [
+    data.today.plato_del_dia,
+    ...data.today.temporada,
+    ...data.today.de_la_casa,
+  ].filter((dish): dish is Dish => dish !== null)
   return (
     <>
       <h1 className="h1p">{texts.carta.heading}</h1>
       <StatusIsland texts={texts} />
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
-      <form role="search" className="search" data-island="search" data-empty={texts.carta.noResults} onSubmit={undefined}>
+      <form
+        role="search"
+        className="search"
+        data-island="search"
+        data-empty={texts.carta.noResults}
+        onSubmit={undefined}
+      >
         <label htmlFor="carta-search">{texts.carta.search}</label>
-        <input id="carta-search" type="search" name="q" placeholder={texts.carta.searchPlaceholder} autoComplete="off" />
+        <input
+          id="carta-search"
+          type="search"
+          name="q"
+          placeholder={texts.carta.searchPlaceholder}
+          autoComplete="off"
+        />
       </form>
       <nav className="cat-tabs" aria-label={texts.carta.categories}>
         {data.menu.categories.map((category) => (
@@ -199,7 +242,17 @@ function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   )
 }
 
-function DishGroup({ title, dishes, texts, names }: { title: string; dishes: Dish[]; texts: SiteTexts; names: Map<string, string> }) {
+function DishGroup({
+  title,
+  dishes,
+  texts,
+  names,
+}: {
+  title: string
+  dishes: Dish[]
+  texts: SiteTexts
+  names: Map<string, string>
+}) {
   if (dishes.length === 0) return null
   return (
     <section aria-label={title}>

@@ -23,7 +23,14 @@ export interface SiteTexts {
     sheet: string
     pairs: string
     sizes: string
-    banners: { demo: string; paused: string; pausedOpen: string; closed: string; closedNoTime: string; closedToday: string }
+    banners: {
+      demo: string
+      paused: string
+      pausedOpen: string
+      closed: string
+      closedNoTime: string
+      closedToday: string
+    }
   }
   hoy: { heading: string; dish: string; season: string; house: string; empty: string }
   visitanos: {

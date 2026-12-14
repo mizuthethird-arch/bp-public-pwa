@@ -81,7 +81,9 @@ describe('the prerendered site', () => {
   })
 
   it('writes srcset in lower case so every parser reads it', () => {
-    expect(read('carta/index.html')).toContain(' srcset="https://bp.localhost/media/p-2/thumb.webp 480w, ')
+    expect(read('carta/index.html')).toContain(
+      ' srcset="https://bp.localhost/media/p-2/thumb.webp 480w, ',
+    )
   })
 
   it('preloads the fonts of the first paint from the same origin', () => {

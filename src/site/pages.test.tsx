@@ -138,7 +138,9 @@ describe('T154 the carta', () => {
   const cartaGl = html('carta', FIXTURE, 'gl')
 
   it('shows every allergen as an icon with its name in full', () => {
-    expect(carta).toMatch(/<span class="allergen"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Moluscos<\/span>/)
+    expect(carta).toMatch(
+      /<span class="allergen"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Moluscos<\/span>/,
+    )
     expect(carta).toMatch(/<span class="allergen">.*Sulfitos<\/span>/)
     expect(cartaGl).toContain('Alérxenos')
   })
@@ -157,7 +159,9 @@ describe('T154 the carta', () => {
     expect(carta).toContain('Media 11,00 €')
     expect(carta).toContain('Va bien con')
     expect(carta).toContain('Albariño, copa')
-    expect(carta).toContain('srcSet="https://bp.localhost/media/p-2/thumb.webp 480w, https://bp.localhost/media/p-2/large.webp 1200w"')
+    expect(carta).toContain(
+      'srcSet="https://bp.localhost/media/p-2/thumb.webp 480w, https://bp.localhost/media/p-2/large.webp 1200w"',
+    )
     expect(carta).toContain('loading="lazy"')
   })
 

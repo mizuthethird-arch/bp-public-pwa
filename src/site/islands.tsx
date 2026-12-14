@@ -160,7 +160,10 @@ function CartIsland({ label, storage }: { label: string; storage: Storage }) {
 
 /** Lower case without accents, so "polbo" finds "Pólbo" and "albarino" finds "Albariño". */
 export function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 }
 
 /** Filters the dishes of the carta as the person types, and hides the categories that end up empty. */
@@ -197,7 +200,11 @@ interface PublicStatus {
 }
 
 const madridTime = (iso: string): string =>
-  new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(new Date(iso))
+  new Intl.DateTimeFormat('es-ES', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Madrid',
+  }).format(new Date(iso))
 
 /** Shows what a customer must know before ordering and blocks the add buttons while the bar cannot take orders. */
 export function applyVenueStatus(doc: Document, status: PublicStatus): void {
@@ -209,9 +216,17 @@ export function applyVenueStatus(doc: Document, status: PublicStatus): void {
   const blocked = !status.open_now || !status.accepting_orders
   if (status.closed_reason === 'closed_today') notes.push(text['closedToday'] as string)
   else if (!status.open_now) {
-    notes.push(status.opens_at === null ? (text['closedNoTime'] as string) : (text['closed'] as string).replace('{time}', madridTime(status.opens_at)))
+    notes.push(
+      status.opens_at === null
+        ? (text['closedNoTime'] as string)
+        : (text['closed'] as string).replace('{time}', madridTime(status.opens_at)),
+    )
   } else if (!status.accepting_orders) {
-    notes.push(status.paused_until === null ? (text['pausedOpen'] as string) : (text['paused'] as string).replace('{time}', madridTime(status.paused_until)))
+    notes.push(
+      status.paused_until === null
+        ? (text['pausedOpen'] as string)
+        : (text['paused'] as string).replace('{time}', madridTime(status.paused_until)),
+    )
   }
   box.replaceChildren(
     ...notes.map((note) => {
@@ -260,11 +275,21 @@ export function bindAdd(doc: Document, win: Window): void {
   doc.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-add]')
     if (button === null || button.disabled) return
-    const lines = JSON.parse(win.sessionStorage.getItem(CART_KEY) ?? '[]') as { variant_id: string; name: string; price_cents: number; qty: number }[]
+    const lines = JSON.parse(win.sessionStorage.getItem(CART_KEY) ?? '[]') as {
+      variant_id: string
+      name: string
+      price_cents: number
+      qty: number
+    }[]
     const id = button.dataset['add'] as string
     const line = lines.find((candidate) => candidate.variant_id === id)
     if (line === undefined) {
-      lines.push({ variant_id: id, name: button.dataset['name'] as string, price_cents: Number(button.dataset['price']), qty: 1 })
+      lines.push({
+        variant_id: id,
+        name: button.dataset['name'] as string,
+        price_cents: Number(button.dataset['price']),
+        qty: 1,
+      })
     } else line.qty += 1
     win.sessionStorage.setItem(CART_KEY, JSON.stringify(lines))
     win.dispatchEvent(new Event('bp-cart'))
@@ -277,7 +302,9 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
   for (const element of doc.querySelectorAll<HTMLElement>('[data-island]')) {
     const island = element.dataset['island']
     if (island === 'cart') {
-      createRoot(element).render(<CartIsland label={element.dataset['label'] as string} storage={win.sessionStorage} />)
+      createRoot(element).render(
+        <CartIsland label={element.dataset['label'] as string} storage={win.sessionStorage} />,
+      )
     } else if (island === 'venue-status') {
       watchVenueStatus(doc)
     } else if (island === 'search') {
