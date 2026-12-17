@@ -16,14 +16,28 @@ const PAGES = [
   ['carta/index.html', 'es', '/carta'],
   ['hoy/index.html', 'es', '/hoy'],
   ['visitanos/index.html', 'es', '/visitanos'],
+  ['pedir/index.html', 'es', '/pedir'],
   ['gl/index.html', 'gl', '/gl/'],
   ['gl/carta/index.html', 'gl', '/gl/carta'],
   ['gl/hoy/index.html', 'gl', '/gl/hoy'],
   ['gl/visitanos/index.html', 'gl', '/gl/visitanos'],
+  ['gl/pedir/index.html', 'gl', '/gl/pedir'],
 ] as const
 
+describe('the checkout page', () => {
+  it('holds the checkout island in its language, is kept out of search and the cart links to it', () => {
+    const es = read('pedir/index.html')
+    expect(es).toContain('<div data-island="checkout" data-lang="es"></div>')
+    expect(es).toContain('<meta name="robots" content="noindex"/>')
+    expect(read('gl/pedir/index.html')).toContain('data-lang="gl"')
+    expect(read('carta/index.html')).toContain('data-href="/pedir"')
+    expect(read('gl/carta/index.html')).toContain('data-href="/gl/pedir"')
+    expect(read('carta/index.html')).not.toContain('noindex')
+  })
+})
+
 describe('the prerendered site', () => {
-  it('writes the four pages in Spanish and in Galician', () => {
+  it('writes the five pages in Spanish and in Galician', () => {
     for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })

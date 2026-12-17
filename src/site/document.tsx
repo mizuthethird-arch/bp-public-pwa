@@ -59,6 +59,7 @@ function Page({
         <meta name="theme-color" content="#1C1A17" />
         <title>{texts.title[route]}</title>
         <meta name="description" content={texts.description[route]} />
+        {route === 'pedir' && <meta name="robots" content="noindex" />}
         <link rel="canonical" href={`${ORIGIN}${pathOf(route, lang)}`} />
         <link rel="alternate" hrefLang="es" href={`${ORIGIN}${pathOf(route, 'es')}`} />
         <link rel="alternate" hrefLang="gl" href={`${ORIGIN}${pathOf(route, 'gl')}`} />
@@ -108,7 +109,12 @@ function Page({
                 GL
               </a>
             </nav>
-            <span data-island="cart" data-label={texts.cart} className="tbtn" />
+            <span
+              data-island="cart"
+              data-label={texts.cart}
+              data-href={pathOf('pedir', lang)}
+              className="tbtn"
+            />
           </header>
           <nav className="tabs" aria-label={texts.navLabel}>
             {ROUTES.map((name) => (

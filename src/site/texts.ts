@@ -47,7 +47,7 @@ export interface SiteTexts {
 
 const es: SiteTexts = {
   siteName: 'Bar Praza',
-  nav: { inicio: 'Inicio', carta: 'Carta', hoy: 'Hoy', visitanos: 'Visítanos' },
+  nav: { inicio: 'Inicio', carta: 'Carta', hoy: 'Hoy', visitanos: 'Visítanos', pedir: 'Tu pedido' },
   navLabel: 'Secciones',
   languageLabel: 'Idioma',
   cart: 'Ver pedido',
@@ -56,6 +56,7 @@ const es: SiteTexts = {
     carta: 'La carta · Bar Praza',
     hoy: 'Hoy en la barra · Bar Praza',
     visitanos: 'Visítanos · Bar Praza',
+    pedir: 'Tu pedido · Bar Praza',
   },
   description: {
     inicio:
@@ -63,6 +64,7 @@ const es: SiteTexts = {
     carta: 'Toda la carta del Bar Praza con precios, alérgenos y lo que está agotado ahora mismo.',
     hoy: 'El plato del día, lo de temporada y lo de la casa que sirve hoy el Bar Praza.',
     visitanos: 'Dónde está el Bar Praza, cómo llamar y cómo llegar a la barra.',
+    pedir: 'Revisa tu pedido, elige la hora de recogida y paga al recoger en la barra.',
   },
   inicio: {
     tagline: 'Cocina gallega en la praza',
@@ -114,7 +116,13 @@ const es: SiteTexts = {
 
 const gl: SiteTexts = {
   ...es,
-  nav: { inicio: 'Inicio', carta: 'Carta', hoy: 'Hoxe', visitanos: 'Visítanos' },
+  nav: {
+    inicio: 'Inicio',
+    carta: 'Carta',
+    hoy: 'Hoxe',
+    visitanos: 'Visítanos',
+    pedir: 'O teu pedido',
+  },
   navLabel: 'Seccións',
   languageLabel: 'Idioma',
   cart: 'Ver pedido',
@@ -123,6 +131,7 @@ const gl: SiteTexts = {
     carta: 'A carta · Bar Praza',
     hoy: 'Hoxe na barra · Bar Praza',
     visitanos: 'Visítanos · Bar Praza',
+    pedir: 'O teu pedido · Bar Praza',
   },
   description: {
     inicio:
@@ -130,6 +139,7 @@ const gl: SiteTexts = {
     carta: 'Toda a carta do Bar Praza con prezos, alérxenos e o que está esgotado agora mesmo.',
     hoy: 'O prato do día, o de tempada e o da casa que serve hoxe o Bar Praza.',
     visitanos: 'Onde está o Bar Praza, como chamar e como chegar á barra.',
+    pedir: 'Revisa o teu pedido, escolle a hora de recollida e paga ao recoller na barra.',
   },
   inicio: {
     tagline: 'Cociña galega na praza',
