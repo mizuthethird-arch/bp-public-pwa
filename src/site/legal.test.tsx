@@ -21,11 +21,14 @@ const PAGES = [
 ] as const
 
 describe('the legal pages', () => {
-  it.each(PAGES)('%s is prerendered with its heading and can be found by search engines', (file, heading) => {
-    const html = read(file)
-    expect(html).toContain(`<h1 class="h1p">${heading}</h1>`)
-    expect(html).not.toContain('noindex')
-  })
+  it.each(PAGES)(
+    '%s is prerendered with its heading and can be found by search engines',
+    (file, heading) => {
+      const html = read(file)
+      expect(html).toContain(`<h1 class="h1p">${heading}</h1>`)
+      expect(html).not.toContain('noindex')
+    },
+  )
 
   it('show the policy version and the date it applies from', () => {
     expect(read('privacidad/index.html')).toContain(`Versión ${POLICY_VERSION}`)

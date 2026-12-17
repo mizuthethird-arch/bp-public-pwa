@@ -107,7 +107,8 @@ const owner = `${LEGAL_OWNER.name}, NIF ${LEGAL_OWNER.nif}, ${LEGAL_OWNER.addres
 const es: Record<LegalPage, LegalText> = {
   privacidad: {
     title: 'Política de privacidad',
-    description: 'Qué datos trata el Bar Praza cuando pides o tienes cuenta, para qué y cuáles son tus derechos.',
+    description:
+      'Qué datos trata el Bar Praza cuando pides o tienes cuenta, para qué y cuáles son tus derechos.',
     sections: [
       { heading: 'Quién trata tus datos', paragraphs: [owner] },
       {
@@ -206,7 +207,8 @@ const es: Record<LegalPage, LegalText> = {
 const gl: Record<LegalPage, LegalText> = {
   privacidad: {
     title: 'Política de privacidade',
-    description: 'Que datos trata o Bar Praza cando pides ou tes conta, para que e cales son os teus dereitos.',
+    description:
+      'Que datos trata o Bar Praza cando pides ou tes conta, para que e cales son os teus dereitos.',
     sections: [
       { heading: 'Quen trata os teus datos', paragraphs: [owner] },
       {
