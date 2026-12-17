@@ -123,7 +123,7 @@ export function CheckoutForm({
     const answer = await placeOrder(fetcher, key, lines, pickup, lang, details)
     setSending(false)
     if (!answer.ok) {
-      setError(answer.code)
+      setError(answer.code === 'network' ? 'not_confirmed' : answer.code)
       if (answer.code === 'slot_full') loadSlots()
       return
     }

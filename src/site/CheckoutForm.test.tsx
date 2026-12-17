@@ -190,7 +190,7 @@ describe('the checkout', () => {
     await screen.findByText('30,00 €')
     await userEvent.type(screen.getByLabelText('Nombre'), 'Ana')
     await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('No hemos podido conectar')
+    expect(await screen.findByRole('alert')).toHaveTextContent('No sabemos si tu pedido ha llegado')
     await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
     expect(await screen.findByText('8')).toBeInTheDocument()
     expect(seen[0]).toBe(seen[1])
@@ -336,6 +336,23 @@ describe('the checkout', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
     expect(await screen.findByText('5')).toBeInTheDocument()
   })
+
+  it.each([
+    ['saga_failed', 'es', 'Nombre', 'Hacer el pedido', 'no se ha guardado'],
+    ['payment_failed', 'es', 'Nombre', 'Hacer el pedido', 'No se ha cobrado nada'],
+    ['saga_failed', 'gl', 'Nome', 'Facer o pedido', 'non se gardou'],
+    ['payment_failed', 'gl', 'Nome', 'Facer o pedido', 'Non se cobrou nada'],
+  ] as const)(
+    'tells the customer when the order fails with %s (%s)',
+    async (code, lang, name, button, text) => {
+      show(server({ place: () => json(409, { error: { code } }) }), lang)
+      await screen.findByText('30,00 €')
+      await userEvent.type(screen.getByLabelText(name), 'Ana')
+      await userEvent.click(screen.getByRole('button', { name: button }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(text)
+      expect(screen.getByRole('button', { name: button })).toBeEnabled()
+    },
+  )
 
   it('takes a Galician order to the tracking page in Galician', async () => {
     show(server(), 'gl')
