@@ -47,7 +47,11 @@ export interface SiteTexts {
 
 const es: SiteTexts = {
   siteName: 'Bar Praza',
-  nav: { inicio: 'Inicio', carta: 'Carta', hoy: 'Hoy', visitanos: 'Visítanos',
+  nav: {
+    inicio: 'Inicio',
+    carta: 'Carta',
+    hoy: 'Hoy',
+    visitanos: 'Visítanos',
     pedir: 'Tu pedido',
     pedido: 'Sigue tu pedido',
   },

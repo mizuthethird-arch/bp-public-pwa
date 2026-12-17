@@ -164,7 +164,9 @@ describe('mountIslands', () => {
       total_cents: 100,
       items: [],
     }
-    const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stringify(order), { status: 200 })))
+    const fetcher = vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify(order), { status: 200 })),
+    )
     vi.stubGlobal('fetch', fetcher)
     document.body.innerHTML = '<div data-island="tracking" data-lang="gl"></div>'
     await act(async () => {
@@ -182,7 +184,10 @@ describe('mountIslands', () => {
 
   it('shows the not found message on the tracking page of an address without an order', async () => {
     window.history.pushState({}, '', '/pedido')
-    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))),
+    )
     document.body.innerHTML = '<div data-island="tracking"></div>'
     await act(async () => {
       mountIslands(document)
