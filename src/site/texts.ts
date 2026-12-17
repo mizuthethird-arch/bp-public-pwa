@@ -1,9 +1,11 @@
+import { LEGAL } from './legal'
 import type { Lang, Route } from './types'
 
 export interface SiteTexts {
   siteName: string
   nav: Record<Route, string>
   navLabel: string
+  legalLabel: string
   languageLabel: string
   cart: string
   title: Record<Route, string>
@@ -57,8 +59,12 @@ const es: SiteTexts = {
     cuenta: 'Cuenta',
     entrar: 'Entrar',
     restablecer: 'Contraseña nueva',
+    privacidad: LEGAL.es.privacidad.title,
+    'aviso-legal': LEGAL.es['aviso-legal'].title,
+    cookies: LEGAL.es.cookies.title,
   },
   navLabel: 'Secciones',
+  legalLabel: 'Información legal',
   languageLabel: 'Idioma',
   cart: 'Ver pedido',
   title: {
@@ -71,6 +77,9 @@ const es: SiteTexts = {
     cuenta: 'Tu cuenta · Bar Praza',
     entrar: 'Entrar · Bar Praza',
     restablecer: 'Contraseña nueva · Bar Praza',
+    privacidad: `${LEGAL.es.privacidad.title} · Bar Praza`,
+    'aviso-legal': `${LEGAL.es['aviso-legal'].title} · Bar Praza`,
+    cookies: `${LEGAL.es.cookies.title} · Bar Praza`,
   },
   description: {
     inicio:
@@ -83,6 +92,9 @@ const es: SiteTexts = {
     cuenta: 'Tus pedidos, tus datos y tus preferencias en el Bar Praza.',
     entrar: 'Entra o crea tu cuenta del Bar Praza.',
     restablecer: 'Elige una contraseña nueva para tu cuenta del Bar Praza.',
+    privacidad: LEGAL.es.privacidad.description,
+    'aviso-legal': LEGAL.es['aviso-legal'].description,
+    cookies: LEGAL.es.cookies.description,
   },
   inicio: {
     tagline: 'Cocina gallega en la praza',
@@ -144,8 +156,12 @@ const gl: SiteTexts = {
     cuenta: 'Conta',
     entrar: 'Entrar',
     restablecer: 'Contrasinal novo',
+    privacidad: LEGAL.gl.privacidad.title,
+    'aviso-legal': LEGAL.gl['aviso-legal'].title,
+    cookies: LEGAL.gl.cookies.title,
   },
   navLabel: 'Seccións',
+  legalLabel: 'Información legal',
   languageLabel: 'Idioma',
   cart: 'Ver pedido',
   title: {
@@ -158,6 +174,9 @@ const gl: SiteTexts = {
     cuenta: 'A túa conta · Bar Praza',
     entrar: 'Entrar · Bar Praza',
     restablecer: 'Contrasinal novo · Bar Praza',
+    privacidad: `${LEGAL.gl.privacidad.title} · Bar Praza`,
+    'aviso-legal': `${LEGAL.gl['aviso-legal'].title} · Bar Praza`,
+    cookies: `${LEGAL.gl.cookies.title} · Bar Praza`,
   },
   description: {
     inicio:
@@ -170,6 +189,9 @@ const gl: SiteTexts = {
     cuenta: 'Os teus pedidos, os teus datos e as túas preferencias no Bar Praza.',
     entrar: 'Entra ou crea a túa conta do Bar Praza.',
     restablecer: 'Escolle un contrasinal novo para a túa conta do Bar Praza.',
+    privacidad: LEGAL.gl.privacidad.description,
+    'aviso-legal': LEGAL.gl['aviso-legal'].description,
+    cookies: LEGAL.gl.cookies.description,
   },
   inicio: {
     tagline: 'Cociña galega na praza',

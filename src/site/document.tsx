@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ORIGIN, PageBody, pathOf } from './pages'
+import { LEGAL } from './legal'
 import { TEXTS } from './texts'
 import type { Lang, Route, SiteData } from './types'
 
@@ -133,6 +134,11 @@ function Page({
           </main>
           <footer className="pfoot">
             <span data-island="order-status" data-lang={lang} />
+            <nav className="legal-links" aria-label={texts.legalLabel}>
+              <a href={pathOf('privacidad', lang)}>{LEGAL[lang].privacidad.title}</a>
+              <a href={pathOf('aviso-legal', lang)}>{LEGAL[lang]['aviso-legal'].title}</a>
+              <a href={pathOf('cookies', lang)}>{LEGAL[lang].cookies.title}</a>
+            </nav>
             <a href={pathOf('inicio', other)} lang={other}>
               {other === 'gl' ? 'Galego' : 'Español'}
             </a>

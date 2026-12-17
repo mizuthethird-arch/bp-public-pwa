@@ -109,3 +109,22 @@
 .pub .status-banners .banner {
   margin: 8px 0;
 }
+.pub .legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pub .legal {
+  max-width: 68ch;
+}
+.pub .legal section {
+  margin-top: 20px;
+}
+.pub .legal h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.pub .legal p,
+.pub .legal li {
+  line-height: 1.55;
+}

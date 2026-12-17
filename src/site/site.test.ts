@@ -21,6 +21,9 @@ const PAGES = [
   ['cuenta/index.html', 'es', '/cuenta'],
   ['entrar/index.html', 'es', '/entrar'],
   ['auth/reset/index.html', 'es', '/auth/reset'],
+  ['privacidad/index.html', 'es', '/privacidad'],
+  ['aviso-legal/index.html', 'es', '/aviso-legal'],
+  ['cookies/index.html', 'es', '/cookies'],
   ['gl/index.html', 'gl', '/gl/'],
   ['gl/carta/index.html', 'gl', '/gl/carta'],
   ['gl/hoy/index.html', 'gl', '/gl/hoy'],
@@ -30,6 +33,9 @@ const PAGES = [
   ['gl/cuenta/index.html', 'gl', '/gl/cuenta'],
   ['gl/entrar/index.html', 'gl', '/gl/entrar'],
   ['gl/auth/reset/index.html', 'gl', '/gl/auth/reset'],
+  ['gl/privacidad/index.html', 'gl', '/gl/privacidad'],
+  ['gl/aviso-legal/index.html', 'gl', '/gl/aviso-legal'],
+  ['gl/cookies/index.html', 'gl', '/gl/cookies'],
 ] as const
 
 describe('the checkout page', () => {

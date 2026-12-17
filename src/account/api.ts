@@ -33,7 +33,9 @@ export interface RepeatAnswer {
   dropped: { variant_id: string; name: string; reason: string }[]
 }
 
-export const POLICY_VERSION = '2026-01'
+import { POLICY_VERSION } from '../site/legal'
+
+export { POLICY_VERSION }
 
 const CSRF_URL = '/api/v1/staff/auth/csrf'
 const UNSAFE = new Set(['POST', 'PATCH', 'DELETE'])

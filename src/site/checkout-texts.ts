@@ -26,6 +26,8 @@ export interface CheckoutTexts {
   pickupAt: string
   doneHelp: string
   follow: string
+  privacyNote: string
+  privacyLink: string
   errors: Record<string, string>
 }
 
@@ -55,6 +57,8 @@ const es: CheckoutTexts = {
   pickupAt: 'Recógelo a las {time}',
   doneHelp: 'Dinos el número en la barra y paga al recoger.',
   follow: 'Seguir mi pedido',
+  privacyNote: 'Usamos tu nombre y teléfono solo para este pedido. Más en la',
+  privacyLink: 'política de privacidad',
   errors: {
     product_unavailable: 'Un plato de tu pedido se ha agotado. Quítalo para seguir.',
     slot_full: 'Esa hora se acaba de llenar. Elige otra.',
@@ -91,6 +95,8 @@ const gl: CheckoutTexts = {
   pickupAt: 'Recólleo ás {time}',
   doneHelp: 'Dinos o número na barra e paga ao recoller.',
   follow: 'Seguir o meu pedido',
+  privacyNote: 'Usamos o teu nome e teléfono só para este pedido. Máis na',
+  privacyLink: 'política de privacidade',
   errors: {
     product_unavailable: 'Un prato do teu pedido esgotouse. Quítao para seguir.',
     slot_full: 'Esa hora acaba de encherse. Escolle outra.',

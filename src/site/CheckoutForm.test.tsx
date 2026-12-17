@@ -92,6 +92,18 @@ describe('the checkout', () => {
       'true',
     )
     expect(screen.getByText('Pago al recoger')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'política de privacidad' })).toHaveAttribute(
+      'href',
+      '/privacidad',
+    )
+  })
+
+  it('links the privacy policy in Galician', () => {
+    show(server(), 'gl')
+    expect(screen.getByRole('link', { name: 'política de privacidade' })).toHaveAttribute(
+      'href',
+      '/gl/privacidad',
+    )
   })
 
   it('places a guest order, empties the cart, keeps the token and shows the number', async () => {
