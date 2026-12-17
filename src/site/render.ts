@@ -4,7 +4,17 @@ import { dirname, join } from 'node:path'
 import { renderPage, type Assets } from './document'
 import type { Lang, Route, SiteData } from './types'
 
-const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos', 'pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
+const ROUTES: Route[] = [
+  'inicio',
+  'carta',
+  'hoy',
+  'visitanos',
+  'pedir',
+  'pedido',
+  'cuenta',
+  'entrar',
+  'restablecer',
+]
 const LANGS: Lang[] = ['es', 'gl']
 const DIRECTORY: Record<Route, string> = {
   inicio: '',

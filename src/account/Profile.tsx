@@ -34,7 +34,9 @@ export function Profile({ lang, api, me, guard }: Props) {
     setError(null)
     const changes = {
       ...(name.trim() !== (me.display_name ?? '') ? { display_name: name.trim() } : {}),
-      ...(phone.trim() !== (me.phone ?? '') ? { phone: phone.trim() === '' ? null : phone.trim() } : {}),
+      ...(phone.trim() !== (me.phone ?? '')
+        ? { phone: phone.trim() === '' ? null : phone.trim() }
+        : {}),
       ...(email.trim() !== me.email ? { email: email.trim() } : {}),
     }
     if (Object.keys(changes).length > 0) {

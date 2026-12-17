@@ -66,7 +66,10 @@ describe('createApi', () => {
 
   it('answers the status and code of a refusal, a general code without one and network on a throw', async () => {
     expect(
-      await setup(undefined, json(401, { error: { code: 'invalid_credentials' } })).api.login('a', 'b'),
+      await setup(undefined, json(401, { error: { code: 'invalid_credentials' } })).api.login(
+        'a',
+        'b',
+      ),
     ).toEqual({ ok: false, status: 401, code: 'invalid_credentials' })
     expect(await setup(undefined, json(500, {})).api.me()).toEqual({
       ok: false,

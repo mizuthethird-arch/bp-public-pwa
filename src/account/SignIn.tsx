@@ -47,8 +47,13 @@ export function SignIn({ lang, api, returnTo, go }: Props) {
   }
 
   const title =
-    mode === 'login' ? texts.signInTitle : mode === 'register' ? texts.registerTitle : texts.forgotTitle
-  const action = mode === 'login' ? texts.signIn : mode === 'register' ? texts.register : texts.sendLink
+    mode === 'login'
+      ? texts.signInTitle
+      : mode === 'register'
+        ? texts.registerTitle
+        : texts.forgotTitle
+  const action =
+    mode === 'login' ? texts.signIn : mode === 'register' ? texts.register : texts.sendLink
 
   return (
     <form className="col" onSubmit={(event) => void submit(event)}>

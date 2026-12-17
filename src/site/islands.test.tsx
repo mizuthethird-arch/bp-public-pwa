@@ -157,7 +157,9 @@ describe('mountIslands', () => {
     window.history.pushState({}, '', '/gl/entrar?next=%2Fgl%2Fcuenta%3Fv%3Dpedidos')
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(new Response('{"error":{"code":"session_expired"}}', { status: 401 }))),
+      vi.fn(() =>
+        Promise.resolve(new Response('{"error":{"code":"session_expired"}}', { status: 401 })),
+      ),
     )
     document.body.innerHTML = '<div data-island="sign-in" data-lang="gl"></div>'
     await act(async () => {

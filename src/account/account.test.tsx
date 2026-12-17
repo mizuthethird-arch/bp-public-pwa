@@ -75,7 +75,11 @@ function fakeApi(changes: Partial<Record<keyof AccountApi, unknown>> = {}): Acco
   } as AccountApi
 }
 
-function showAccount(view: Parameters<typeof viewOf>[0], api = fakeApi(), lang: 'es' | 'gl' = 'es') {
+function showAccount(
+  view: Parameters<typeof viewOf>[0],
+  api = fakeApi(),
+  lang: 'es' | 'gl' = 'es',
+) {
   const go = vi.fn()
   render(
     <Account
@@ -192,7 +196,10 @@ describe('Account', () => {
   })
 
   it('sends a visitor without a customer session to sign in with the return path', async () => {
-    const { go } = showAccount('pedidos', fakeApi({ me: vi.fn(() => fail(401, 'session_expired')) }))
+    const { go } = showAccount(
+      'pedidos',
+      fakeApi({ me: vi.fn(() => fail(401, 'session_expired')) }),
+    )
     await waitFor(() => expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dpedidos'))
     expect(screen.getByText('Cargando…')).toBeInTheDocument()
   })
@@ -203,7 +210,10 @@ describe('Account', () => {
     const { go, api } = showAccount(null)
     expect(await screen.findByRole('heading', { name: 'Cuenta' })).toBeInTheDocument()
     expect(screen.getByText('Lucía')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Mis pedidos' })).toHaveAttribute('href', '/cuenta?v=pedidos')
+    expect(screen.getByRole('link', { name: 'Mis pedidos' })).toHaveAttribute(
+      'href',
+      '/cuenta?v=pedidos',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
     expect(api.logout).toHaveBeenCalled()
     expect(sessionStorage.length).toBe(0)
@@ -252,7 +262,9 @@ describe('Account', () => {
       .mockImplementationOnce(() => ok({ items: [], dropped: [] }))
       .mockImplementationOnce(() => fail(404, 'not_found'))
     showAccount('pedidos', fakeApi({ repeat }), 'gl')
-    await userEvent.click((await screen.findAllByRole('button', { name: 'Repetir' }))[0] as HTMLElement)
+    await userEvent.click(
+      (await screen.findAllByRole('button', { name: 'Repetir' }))[0] as HTMLElement,
+    )
     expect(await screen.findByRole('status')).toHaveTextContent('Puxemos o pedido no teu carriño.')
     expect(screen.getByRole('status')).not.toHaveTextContent('Xa non')
     expect(screen.getByRole('link', { name: 'Ver o carriño' })).toHaveAttribute('href', '/gl/pedir')
@@ -271,7 +283,10 @@ describe('Account', () => {
   })
 
   it('sends to sign in when the session ends on any account call', async () => {
-    const { go } = showAccount('pedidos', fakeApi({ orders: vi.fn(() => fail(401, 'session_expired')) }))
+    const { go } = showAccount(
+      'pedidos',
+      fakeApi({ orders: vi.fn(() => fail(401, 'session_expired')) }),
+    )
     await waitFor(() => expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dpedidos'))
   })
 
@@ -327,7 +342,14 @@ describe('Account', () => {
   it('shows refused preferences and saves the details alone when they cannot be read', async () => {
     const refused = fakeApi({ updatePreferences: vi.fn(() => fail(400, 'validation_error')) })
     const { unmount } = render(
-      <Account lang="es" api={refused} view="datos" session={sessionStorage} local={localStorage} go={vi.fn()} />,
+      <Account
+        lang="es"
+        api={refused}
+        view="datos"
+        session={sessionStorage}
+        local={localStorage}
+        go={vi.fn()}
+      />,
     )
     await screen.findByLabelText('Idioma')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
@@ -402,9 +424,7 @@ describe('Account', () => {
     const { go } = showAccount('privacidad', fakeApi({ deleteAccount }))
     await userEvent.type(await screen.findByLabelText('Escribe BORRAR para confirmar'), 'BORRAR')
     await userEvent.click(screen.getByRole('button', { name: 'Borrar cuenta para siempre' }))
-    await waitFor(() =>
-      expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dprivacidad'),
-    )
+    await waitFor(() => expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dprivacidad'))
     await userEvent.click(screen.getByRole('button', { name: 'Borrar cuenta para siempre' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Algo ha fallado')
   })
