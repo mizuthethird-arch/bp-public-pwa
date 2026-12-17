@@ -16,6 +16,7 @@ import {
   type Slots,
 } from './checkout'
 import { formatPrice } from './format'
+import { privacyPath } from './legal'
 import type { Lang } from './types'
 
 const NO_DETAILS: Details = { name: '', phone: '', email: '', notes: '' }
@@ -288,6 +289,10 @@ export function CheckoutForm({
           <span className="help">{texts.payHelp}</span>
         </span>
       </div>
+
+      <p className="help">
+        {texts.privacyNote} <a href={privacyPath(lang)}>{texts.privacyLink}</a>
+      </p>
 
       <div className="sticky">
         {message !== null && (

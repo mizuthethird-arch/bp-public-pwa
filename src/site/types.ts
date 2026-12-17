@@ -65,3 +65,6 @@ export type Route =
   | 'cuenta'
   | 'entrar'
   | 'restablecer'
+  | 'privacidad'
+  | 'aviso-legal'
+  | 'cookies'

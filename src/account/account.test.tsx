@@ -128,6 +128,10 @@ describe('SignIn', () => {
     render(<SignIn lang="gl" api={api} returnTo="/gl/cuenta" go={go} />)
     await userEvent.click(screen.getByRole('button', { name: 'Non tes conta? Créaa' }))
     expect(screen.getByRole('heading')).toHaveTextContent('Crea a túa conta')
+    expect(screen.getByRole('link', { name: 'política de privacidade' })).toHaveAttribute(
+      'href',
+      '/gl/privacidad',
+    )
     await userEvent.type(screen.getByLabelText('Nome'), 'Lucía')
     await userEvent.type(screen.getByLabelText('Correo electrónico'), 'lucia@example.es')
     await userEvent.type(screen.getByLabelText('Contrasinal'), 'secret-pass-1')

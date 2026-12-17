@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { formatPrices } from './format'
+import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
 import type { Dish, Lang, Route, SiteData } from './types'
 
@@ -15,6 +16,9 @@ const SLUG: Record<Route, string> = {
   cuenta: 'cuenta',
   entrar: 'entrar',
   restablecer: 'auth/reset',
+  privacidad: 'privacidad',
+  'aviso-legal': 'aviso-legal',
+  cookies: 'cookies',
 }
 
 /** The path of a page: Spanish at the root, Galician under /gl. The home page ends in a slash only in Galician. */
@@ -331,6 +335,52 @@ function Visitanos({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   )
 }
 
+function Legal({ page, lang }: { page: LegalPage; lang: Lang }) {
+  const text = LEGAL[lang][page]
+  return (
+    <article className="legal">
+      <h1 className="h1p">{text.title}</h1>
+      {text.sections.map((section) => (
+        <section key={section.heading}>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          {section.list !== undefined && (
+            <ul>
+              {section.list.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      {page === 'privacidad' && (
+        <dl className="facts">
+          {PROCESSORS.map((processor) => (
+            <Fragment key={processor.service}>
+              <dt>{processor.service}</dt>
+              <dd>{processor[lang]}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      )}
+      {page === 'cookies' && (
+        <dl className="facts">
+          {STORAGE.map((item) => (
+            <Fragment key={item.name}>
+              <dt>
+                <code>{item.name}</code> · {item.kind}
+              </dt>
+              <dd>{item[lang]}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      )}
+    </article>
+  )
+}
+
 /** The body of one page of the public site. */
 export function PageBody({
   route,
@@ -350,5 +400,7 @@ export function PageBody({
   if (route === 'cuenta') return <div data-island="account" data-lang={lang} />
   if (route === 'entrar') return <div data-island="sign-in" data-lang={lang} />
   if (route === 'restablecer') return <div data-island="reset-password" data-lang={lang} />
+  if (route === 'privacidad' || route === 'aviso-legal' || route === 'cookies')
+    return <Legal page={route} lang={lang} />
   return <Inicio data={data} texts={texts} lang={lang} />
 }

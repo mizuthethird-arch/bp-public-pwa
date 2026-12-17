@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { privacyPath } from '../site/legal'
 import type { Lang } from '../site/types'
 import type { AccountApi } from './api'
 import { ACCOUNT_TEXTS, errorText } from './texts'
@@ -105,7 +106,7 @@ export function SignIn({ lang, api, returnTo, go }: Props) {
         <>
           <label className="check">
             <input type="checkbox" required />
-            {texts.acceptPrivacy} <a href="/privacidad">{texts.privacyLink}</a>
+            {texts.acceptPrivacy} <a href={privacyPath(lang)}>{texts.privacyLink}</a>
           </label>
           <label className="check">
             <input

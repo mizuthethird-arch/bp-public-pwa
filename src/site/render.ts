@@ -14,6 +14,9 @@ const ROUTES: Route[] = [
   'cuenta',
   'entrar',
   'restablecer',
+  'privacidad',
+  'aviso-legal',
+  'cookies',
 ]
 const LANGS: Lang[] = ['es', 'gl']
 const DIRECTORY: Record<Route, string> = {
@@ -26,6 +29,9 @@ const DIRECTORY: Record<Route, string> = {
   cuenta: 'cuenta',
   entrar: 'entrar',
   restablecer: 'auth/reset',
+  privacidad: 'privacidad',
+  'aviso-legal': 'aviso-legal',
+  cookies: 'cookies',
 }
 
 /** The Content-Security-Policy of the public pages. The only inline script is the JSON-LD, allowed by its hash. */
@@ -45,7 +51,7 @@ export function policy(hashes: string[]): string {
   ].join('; ')
 }
 
-/** Writes the four pages in both languages under outDir, and csp.conf for nginx. Answers the files it wrote. */
+/** Writes every page in both languages under outDir, and csp.conf for nginx. Answers the files it wrote. */
 export function renderSite(data: SiteData, outDir: string, assets: Assets): string[] {
   const written: string[] = []
   const hashes = new Set<string>()
