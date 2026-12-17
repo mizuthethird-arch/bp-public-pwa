@@ -98,25 +98,6 @@ export function watchAvailability(
   }
 }
 
-const STATUS_TEXT: Record<'es' | 'gl', Record<string, string>> = {
-  es: {
-    new: 'Recibido',
-    preparing: 'Preparando',
-    ready: 'Listo',
-    collected: 'Recogido',
-    cancelled: 'Cancelado',
-    label: 'Tu pedido',
-  },
-  gl: {
-    new: 'Recibido',
-    preparing: 'Preparando',
-    ready: 'Listo',
-    collected: 'Recollido',
-    cancelled: 'Cancelado',
-    label: 'O teu pedido',
-  },
-}
-
 /** The state of the last order of this visit, with a link to follow it. Nothing when there is no order. */
 export function OrderStatus({
   lang,
@@ -129,10 +110,10 @@ export function OrderStatus({
   id: string
   token: string
 }) {
-  const text = STATUS_TEXT[lang]
+  const text = TEXTS[lang]
   return (
     <a href={trackingUrl(id, token, lang)}>
-      {text['label']}: {text[status] ?? status}
+      {text.yourOrder}: {text.status[status] ?? status}
     </a>
   )
 }
