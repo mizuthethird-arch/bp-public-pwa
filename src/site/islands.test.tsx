@@ -167,8 +167,11 @@ describe('mountIslands', () => {
     const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stringify(order), { status: 200 })))
     vi.stubGlobal('fetch', fetcher)
     document.body.innerHTML = '<div data-island="tracking" data-lang="gl"></div>'
-    mountIslands(document)
-    expect(await screen.findByText('O teu número')).toBeInTheDocument()
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(screen.getByText('O teu número')).toBeInTheDocument()
     expect(fetcher).toHaveBeenCalledWith('/api/v1/orders/o-1', {
       headers: { 'X-Tracking-Token': 'a'.repeat(32) },
       cache: 'no-store',
@@ -181,10 +184,11 @@ describe('mountIslands', () => {
     window.history.pushState({}, '', '/pedido')
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))))
     document.body.innerHTML = '<div data-island="tracking"></div>'
-    mountIslands(document)
-    expect(
-      await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
-    ).toBeInTheDocument()
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(screen.getByRole('heading', { name: 'No encontramos ese pedido' })).toBeInTheDocument()
     vi.unstubAllGlobals()
     window.history.pushState({}, '', '/')
   })
