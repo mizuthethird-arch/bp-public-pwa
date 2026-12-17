@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
+import { CheckoutForm } from './CheckoutForm'
 
 const MENU_URL = '/api/v1/menu'
 const REFRESH_MS = 30_000
@@ -18,12 +19,12 @@ export function cartCount(storage: Pick<Storage, 'getItem'>): number {
   }
 }
 
-/** The cart button of the header: a link to the carta with the number of dishes. */
-export function CartButton({ label, count }: { label: string; count: number }) {
+/** The cart button of the header: a link to the checkout with the number of dishes. */
+export function CartButton({ label, count, href }: { label: string; count: number; href: string }) {
   return (
     <a
       className="btn btn-icon"
-      href="/carta"
+      href={href}
       aria-label={count > 0 ? `${label} (${String(count)})` : label}
     >
       <Icon name="shopping-bag" />
@@ -149,14 +150,14 @@ export async function readLastOrder(
 }
 
 /** The cart button, kept up to date when a dish is added. */
-function CartIsland({ label, storage }: { label: string; storage: Storage }) {
+function CartIsland({ label, href, storage }: { label: string; href: string; storage: Storage }) {
   const [count, setCount] = useState(() => cartCount(storage))
   useEffect(() => {
     const refresh = (): void => setCount(cartCount(storage))
     window.addEventListener('bp-cart', refresh)
     return () => window.removeEventListener('bp-cart', refresh)
   }, [storage])
-  return <CartButton label={label} count={count} />
+  return <CartButton label={label} count={count} href={href} />
 }
 
 /** Lower case without accents, so "polbo" finds "Pólbo" and "albarino" finds "Albariño". */
@@ -305,7 +306,21 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
     const island = element.dataset['island']
     if (island === 'cart') {
       createRoot(element).render(
-        <CartIsland label={element.dataset['label'] as string} storage={win.sessionStorage} />,
+        <CartIsland
+          label={element.dataset['label'] as string}
+          href={element.dataset['href'] ?? '/pedir'}
+          storage={win.sessionStorage}
+        />,
+      )
+    } else if (island === 'checkout') {
+      createRoot(element).render(
+        <CheckoutForm
+          lang={element.dataset['lang'] === 'gl' ? 'gl' : 'es'}
+          fetcher={win.fetch.bind(win)}
+          session={win.sessionStorage}
+          local={win.localStorage}
+          newKey={() => win.crypto.randomUUID()}
+        />,
       )
     } else if (island === 'venue-status') {
       watchVenueStatus(doc)

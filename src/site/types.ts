@@ -55,4 +55,4 @@ export interface SiteData {
   venue: Venue
 }
 
-export type Route = 'inicio' | 'carta' | 'hoy' | 'visitanos'
+export type Route = 'inicio' | 'carta' | 'hoy' | 'visitanos' | 'pedir'

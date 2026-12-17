@@ -147,6 +147,41 @@ describe('the order status', () => {
 })
 
 describe('mountIslands', () => {
+  it('starts the checkout in the language of the page with a fresh idempotency key', async () => {
+    document.body.innerHTML = `<span data-island="cart" data-label="Ver pedido" data-href="/gl/pedir"></span><div data-island="checkout" data-lang="gl"></div>`
+    sessionStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))),
+    )
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(document.querySelector('[data-island="checkout"]')?.textContent).toContain(
+      'O teu pedido está baleiro.',
+    )
+    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('href')).toBe('/gl/pedir')
+    vi.unstubAllGlobals()
+  })
+
+  it('starts a Spanish checkout when the page names no language', async () => {
+    document.body.innerHTML = `<div data-island="checkout"></div>`
+    sessionStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))),
+    )
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(document.querySelector('[data-island="checkout"]')?.textContent).toContain(
+      'Tu pedido está vacío.',
+    )
+    vi.unstubAllGlobals()
+  })
+
   it('starts the cart, the availability watch and the order status, and nothing else', async () => {
     page()
     sessionStorage.setItem('bp-cart', '[{"qty":2}]')
@@ -171,6 +206,7 @@ describe('mountIslands', () => {
     expect(document.querySelector('[data-island="order-status"] a')?.textContent).toBe(
       'Tu pedido: Recibido',
     )
+    expect(document.querySelector('[data-island="cart"] a')?.getAttribute('href')).toBe('/pedir')
     vi.unstubAllGlobals()
   })
 
