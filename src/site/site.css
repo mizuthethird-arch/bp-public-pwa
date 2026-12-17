@@ -1,4 +1,10 @@
+.pub .tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
 .pub .tabs a {
+  flex: none;
+  white-space: nowrap;
   text-decoration: none;
   color: inherit;
   padding: 10px 14px;
