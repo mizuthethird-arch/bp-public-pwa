@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { clock, euros, type Texts } from '../i18n'
 import { Icon } from '../icons/Icon'
-import { FINAL_STATUSES, fetchMyOrder, fetchOrder, followOrder, type Order, type StatusMessage } from './api'
+import {
+  FINAL_STATUSES,
+  fetchMyOrder,
+  fetchOrder,
+  followOrder,
+  type Order,
+  type StatusMessage,
+} from './api'
 
 const TOKEN = /^[0-9a-f]{32}$/
 const POLL_MS = 15_000

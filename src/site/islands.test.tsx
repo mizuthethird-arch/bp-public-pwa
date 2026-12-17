@@ -142,9 +142,7 @@ describe('the order status', () => {
   })
 
   it('shows the status in the language of the page and an unknown status as it is', () => {
-    const { unmount } = render(
-      <OrderStatus lang="gl" id="o-1" token="secret" status="collected" />,
-    )
+    const { unmount } = render(<OrderStatus lang="gl" id="o-1" token="secret" status="collected" />)
     expect(screen.getByRole('link').textContent).toBe('O teu pedido: Recollido')
     expect(screen.getByRole('link')).toHaveAttribute('href', '/pedido/o-1?lang=gl#secret')
     unmount()
