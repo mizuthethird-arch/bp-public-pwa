@@ -12,6 +12,9 @@ const SLUG: Record<Route, string> = {
   visitanos: 'visitanos',
   pedir: 'pedir',
   pedido: 'pedido',
+  cuenta: 'cuenta',
+  entrar: 'entrar',
+  restablecer: 'auth/reset',
 }
 
 /** The path of a page: Spanish at the root, Galician under /gl. The home page ends in a slash only in Galician. */
@@ -344,5 +347,8 @@ export function PageBody({
   if (route === 'visitanos') return <Visitanos data={data} texts={texts} />
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
   if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />
+  if (route === 'cuenta') return <div data-island="account" data-lang={lang} />
+  if (route === 'entrar') return <div data-island="sign-in" data-lang={lang} />
+  if (route === 'restablecer') return <div data-island="reset-password" data-lang={lang} />
   return <Inicio data={data} texts={texts} lang={lang} />
 }

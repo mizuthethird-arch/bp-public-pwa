@@ -5,6 +5,11 @@ import { CheckoutForm } from './CheckoutForm'
 import { trackingUrl } from './checkout'
 import { TEXTS } from '../i18n'
 import { TrackingPage } from '../tracking/TrackingPage'
+import { Account, viewOf } from '../account/Account'
+import { createApi } from '../account/api'
+import { ResetPassword } from '../account/ResetPassword'
+import { safeReturn } from '../account/session'
+import { SignIn } from '../account/SignIn'
 
 const MENU_URL = '/api/v1/menu'
 const REFRESH_MS = 30_000
@@ -336,6 +341,31 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
           id={new URLSearchParams(win.location.search).get('id') ?? ''}
           token={win.location.hash.slice(1)}
         />,
+      )
+    } else if (island === 'account' || island === 'sign-in' || island === 'reset-password') {
+      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      const api = createApi(win.fetch.bind(win), doc)
+      const query = new URLSearchParams(win.location.search)
+      const go = (url: string) => win.location.assign(url)
+      createRoot(element).render(
+        island === 'account' ? (
+          <Account
+            lang={lang}
+            api={api}
+            view={viewOf(query.get('v'))}
+            session={win.sessionStorage}
+            local={win.localStorage}
+            go={go}
+          />
+        ) : island === 'sign-in' ? (
+          <SignIn lang={lang} api={api} returnTo={safeReturn(query.get('next'), lang)} go={go} />
+        ) : (
+          <ResetPassword
+            lang={lang}
+            api={api}
+            token={new URLSearchParams(win.location.hash.slice(1)).get('token') ?? ''}
+          />
+        ),
       )
     } else if (island === 'venue-status') {
       watchVenueStatus(doc)

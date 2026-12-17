@@ -153,6 +153,48 @@ describe('the order status', () => {
 })
 
 describe('mountIslands', () => {
+  it('starts the account islands in the language of the page with the address values', async () => {
+    window.history.pushState({}, '', '/gl/entrar?next=%2Fgl%2Fcuenta%3Fv%3Dpedidos')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(new Response('{"error":{"code":"session_expired"}}', { status: 401 })),
+      ),
+    )
+    document.body.innerHTML = '<div data-island="sign-in" data-lang="gl"></div>'
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(screen.getByRole('heading', { name: 'Entra co teu contrasinal' })).toBeInTheDocument()
+
+    window.history.pushState({}, '', '/auth/reset#token=tok-1')
+    document.body.innerHTML = '<div data-island="reset-password"></div>'
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(screen.getByRole('button', { name: 'Guardar contraseña' })).toBeEnabled()
+
+    window.history.pushState({}, '', '/auth/reset')
+    document.body.innerHTML = '<div data-island="reset-password"></div>'
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(screen.getByRole('button', { name: 'Guardar contraseña' })).toBeDisabled()
+
+    window.history.pushState({}, '', '/cuenta?v=pedidos')
+    document.body.innerHTML = '<div data-island="account" data-lang="es"></div>'
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(screen.getByText('Cargando…')).toBeInTheDocument()
+    vi.unstubAllGlobals()
+    window.history.pushState({}, '', '/')
+  })
+
   it('starts the tracking page with the order of the address, in the language of the page', async () => {
     window.history.pushState({}, '', `/gl/pedido?id=o-1#${'a'.repeat(32)}`)
     const order = {
