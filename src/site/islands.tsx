@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
 import { CheckoutForm } from './CheckoutForm'
 import { trackingUrl } from './checkout'
+import { TEXTS } from '../i18n'
+import { TrackingPage } from '../tracking/TrackingPage'
 
 const MENU_URL = '/api/v1/menu'
 const REFRESH_MS = 30_000
@@ -324,6 +326,15 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
           session={win.sessionStorage}
           local={win.localStorage}
           newKey={() => win.crypto.randomUUID()}
+        />,
+      )
+    } else if (island === 'tracking') {
+      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      createRoot(element).render(
+        <TrackingPage
+          texts={TEXTS[lang]}
+          id={new URLSearchParams(win.location.search).get('id') ?? ''}
+          token={win.location.hash.slice(1)}
         />,
       )
     } else if (island === 'venue-status') {

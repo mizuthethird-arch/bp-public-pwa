@@ -1,22 +1,19 @@
 import { useState } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router'
+import { Link, Route, Routes } from 'react-router'
 import { TEXTS, type Lang } from './i18n'
 import { Icon } from './icons/Icon'
 import { AgendaPage } from './content/AgendaPage'
 import { ContentPage } from './content/ContentPage'
 import { EventPage } from './content/EventPage'
 import { HomePage } from './content/HomePage'
-import { TrackingPage } from './tracking/TrackingPage'
+import { TrackingRoute } from './tracking/TrackingPage'
 
 const LANGS: Lang[] = ['es', 'gl']
 const PAGES = ['historia', 'aviso-legal', 'privacidad', 'cookies'] as const
 
 /** The public app shell: the band header with the language switch, and the pages. */
 export function App() {
-  const search = useLocation().search
-  const [lang, setLang] = useState<Lang>(() =>
-    new URLSearchParams(search).get('lang') === 'gl' ? 'gl' : 'es',
-  )
+  const [lang, setLang] = useState<Lang>('es')
   const texts = TEXTS[lang]
 
   return (
@@ -51,7 +48,7 @@ export function App() {
       </header>
       <Routes>
         <Route path="/" element={<HomePage texts={texts} lang={lang} />} />
-        <Route path="/pedido/:id" element={<TrackingPage texts={texts} />} />
+        <Route path="/pedido/:id" element={<TrackingRoute texts={texts} />} />
         <Route path="/agenda" element={<AgendaPage texts={texts} lang={lang} />} />
         <Route path="/agenda/:id" element={<EventPage texts={texts} lang={lang} />} />
         {PAGES.map((slug) => (

@@ -104,10 +104,10 @@ describe('the checkout', () => {
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Pedido hecho' })).toBeInTheDocument()
     expect(screen.getByText('38,00 €')).toBeInTheDocument()
-    expect(go).toHaveBeenCalledWith('/pedido/o-1#tok')
+    expect(go).toHaveBeenCalledWith('/pedido?id=o-1#tok')
     expect(screen.getByRole('link', { name: 'Seguir mi pedido' })).toHaveAttribute(
       'href',
-      '/pedido/o-1#tok',
+      '/pedido?id=o-1#tok',
     )
     expect(sessionStorage.getItem('bp-cart')).toBeNull()
     expect(JSON.parse(localStorage.getItem('bp-last-order') as string)).toEqual({
@@ -332,8 +332,8 @@ describe('the checkout', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Facer o pedido' }))
     expect(await screen.findByRole('link', { name: 'Seguir o meu pedido' })).toHaveAttribute(
       'href',
-      '/pedido/o-1?lang=gl#tok',
+      '/gl/pedido?id=o-1#tok',
     )
-    expect(go).toHaveBeenCalledWith('/pedido/o-1?lang=gl#tok')
+    expect(go).toHaveBeenCalledWith('/gl/pedido?id=o-1#tok')
   })
 })

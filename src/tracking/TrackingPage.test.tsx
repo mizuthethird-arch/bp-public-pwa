@@ -266,11 +266,6 @@ describe('the tracking page', () => {
     expect(stream().closed).toBe(true)
   })
 
-  it('opens in Galician from the link of a Galician checkout', async () => {
-    show(`/pedido/o-1?lang=gl#${TOKEN}`)
-    expect(await screen.findByText('O teu número')).toBeInTheDocument()
-  })
-
   it('shows a note on a line', async () => {
     show(`/pedido/o-1#${TOKEN}`)
     expect(await screen.findByText('poco hecha')).toBeInTheDocument()

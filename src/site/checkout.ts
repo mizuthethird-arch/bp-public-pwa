@@ -158,6 +158,6 @@ export function saveLastOrder(
 
 /** The private tracking page of an order, in the language of the page that links to it. */
 export function trackingUrl(id: string, token: string, lang: 'es' | 'gl'): string {
-  const query = lang === 'gl' ? '?lang=gl' : ''
-  return `/pedido/${encodeURIComponent(id)}${query}#${token}`
+  const prefix = lang === 'gl' ? '/gl' : ''
+  return `${prefix}/pedido?id=${encodeURIComponent(id)}#${token}`
 }

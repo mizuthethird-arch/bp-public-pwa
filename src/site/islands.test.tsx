@@ -144,15 +144,51 @@ describe('the order status', () => {
   it('shows the status in the language of the page and an unknown status as it is', () => {
     const { unmount } = render(<OrderStatus lang="gl" id="o-1" token="secret" status="collected" />)
     expect(screen.getByRole('link').textContent).toBe('O teu pedido: Recollido')
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/pedido/o-1?lang=gl#secret')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/gl/pedido?id=o-1#secret')
     unmount()
     render(<OrderStatus lang="es" id="o-1" token="secret" status="mystery" />)
     expect(screen.getByRole('link').textContent).toBe('Tu pedido: mystery')
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/pedido/o-1#secret')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/pedido?id=o-1#secret')
   })
 })
 
 describe('mountIslands', () => {
+  it('starts the tracking page with the order of the address, in the language of the page', async () => {
+    window.history.pushState({}, '', `/gl/pedido?id=o-1#${'a'.repeat(32)}`)
+    const order = {
+      id: 'o-1',
+      number: '12',
+      status: 'collected',
+      pickup_at: null,
+      placed_at: '2026-11-20T20:08:00.000Z',
+      total_cents: 100,
+      items: [],
+    }
+    const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stringify(order), { status: 200 })))
+    vi.stubGlobal('fetch', fetcher)
+    document.body.innerHTML = '<div data-island="tracking" data-lang="gl"></div>'
+    mountIslands(document)
+    expect(await screen.findByText('O teu número')).toBeInTheDocument()
+    expect(fetcher).toHaveBeenCalledWith('/api/v1/orders/o-1', {
+      headers: { 'X-Tracking-Token': 'a'.repeat(32) },
+      cache: 'no-store',
+    })
+    vi.unstubAllGlobals()
+    window.history.pushState({}, '', '/')
+  })
+
+  it('shows the not found message on the tracking page of an address without an order', async () => {
+    window.history.pushState({}, '', '/pedido')
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))))
+    document.body.innerHTML = '<div data-island="tracking"></div>'
+    mountIslands(document)
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
+    ).toBeInTheDocument()
+    vi.unstubAllGlobals()
+    window.history.pushState({}, '', '/')
+  })
+
   it('starts the checkout in the language of the page with a fresh idempotency key', async () => {
     document.body.innerHTML = `<span data-island="cart" data-label="Ver pedido" data-href="/gl/pedir"></span><div data-island="checkout" data-lang="gl"></div>`
     sessionStorage.clear()

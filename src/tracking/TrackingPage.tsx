@@ -28,10 +28,15 @@ function readOrder(id: string, token: string): Promise<Order | null> {
   return token === '' ? fetchMyOrder(id) : fetchOrder(id, token)
 }
 
-/** Follows one order from its private link or from the account: its number, its steps live, and its lines. */
-export function TrackingPage({ texts }: { texts: Texts }) {
+/** The tracking page of the app routes: the order id in the path and the token in the hash. */
+export function TrackingRoute({ texts }: { texts: Texts }) {
   const id = String(useParams()['id'])
   const token = useLocation().hash.slice(1)
+  return <TrackingPage texts={texts} id={id} token={token} />
+}
+
+/** Follows one order from its private link or from the account: its number, its steps live, and its lines. */
+export function TrackingPage({ texts, id, token }: { texts: Texts; id: string; token: string }) {
   const valid = token === '' || TOKEN.test(token)
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const [times, setTimes] = useState<Record<string, string>>({})
