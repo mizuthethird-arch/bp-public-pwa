@@ -221,11 +221,8 @@ describe('the tracking page', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
-  it.each([
-    ['a link without token', '/pedido/o-1'],
-    ['a malformed token', '/pedido/o-1#<script>'],
-  ])('shows the not found message for %s without calling the API', async (_label, path) => {
-    show(path)
+  it('shows the not found message for a malformed token without calling the API', async () => {
+    show('/pedido/o-1#<script>')
     expect(
       await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
     ).toBeInTheDocument()
@@ -269,9 +266,48 @@ describe('the tracking page', () => {
     expect(stream().closed).toBe(true)
   })
 
+  it('opens in Galician from the link of a Galician checkout', async () => {
+    show(`/pedido/o-1?lang=gl#${TOKEN}`)
+    expect(await screen.findByText('O teu número')).toBeInTheDocument()
+  })
+
   it('shows a note on a line', async () => {
     show(`/pedido/o-1#${TOKEN}`)
     expect(await screen.findByText('poco hecha')).toBeInTheDocument()
+  })
+})
+
+describe('the tracking page for a signed-in customer', () => {
+  it('reads the order with the customer session when the link has no token', async () => {
+    show('/pedido/o-1')
+    expect(await screen.findByText('47')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/me/orders/o-1', { cache: 'no-store' })
+    await waitFor(() => expect(stream().url).toBe('/api/v1/orders/o-1/events'))
+    stream().open()
+    stream().send('ready', '2026-11-20T20:25:00.000Z')
+    expect(screen.getByRole('heading', { name: '¡Pedido listo!' })).toBeInTheDocument()
+  })
+
+  it.each([401, 404])('shows the not found message when the API answers %i', async (status) => {
+    fetchMock.mockResolvedValue(new Response('{}', { status }))
+    show('/pedido/o-1')
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
+    ).toBeInTheDocument()
+  })
+
+  it('reads the order again with the session when the stream is refused', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    show('/pedido/o-1')
+    await screen.findByText('47')
+    await act(() => vi.advanceTimersByTimeAsync(10))
+    stream().fail(2)
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...order, status: 'preparing' }), { status: 200 }),
+    )
+    await act(() => vi.advanceTimersByTimeAsync(15_000))
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/v1/me/orders/o-1', { cache: 'no-store' })
+    expect(screen.getByText('Preparando', { selector: '.tag' })).toBeInTheDocument()
   })
 })
 

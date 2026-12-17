@@ -117,7 +117,11 @@ describe('the order status', () => {
     const fetcher = vi.fn(() =>
       Promise.resolve({ ok: true, json: () => Promise.resolve({ status: 'ready' }) }),
     ) as unknown as typeof fetch
-    expect(await readLastOrder(localStorage, fetcher)).toEqual({ id: 'o-1', status: 'ready' })
+    expect(await readLastOrder(localStorage, fetcher)).toEqual({
+      id: 'o-1',
+      token: 'secret',
+      status: 'ready',
+    })
     expect(fetcher).toHaveBeenCalledWith('/api/v1/orders/o-1', {
       cache: 'no-store',
       headers: { 'X-Tracking-Token': 'secret' },
@@ -138,11 +142,15 @@ describe('the order status', () => {
   })
 
   it('shows the status in the language of the page and an unknown status as it is', () => {
-    const { unmount } = render(<OrderStatus lang="gl" id="o-1" status="collected" />)
+    const { unmount } = render(
+      <OrderStatus lang="gl" id="o-1" token="secret" status="collected" />,
+    )
     expect(screen.getByRole('link').textContent).toBe('O teu pedido: Recollido')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/pedido/o-1?lang=gl#secret')
     unmount()
-    render(<OrderStatus lang="es" id="o-1" status="mystery" />)
+    render(<OrderStatus lang="es" id="o-1" token="secret" status="mystery" />)
     expect(screen.getByRole('link').textContent).toBe('Tu pedido: mystery')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/pedido/o-1#secret')
   })
 })
 

@@ -155,3 +155,9 @@ export function saveLastOrder(
 ): void {
   storage.setItem(ORDER_KEY, JSON.stringify({ id: placed.id, token: placed.tracking_token }))
 }
+
+/** The private tracking page of an order, in the language of the page that links to it. */
+export function trackingUrl(id: string, token: string, lang: 'es' | 'gl'): string {
+  const query = lang === 'gl' ? '?lang=gl' : ''
+  return `/pedido/${encodeURIComponent(id)}${query}#${token}`
+}

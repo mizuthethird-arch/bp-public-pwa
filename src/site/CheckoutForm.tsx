@@ -9,6 +9,7 @@ import {
   readProfile,
   saveCart,
   saveLastOrder,
+  trackingUrl,
   type Details,
   type Placed,
   type Quote,
@@ -38,10 +39,19 @@ export interface CheckoutProps {
   session: Storage
   local: Storage
   newKey: () => string
+  /** Opens a page; the browser navigation by default. */
+  go?: (url: string) => void
 }
 
 /** The checkout of the public site: cart, pickup time, details and pay at pickup, priced and placed by the server. */
-export function CheckoutForm({ lang, fetcher, session, local, newKey }: CheckoutProps) {
+export function CheckoutForm({
+  lang,
+  fetcher,
+  session,
+  local,
+  newKey,
+  go = (url) => window.location.assign(url),
+}: CheckoutProps) {
   const texts = CHECKOUT_TEXTS[lang]
   const [lines, setLines] = useState(() => readCart(session))
   const [slots, setSlots] = useState<Slots | null>(null)
@@ -120,6 +130,7 @@ export function CheckoutForm({ lang, fetcher, session, local, newKey }: Checkout
     saveLastOrder(local, answer.value)
     window.dispatchEvent(new Event('bp-cart'))
     setPlaced(answer.value)
+    go(trackingUrl(answer.value.id, answer.value.tracking_token, lang))
   }
 
   const carta = lang === 'es' ? '/carta' : '/gl/carta'
@@ -136,6 +147,12 @@ export function CheckoutForm({ lang, fetcher, session, local, newKey }: Checkout
           <span>{formatPrice(placed.total_cents)}</span>
         </p>
         <p className="help">{texts.doneHelp}</p>
+        <a
+          className="btn btn-primary wfull"
+          href={trackingUrl(placed.id, placed.tracking_token, lang)}
+        >
+          {texts.follow}
+        </a>
       </section>
     )
   }

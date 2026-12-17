@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
 import { CheckoutForm } from './CheckoutForm'
+import { trackingUrl } from './checkout'
 
 const MENU_URL = '/api/v1/menu'
 const REFRESH_MS = 30_000
@@ -114,14 +115,16 @@ export function OrderStatus({
   lang,
   status,
   id,
+  token,
 }: {
   lang: 'es' | 'gl'
   status: string
   id: string
+  token: string
 }) {
   const text = STATUS_TEXT[lang]
   return (
-    <a href={`/pedido/${id}`}>
+    <a href={trackingUrl(id, token, lang)}>
       {text['label']}: {text[status] ?? status}
     </a>
   )
@@ -131,7 +134,7 @@ export function OrderStatus({
 export async function readLastOrder(
   storage: Pick<Storage, 'getItem'>,
   fetcher: typeof fetch = fetch,
-): Promise<{ id: string; status: string } | null> {
+): Promise<{ id: string; token: string; status: string } | null> {
   try {
     const saved = JSON.parse(storage.getItem(ORDER_KEY) ?? 'null') as {
       id: string
@@ -143,7 +146,8 @@ export async function readLastOrder(
       headers: { 'X-Tracking-Token': saved.token },
     })
     if (!response.ok) return null
-    return { id: saved.id, status: ((await response.json()) as { status: string }).status }
+    const { status } = (await response.json()) as { status: string }
+    return { id: saved.id, token: saved.token, status }
   } catch {
     return null
   }
@@ -333,7 +337,7 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
       void readLastOrder(win.localStorage).then((order) => {
         if (order !== null)
           createRoot(element).render(
-            <OrderStatus lang={lang} id={order.id} status={order.status} />,
+            <OrderStatus lang={lang} id={order.id} token={order.token} status={order.status} />,
           )
       })
     }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Route, Routes } from 'react-router'
+import { Link, Route, Routes, useLocation } from 'react-router'
 import { TEXTS, type Lang } from './i18n'
 import { Icon } from './icons/Icon'
 import { AgendaPage } from './content/AgendaPage'
@@ -13,7 +13,10 @@ const PAGES = ['historia', 'aviso-legal', 'privacidad', 'cookies'] as const
 
 /** The public app shell: the band header with the language switch, and the pages. */
 export function App() {
-  const [lang, setLang] = useState<Lang>('es')
+  const search = useLocation().search
+  const [lang, setLang] = useState<Lang>(() =>
+    new URLSearchParams(search).get('lang') === 'gl' ? 'gl' : 'es',
+  )
   const texts = TEXTS[lang]
 
   return (
