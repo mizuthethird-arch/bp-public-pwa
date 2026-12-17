@@ -1,0 +1,109 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Lang } from '../site/types'
+import type { AccountApi, Profile as Me, Result } from './api'
+import { Orders } from './Orders'
+import { Privacy } from './Privacy'
+import { Profile } from './Profile'
+import { accountUrl, clearCustomerData, signInUrl } from './session'
+import { ACCOUNT_TEXTS } from './texts'
+
+export type View = 'resumen' | 'pedidos' | 'datos' | 'privacidad'
+
+const VIEWS: View[] = ['pedidos', 'datos', 'privacidad']
+
+/** The view named in the address, or the summary for anything else. */
+export function viewOf(value: string | null): View {
+  return VIEWS.find((view) => view === value) ?? 'resumen'
+}
+
+interface Props {
+  lang: Lang
+  api: AccountApi
+  view: View
+  session: Storage
+  local: Storage
+  go: (url: string) => void
+}
+
+/** The customer account: it needs a customer session and sends anyone else to sign in with a return path. */
+export function Account({ lang, api, view, session, local, go }: Props) {
+  const texts = ACCOUNT_TEXTS[lang]
+  const [me, setMe] = useState<Me | null>(null)
+  const [deleted, setDeleted] = useState(false)
+  const here = view === 'resumen' ? accountUrl(lang) : `${accountUrl(lang)}?v=${view}`
+
+  const guard = useCallback(
+    <T,>(answer: Result<T>): Result<T> => {
+      if (!answer.ok && answer.status === 401) go(signInUrl(lang, here))
+      return answer
+    },
+    [go, lang, here],
+  )
+
+  useEffect(() => {
+    void api.me().then((answer) => {
+      const checked = guard(answer)
+      if (checked.ok) setMe(checked.value)
+    })
+  }, [api, guard])
+
+  async function signOut() {
+    await api.logout()
+    clearCustomerData(session, local)
+    go(lang === 'gl' ? '/gl/' : '/')
+  }
+
+  if (deleted) {
+    return (
+      <section className="col">
+        <p className="banner banner-info" role="status">
+          {texts.deleted}
+        </p>
+      </section>
+    )
+  }
+  if (me === null) return <p className="muted">{texts.loading}</p>
+
+  const link = (target: View, label: string) => (
+    <a className="btn wfull" href={`${accountUrl(lang)}?v=${target}`}>
+      {label}
+    </a>
+  )
+
+  return (
+    <section className="col">
+      <h1 className="h1p">{texts.account}</h1>
+      <p className="muted">
+        <b>{me.display_name ?? me.email}</b> · {me.email}
+      </p>
+      {view === 'resumen' ? (
+        <>
+          {link('pedidos', texts.orders)}
+          {link('datos', texts.profile)}
+          {link('privacidad', texts.privacy)}
+          <button className="btn btn-link" type="button" onClick={() => void signOut()}>
+            {texts.signOut}
+          </button>
+        </>
+      ) : (
+        <a className="btn btn-link" href={accountUrl(lang)}>
+          {texts.back}
+        </a>
+      )}
+      {view === 'pedidos' && <Orders lang={lang} api={api} session={session} guard={guard} />}
+      {view === 'datos' && <Profile lang={lang} api={api} me={me} guard={guard} />}
+      {view === 'privacidad' && (
+        <Privacy
+          lang={lang}
+          api={api}
+          guard={guard}
+          reauthenticate={() => go(signInUrl(lang, here))}
+          onDeleted={() => {
+            clearCustomerData(session, local)
+            setDeleted(true)
+          }}
+        />
+      )}
+    </section>
+  )
+}

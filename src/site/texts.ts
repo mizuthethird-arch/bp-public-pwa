@@ -54,6 +54,9 @@ const es: SiteTexts = {
     visitanos: 'Visítanos',
     pedir: 'Tu pedido',
     pedido: 'Sigue tu pedido',
+    cuenta: 'Cuenta',
+    entrar: 'Entrar',
+    restablecer: 'Contraseña nueva',
   },
   navLabel: 'Secciones',
   languageLabel: 'Idioma',
@@ -65,6 +68,9 @@ const es: SiteTexts = {
     visitanos: 'Visítanos · Bar Praza',
     pedir: 'Tu pedido · Bar Praza',
     pedido: 'Sigue tu pedido · Bar Praza',
+    cuenta: 'Tu cuenta · Bar Praza',
+    entrar: 'Entrar · Bar Praza',
+    restablecer: 'Contraseña nueva · Bar Praza',
   },
   description: {
     inicio:
@@ -74,6 +80,9 @@ const es: SiteTexts = {
     visitanos: 'Dónde está el Bar Praza, cómo llamar y cómo llegar a la barra.',
     pedir: 'Revisa tu pedido, elige la hora de recogida y paga al recoger en la barra.',
     pedido: 'El estado de tu pedido en directo hasta que lo recojas en la barra.',
+    cuenta: 'Tus pedidos, tus datos y tus preferencias en el Bar Praza.',
+    entrar: 'Entra o crea tu cuenta del Bar Praza.',
+    restablecer: 'Elige una contraseña nueva para tu cuenta del Bar Praza.',
   },
   inicio: {
     tagline: 'Cocina gallega en la praza',
@@ -132,6 +141,9 @@ const gl: SiteTexts = {
     visitanos: 'Visítanos',
     pedir: 'O teu pedido',
     pedido: 'Segue o teu pedido',
+    cuenta: 'Conta',
+    entrar: 'Entrar',
+    restablecer: 'Contrasinal novo',
   },
   navLabel: 'Seccións',
   languageLabel: 'Idioma',
@@ -143,6 +155,9 @@ const gl: SiteTexts = {
     visitanos: 'Visítanos · Bar Praza',
     pedir: 'O teu pedido · Bar Praza',
     pedido: 'Segue o teu pedido · Bar Praza',
+    cuenta: 'A túa conta · Bar Praza',
+    entrar: 'Entrar · Bar Praza',
+    restablecer: 'Contrasinal novo · Bar Praza',
   },
   description: {
     inicio:
@@ -152,6 +167,9 @@ const gl: SiteTexts = {
     visitanos: 'Onde está o Bar Praza, como chamar e como chegar á barra.',
     pedir: 'Revisa o teu pedido, escolle a hora de recollida e paga ao recoller na barra.',
     pedido: 'O estado do teu pedido en directo ata que o recollas na barra.',
+    cuenta: 'Os teus pedidos, os teus datos e as túas preferencias no Bar Praza.',
+    entrar: 'Entra ou crea a túa conta do Bar Praza.',
+    restablecer: 'Escolle un contrasinal novo para a túa conta do Bar Praza.',
   },
   inicio: {
     tagline: 'Cociña galega na praza',

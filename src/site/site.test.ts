@@ -18,12 +18,18 @@ const PAGES = [
   ['visitanos/index.html', 'es', '/visitanos'],
   ['pedir/index.html', 'es', '/pedir'],
   ['pedido/index.html', 'es', '/pedido'],
+  ['cuenta/index.html', 'es', '/cuenta'],
+  ['entrar/index.html', 'es', '/entrar'],
+  ['auth/reset/index.html', 'es', '/auth/reset'],
   ['gl/index.html', 'gl', '/gl/'],
   ['gl/carta/index.html', 'gl', '/gl/carta'],
   ['gl/hoy/index.html', 'gl', '/gl/hoy'],
   ['gl/visitanos/index.html', 'gl', '/gl/visitanos'],
   ['gl/pedir/index.html', 'gl', '/gl/pedir'],
   ['gl/pedido/index.html', 'gl', '/gl/pedido'],
+  ['gl/cuenta/index.html', 'gl', '/gl/cuenta'],
+  ['gl/entrar/index.html', 'gl', '/gl/entrar'],
+  ['gl/auth/reset/index.html', 'gl', '/gl/auth/reset'],
 ] as const
 
 describe('the checkout page', () => {
@@ -47,8 +53,25 @@ describe('the tracking page', () => {
   })
 })
 
+describe('the account pages', () => {
+  it('hold their islands in their language, stay out of search and the tabs link to the account', () => {
+    const pages = [
+      ['cuenta/index.html', 'account'],
+      ['entrar/index.html', 'sign-in'],
+      ['auth/reset/index.html', 'reset-password'],
+    ] as const
+    for (const [file, island] of pages) {
+      expect(read(file)).toContain(`<div data-island="${island}" data-lang="es"></div>`)
+      expect(read(file)).toContain('<meta name="robots" content="noindex"/>')
+      expect(read(`gl/${file}`)).toContain(`<div data-island="${island}" data-lang="gl"></div>`)
+    }
+    expect(read('carta/index.html')).toContain('href="/cuenta"')
+    expect(read('gl/carta/index.html')).toContain('href="/gl/cuenta"')
+  })
+})
+
 describe('the prerendered site', () => {
-  it('writes the six pages in Spanish and in Galician', () => {
+  it('writes the nine pages in Spanish and in Galician', () => {
     for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })

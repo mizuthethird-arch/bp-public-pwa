@@ -8,7 +8,8 @@ export interface Assets {
   style: string
 }
 
-const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos']
+const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos', 'cuenta']
+const PRIVATE: Route[] = ['pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
 
 /** The Restaurant description of the bar for search engines, as JSON that cannot close its own script tag. */
 export function restaurantJson(data: SiteData, lang: Lang): string {
@@ -59,7 +60,7 @@ function Page({
         <meta name="theme-color" content="#1C1A17" />
         <title>{texts.title[route]}</title>
         <meta name="description" content={texts.description[route]} />
-        {(route === 'pedir' || route === 'pedido') && <meta name="robots" content="noindex" />}
+        {PRIVATE.includes(route) && <meta name="robots" content="noindex" />}
         <link rel="canonical" href={`${ORIGIN}${pathOf(route, lang)}`} />
         <link rel="alternate" hrefLang="es" href={`${ORIGIN}${pathOf(route, 'es')}`} />
         <link rel="alternate" hrefLang="gl" href={`${ORIGIN}${pathOf(route, 'gl')}`} />

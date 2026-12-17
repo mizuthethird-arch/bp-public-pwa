@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { renderPage, type Assets } from './document'
 import type { Lang, Route, SiteData } from './types'
 
-const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos', 'pedir', 'pedido']
+const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos', 'pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
 const LANGS: Lang[] = ['es', 'gl']
 const DIRECTORY: Record<Route, string> = {
   inicio: '',
@@ -13,6 +13,9 @@ const DIRECTORY: Record<Route, string> = {
   visitanos: 'visitanos',
   pedir: 'pedir',
   pedido: 'pedido',
+  cuenta: 'cuenta',
+  entrar: 'entrar',
+  restablecer: 'auth/reset',
 }
 
 /** The Content-Security-Policy of the public pages. The only inline script is the JSON-LD, allowed by its hash. */
