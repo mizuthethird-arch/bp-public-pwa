@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { clock, euros, type Texts } from '../i18n'
 import { Icon } from '../icons/Icon'
-import { FINAL_STATUSES, fetchOrder, followOrder, type Order, type StatusMessage } from './api'
+import {
+  FINAL_STATUSES,
+  fetchMyOrder,
+  fetchOrder,
+  followOrder,
+  type Order,
+  type StatusMessage,
+} from './api'
 
 const TOKEN = /^[0-9a-f]{32}$/
 const POLL_MS = 15_000
@@ -16,10 +23,21 @@ function stepOf(status: string): number {
   return status === 'paid' ? 3 : STEPS.indexOf(status)
 }
 
-/** Follows one order from its private link: its number, its steps live, and its lines. */
-export function TrackingPage({ texts }: { texts: Texts }) {
+/** Reads the order with the token of a private link, or with the customer session when the link has none. */
+function readOrder(id: string, token: string): Promise<Order | null> {
+  return token === '' ? fetchMyOrder(id) : fetchOrder(id, token)
+}
+
+/** The tracking page of the app routes: the order id in the path and the token in the hash. */
+export function TrackingRoute({ texts }: { texts: Texts }) {
   const id = String(useParams()['id'])
   const token = useLocation().hash.slice(1)
+  return <TrackingPage texts={texts} id={id} token={token} />
+}
+
+/** Follows one order from its private link or from the account: its number, its steps live, and its lines. */
+export function TrackingPage({ texts, id, token }: { texts: Texts; id: string; token: string }) {
+  const valid = token === '' || TOKEN.test(token)
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const [times, setTimes] = useState<Record<string, string>>({})
   const [connected, setConnected] = useState<boolean | null>(null)
@@ -27,8 +45,8 @@ export function TrackingPage({ texts }: { texts: Texts }) {
   const [liveId, setLiveId] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!TOKEN.test(token)) return
-    fetchOrder(id, token)
+    if (!valid) return
+    readOrder(id, token)
       .then((order) => {
         if (order === null) {
           setLoad({ kind: 'notFound' })
@@ -39,7 +57,7 @@ export function TrackingPage({ texts }: { texts: Texts }) {
         if (!FINAL_STATUSES.includes(order.status)) setLiveId(order.id)
       })
       .catch(() => setLoad({ kind: 'error' }))
-  }, [id, token, attempt])
+  }, [id, token, valid, attempt])
 
   useEffect(() => {
     if (liveId === null) return
@@ -59,7 +77,7 @@ export function TrackingPage({ texts }: { texts: Texts }) {
       onConnected: setConnected,
       onRefused: () => {
         poll = setInterval(() => {
-          fetchOrder(liveId, token)
+          readOrder(liveId, token)
             .then((order) => {
               if (order !== null)
                 applyStatus({ status: order.status, at: new Date().toISOString() })
@@ -74,7 +92,7 @@ export function TrackingPage({ texts }: { texts: Texts }) {
     }
   }, [liveId, token])
 
-  if (!TOKEN.test(token)) return <NotFound texts={texts} />
+  if (!valid) return <NotFound texts={texts} />
   if (load.kind === 'loading') {
     return (
       <main className="pbody" aria-busy="true">

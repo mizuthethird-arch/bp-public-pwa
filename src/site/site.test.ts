@@ -17,11 +17,13 @@ const PAGES = [
   ['hoy/index.html', 'es', '/hoy'],
   ['visitanos/index.html', 'es', '/visitanos'],
   ['pedir/index.html', 'es', '/pedir'],
+  ['pedido/index.html', 'es', '/pedido'],
   ['gl/index.html', 'gl', '/gl/'],
   ['gl/carta/index.html', 'gl', '/gl/carta'],
   ['gl/hoy/index.html', 'gl', '/gl/hoy'],
   ['gl/visitanos/index.html', 'gl', '/gl/visitanos'],
   ['gl/pedir/index.html', 'gl', '/gl/pedir'],
+  ['gl/pedido/index.html', 'gl', '/gl/pedido'],
 ] as const
 
 describe('the checkout page', () => {
@@ -36,8 +38,17 @@ describe('the checkout page', () => {
   })
 })
 
+describe('the tracking page', () => {
+  it('holds the tracking island in its language and is kept out of search', () => {
+    const es = read('pedido/index.html')
+    expect(es).toContain('<div data-island="tracking" data-lang="es"></div>')
+    expect(es).toContain('<meta name="robots" content="noindex"/>')
+    expect(read('gl/pedido/index.html')).toContain('data-island="tracking" data-lang="gl"')
+  })
+})
+
 describe('the prerendered site', () => {
-  it('writes the five pages in Spanish and in Galician', () => {
+  it('writes the six pages in Spanish and in Galician', () => {
     for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })

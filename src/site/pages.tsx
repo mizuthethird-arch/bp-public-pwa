@@ -11,6 +11,7 @@ const SLUG: Record<Route, string> = {
   hoy: 'hoy',
   visitanos: 'visitanos',
   pedir: 'pedir',
+  pedido: 'pedido',
 }
 
 /** The path of a page: Spanish at the root, Galician under /gl. The home page ends in a slash only in Galician. */
@@ -342,5 +343,6 @@ export function PageBody({
   if (route === 'hoy') return <Hoy data={data} texts={texts} />
   if (route === 'visitanos') return <Visitanos data={data} texts={texts} />
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
+  if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />
   return <Inicio data={data} texts={texts} lang={lang} />
 }

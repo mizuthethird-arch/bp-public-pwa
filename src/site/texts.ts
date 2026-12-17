@@ -47,7 +47,14 @@ export interface SiteTexts {
 
 const es: SiteTexts = {
   siteName: 'Bar Praza',
-  nav: { inicio: 'Inicio', carta: 'Carta', hoy: 'Hoy', visitanos: 'Visítanos', pedir: 'Tu pedido' },
+  nav: {
+    inicio: 'Inicio',
+    carta: 'Carta',
+    hoy: 'Hoy',
+    visitanos: 'Visítanos',
+    pedir: 'Tu pedido',
+    pedido: 'Sigue tu pedido',
+  },
   navLabel: 'Secciones',
   languageLabel: 'Idioma',
   cart: 'Ver pedido',
@@ -57,6 +64,7 @@ const es: SiteTexts = {
     hoy: 'Hoy en la barra · Bar Praza',
     visitanos: 'Visítanos · Bar Praza',
     pedir: 'Tu pedido · Bar Praza',
+    pedido: 'Sigue tu pedido · Bar Praza',
   },
   description: {
     inicio:
@@ -65,6 +73,7 @@ const es: SiteTexts = {
     hoy: 'El plato del día, lo de temporada y lo de la casa que sirve hoy el Bar Praza.',
     visitanos: 'Dónde está el Bar Praza, cómo llamar y cómo llegar a la barra.',
     pedir: 'Revisa tu pedido, elige la hora de recogida y paga al recoger en la barra.',
+    pedido: 'El estado de tu pedido en directo hasta que lo recojas en la barra.',
   },
   inicio: {
     tagline: 'Cocina gallega en la praza',
@@ -122,6 +131,7 @@ const gl: SiteTexts = {
     hoy: 'Hoxe',
     visitanos: 'Visítanos',
     pedir: 'O teu pedido',
+    pedido: 'Segue o teu pedido',
   },
   navLabel: 'Seccións',
   languageLabel: 'Idioma',
@@ -132,6 +142,7 @@ const gl: SiteTexts = {
     hoy: 'Hoxe na barra · Bar Praza',
     visitanos: 'Visítanos · Bar Praza',
     pedir: 'O teu pedido · Bar Praza',
+    pedido: 'Segue o teu pedido · Bar Praza',
   },
   description: {
     inicio:
@@ -140,6 +151,7 @@ const gl: SiteTexts = {
     hoy: 'O prato do día, o de tempada e o da casa que serve hoxe o Bar Praza.',
     visitanos: 'Onde está o Bar Praza, como chamar e como chegar á barra.',
     pedir: 'Revisa o teu pedido, escolle a hora de recollida e paga ao recoller na barra.',
+    pedido: 'O estado do teu pedido en directo ata que o recollas na barra.',
   },
   inicio: {
     tagline: 'Cociña galega na praza',

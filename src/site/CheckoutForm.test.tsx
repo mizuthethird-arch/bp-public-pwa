@@ -59,6 +59,7 @@ function server(routes: Routes = {}) {
 
 let keys = 0
 const newKey = () => `key-${String((keys += 1))}`
+const go = vi.fn()
 
 function show(fetcher: ReturnType<typeof server>, lang: 'es' | 'gl' = 'es') {
   return render(
@@ -68,12 +69,14 @@ function show(fetcher: ReturnType<typeof server>, lang: 'es' | 'gl' = 'es') {
       session={sessionStorage}
       local={localStorage}
       newKey={newKey}
+      go={go}
     />,
   )
 }
 
 beforeEach(() => {
   keys = 0
+  go.mockReset()
   sessionStorage.setItem('bp-cart', JSON.stringify(cart))
   localStorage.clear()
 })
@@ -101,6 +104,11 @@ describe('the checkout', () => {
     expect(await screen.findByText('7')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Pedido hecho' })).toBeInTheDocument()
     expect(screen.getByText('38,00 €')).toBeInTheDocument()
+    expect(go).toHaveBeenCalledWith('/pedido?id=o-1#tok')
+    expect(screen.getByRole('link', { name: 'Seguir mi pedido' })).toHaveAttribute(
+      'href',
+      '/pedido?id=o-1#tok',
+    )
     expect(sessionStorage.getItem('bp-cart')).toBeNull()
     expect(JSON.parse(localStorage.getItem('bp-last-order') as string)).toEqual({
       id: 'o-1',
@@ -315,5 +323,17 @@ describe('the checkout', () => {
     await screen.findByRole('alert')
     await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
     expect(await screen.findByText('5')).toBeInTheDocument()
+  })
+
+  it('takes a Galician order to the tracking page in Galician', async () => {
+    show(server(), 'gl')
+    await screen.findByText('30,00 €')
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana')
+    await userEvent.click(screen.getByRole('button', { name: 'Facer o pedido' }))
+    expect(await screen.findByRole('link', { name: 'Seguir o meu pedido' })).toHaveAttribute(
+      'href',
+      '/gl/pedido?id=o-1#tok',
+    )
+    expect(go).toHaveBeenCalledWith('/gl/pedido?id=o-1#tok')
   })
 })

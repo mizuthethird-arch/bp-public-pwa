@@ -37,6 +37,14 @@ export async function fetchOrder(id: string, token: string): Promise<Order | nul
   return (await response.json()) as Order
 }
 
+/** An order of the signed-in customer, or null without a session or when it is not theirs. */
+export async function fetchMyOrder(id: string): Promise<Order | null> {
+  const response = await fetch(`/api/v1/me/orders/${encodeURIComponent(id)}`, { cache: 'no-store' })
+  if (response.status === 401 || response.status === 404) return null
+  if (!response.ok) throw new Error(`order request failed: ${String(response.status)}`)
+  return (await response.json()) as Order
+}
+
 export interface Follow {
   onStatus: (message: StatusMessage) => void
   onConnected: (connected: boolean) => void
@@ -44,7 +52,7 @@ export interface Follow {
   onRefused: () => void
 }
 
-/** Follows the order over server-sent events; the bp_track cookie set by POST /orders signs the request. */
+/** Follows the order over server-sent events, signed by the bp_track cookie set by POST /orders or the customer session. */
 export function followOrder(id: string, follow: Follow): () => void {
   const source = new EventSource(`/api/v1/orders/${encodeURIComponent(id)}/events`)
   source.onopen = () => follow.onConnected(true)

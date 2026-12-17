@@ -6,7 +6,7 @@ import { AgendaPage } from './content/AgendaPage'
 import { ContentPage } from './content/ContentPage'
 import { EventPage } from './content/EventPage'
 import { HomePage } from './content/HomePage'
-import { TrackingPage } from './tracking/TrackingPage'
+import { TrackingRoute } from './tracking/TrackingPage'
 
 const LANGS: Lang[] = ['es', 'gl']
 const PAGES = ['historia', 'aviso-legal', 'privacidad', 'cookies'] as const
@@ -48,7 +48,7 @@ export function App() {
       </header>
       <Routes>
         <Route path="/" element={<HomePage texts={texts} lang={lang} />} />
-        <Route path="/pedido/:id" element={<TrackingPage texts={texts} />} />
+        <Route path="/pedido/:id" element={<TrackingRoute texts={texts} />} />
         <Route path="/agenda" element={<AgendaPage texts={texts} lang={lang} />} />
         <Route path="/agenda/:id" element={<EventPage texts={texts} lang={lang} />} />
         {PAGES.map((slug) => (
