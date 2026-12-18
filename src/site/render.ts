@@ -28,7 +28,7 @@ const DIRECTORY: Record<Route, string> = {
   pedido: 'pedido',
   cuenta: 'cuenta',
   entrar: 'entrar',
-  restablecer: 'auth/reset',
+  restablecer: 'restablecer',
   privacidad: 'privacidad',
   'aviso-legal': 'aviso-legal',
   cookies: 'cookies',

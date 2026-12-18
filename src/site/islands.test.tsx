@@ -168,7 +168,7 @@ describe('mountIslands', () => {
     })
     expect(screen.getByRole('heading', { name: 'Entra co teu contrasinal' })).toBeInTheDocument()
 
-    window.history.pushState({}, '', '/auth/reset#token=tok-1')
+    window.history.pushState({}, '', '/restablecer#token=tok-1')
     document.body.innerHTML = '<div data-island="reset-password"></div>'
     await act(async () => {
       mountIslands(document)
@@ -176,7 +176,7 @@ describe('mountIslands', () => {
     })
     expect(screen.getByRole('button', { name: 'Guardar contraseña' })).toBeEnabled()
 
-    window.history.pushState({}, '', '/auth/reset')
+    window.history.pushState({}, '', '/restablecer')
     document.body.innerHTML = '<div data-island="reset-password"></div>'
     await act(async () => {
       mountIslands(document)

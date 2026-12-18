@@ -20,7 +20,7 @@ const PAGES = [
   ['pedido/index.html', 'es', '/pedido'],
   ['cuenta/index.html', 'es', '/cuenta'],
   ['entrar/index.html', 'es', '/entrar'],
-  ['auth/reset/index.html', 'es', '/auth/reset'],
+  ['restablecer/index.html', 'es', '/restablecer'],
   ['privacidad/index.html', 'es', '/privacidad'],
   ['aviso-legal/index.html', 'es', '/aviso-legal'],
   ['cookies/index.html', 'es', '/cookies'],
@@ -32,7 +32,7 @@ const PAGES = [
   ['gl/pedido/index.html', 'gl', '/gl/pedido'],
   ['gl/cuenta/index.html', 'gl', '/gl/cuenta'],
   ['gl/entrar/index.html', 'gl', '/gl/entrar'],
-  ['gl/auth/reset/index.html', 'gl', '/gl/auth/reset'],
+  ['gl/restablecer/index.html', 'gl', '/gl/restablecer'],
   ['gl/privacidad/index.html', 'gl', '/gl/privacidad'],
   ['gl/aviso-legal/index.html', 'gl', '/gl/aviso-legal'],
   ['gl/cookies/index.html', 'gl', '/gl/cookies'],
@@ -64,7 +64,7 @@ describe('the account pages', () => {
     const pages = [
       ['cuenta/index.html', 'account'],
       ['entrar/index.html', 'sign-in'],
-      ['auth/reset/index.html', 'reset-password'],
+      ['restablecer/index.html', 'reset-password'],
     ] as const
     for (const [file, island] of pages) {
       expect(read(file)).toContain(`<div data-island="${island}" data-lang="es"></div>`)
