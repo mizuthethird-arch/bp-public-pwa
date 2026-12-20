@@ -6,7 +6,7 @@ import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
 import type { Dish, Lang, Route, SiteData } from './types'
 
-export const ORIGIN = 'https://bp.localhost'
+export const ORIGIN = 'https://public.bp.localhost'
 
 const SLUG: Record<Route, string> = {
   inicio: '',
