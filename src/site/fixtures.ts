@@ -59,4 +59,30 @@ export const FIXTURE: SiteData = {
     timezone: 'Europe/Madrid',
     amenities: ['wifi'],
   },
+  agenda: [
+    {
+      id: 'e-2',
+      title: 'Música en directo',
+      category: 'music',
+      description: 'Jazz en la barra.',
+      starts_at: '2026-12-20T20:00:00.000Z',
+      ends_at: null,
+      location: null,
+      image_url: '/media/uploads/e-2.webp',
+    },
+    {
+      id: 'e-1',
+      title: 'Celta - Depor',
+      category: 'football',
+      description: 'Derbi en pantalla grande.',
+      starts_at: '2026-12-18T19:00:00.000Z',
+      ends_at: '2026-12-18T21:00:00.000Z',
+      location: 'Terraza',
+      image_url: 'https://evil.example/x.png',
+    },
+  ],
+  historia: {
+    es: '# Historia\n\nDesde 1962 en la **Praza**. <script>alert(1)</script>',
+    gl: null,
+  },
 }

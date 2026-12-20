@@ -45,6 +45,13 @@ export interface SiteTexts {
     amenities: string
     noAddress: string
   }
+  agenda: {
+    heading: string
+    empty: string
+    unavailable: string
+    categories: Record<string, string>
+  }
+  historia: { empty: string }
   amenity: Record<string, string>
   footer: string
 }

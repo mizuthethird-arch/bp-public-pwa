@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ORIGIN, PageBody, pathOf } from './pages'
+import { ORIGIN, PageBody, pathOf, soonestFirst } from './pages'
 import { LEGAL } from './legal'
 import { TEXTS } from './texts'
 import type { Lang, Route, SiteData } from './types'
@@ -9,7 +9,7 @@ export interface Assets {
   style: string
 }
 
-const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'visitanos', 'cuenta']
+const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'agenda', 'historia', 'visitanos', 'cuenta']
 const PRIVATE: Route[] = ['pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
 
 /** The Restaurant description of the bar for search engines, as JSON that cannot close its own script tag. */
@@ -36,6 +36,21 @@ export function restaurantJson(data: SiteData, lang: Lang): string {
       : { geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng } }),
   }
   return JSON.stringify(json).replace(/</g, '\\u003c')
+}
+
+/** The bar and every event of the agenda as JSON-LD that cannot close its own script tag. */
+export function agendaJson(data: SiteData, lang: Lang): string {
+  const bar = JSON.parse(restaurantJson(data, lang)) as object
+  const events = soonestFirst(data).map((event) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: event.title,
+    description: event.description,
+    startDate: event.starts_at,
+    ...(event.ends_at === null ? {} : { endDate: event.ends_at }),
+    location: { '@type': 'Place', name: event.location ?? data.venue.name },
+  }))
+  return JSON.stringify([bar, ...events]).replace(/</g, '\\u003c')
 }
 
 function Page({
@@ -157,7 +172,7 @@ export function renderPage(
   data: SiteData,
   assets: Assets,
 ): { html: string; ld: string } {
-  const ld = restaurantJson(data, lang)
+  const ld = route === 'agenda' ? agendaJson(data, lang) : restaurantJson(data, lang)
   const markup = renderToStaticMarkup(
     <Page route={route} lang={lang} data={data} assets={assets} ld={ld} />,
   )

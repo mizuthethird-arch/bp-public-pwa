@@ -109,7 +109,9 @@
       "pedido": "Sigue tu pedido",
       "cuenta": "Cuenta",
       "entrar": "Entrar",
-      "restablecer": "Contraseña nueva"
+      "restablecer": "Contraseña nueva",
+      "agenda": "Agenda",
+      "historia": "Historia"
     },
     "navLabel": "Secciones",
     "legalLabel": "Información legal",
@@ -124,7 +126,9 @@
       "pedido": "Sigue tu pedido · Bar Praza",
       "cuenta": "Tu cuenta · Bar Praza",
       "entrar": "Entrar · Bar Praza",
-      "restablecer": "Contraseña nueva · Bar Praza"
+      "restablecer": "Contraseña nueva · Bar Praza",
+      "agenda": "Agenda · Bar Praza",
+      "historia": "Historia · Bar Praza"
     },
     "description": {
       "inicio": "Bar Praza: cocina gallega de siempre, pulpo, tortilla y vino de la casa. Pide para recoger en la barra.",
@@ -135,7 +139,9 @@
       "pedido": "El estado de tu pedido en directo hasta que lo recojas en la barra.",
       "cuenta": "Tus pedidos, tus datos y tus preferencias en el Bar Praza.",
       "entrar": "Entra o crea tu cuenta del Bar Praza.",
-      "restablecer": "Elige una contraseña nueva para tu cuenta del Bar Praza."
+      "restablecer": "Elige una contraseña nueva para tu cuenta del Bar Praza.",
+      "agenda": "Partidos, música y fiestas próximas en el Bar Praza.",
+      "historia": "La historia del Bar Praza, contada por la casa."
     },
     "inicio": {
       "tagline": "Cocina gallega en la praza",
@@ -186,7 +192,21 @@
       "terrace": "Terraza",
       "accessible": "Acceso sin escalones"
     },
-    "footer": "Bar Praza"
+    "footer": "Bar Praza",
+    "agenda": {
+      "heading": "Próximos en la praza",
+      "empty": "No hay eventos próximos.",
+      "unavailable": "La agenda no está disponible ahora mismo.",
+      "categories": {
+        "football": "Fútbol",
+        "music": "Música",
+        "special_menu": "Menú especial",
+        "party": "Fiesta"
+      }
+    },
+    "historia": {
+      "empty": "Todavía no hay texto."
+    }
   },
   "checkout": {
     "heading": "Tu pedido",

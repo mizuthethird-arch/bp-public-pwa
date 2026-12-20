@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
+import { Markdown } from '../content/Markdown'
+import { clockTime, dateTile } from '../content/dates'
 import { formatPrices } from './format'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
@@ -11,6 +13,8 @@ const SLUG: Record<Route, string> = {
   carta: 'carta',
   hoy: 'hoy',
   visitanos: 'visitanos',
+  agenda: 'agenda',
+  historia: 'historia',
   pedir: 'pedir',
   pedido: 'pedido',
   cuenta: 'cuenta',
@@ -381,6 +385,48 @@ function Legal({ page, lang }: { page: LegalPage; lang: Lang }) {
   )
 }
 
+const sameSite = (url: string) => url.startsWith('/') && !url.startsWith('//')
+
+/** The events of the agenda, soonest first. */
+export const soonestFirst = (data: SiteData) =>
+  [...(data.agenda ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+
+function Agenda({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
+  const events = soonestFirst(data)
+  return (
+    <>
+      <h1 className="h1p">{texts.agenda.heading}</h1>
+      {data.agenda === null && <p className="muted">{texts.agenda.unavailable}</p>}
+      {data.agenda?.length === 0 && <p className="muted">{texts.agenda.empty}</p>}
+      <ul className="agenda col">
+        {events.map((event) => {
+          const tile = dateTile(event.starts_at, lang)
+          return (
+            <li key={event.id} className="card">
+              {event.image_url !== null && sameSite(event.image_url) && (
+                <img src={event.image_url} alt="" loading="lazy" />
+              )}
+              <span className="eyebrow">{texts.agenda.categories[event.category]}</span>
+              <h2>{event.title}</h2>
+              <p className="t-s">
+                {`${tile.weekday} ${tile.day} ${tile.month} · ${clockTime(event.starts_at)}`}
+                {event.location !== null && ` · ${event.location}`}
+              </p>
+              <p>{event.description}</p>
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+
+function Historia({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
+  const text = data.historia[lang] ?? data.historia.es
+  if (text === null) return <p className="muted">{texts.historia.empty}</p>
+  return <Markdown text={text} />
+}
+
 /** The body of one page of the public site. */
 export function PageBody({
   route,
@@ -395,6 +441,8 @@ export function PageBody({
   if (route === 'carta') return <Carta data={data} texts={texts} />
   if (route === 'hoy') return <Hoy data={data} texts={texts} />
   if (route === 'visitanos') return <Visitanos data={data} texts={texts} />
+  if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} />
+  if (route === 'historia') return <Historia data={data} texts={texts} lang={lang} />
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
   if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />
   if (route === 'cuenta') return <div data-island="account" data-lang={lang} />
