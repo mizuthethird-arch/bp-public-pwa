@@ -93,12 +93,12 @@ describe('the prerendered site', () => {
       expect(html).toContain(`<html lang="${lang}">`)
       expect(html).toMatch(/<title>[^<]{5,}<\/title>/)
       expect(html).toMatch(/<meta name="description" content="[^"]{20,}"/)
-      expect(html).toContain(`<link rel="canonical" href="https://bp.localhost${path}"/>`)
+      expect(html).toContain(`<link rel="canonical" href="https://public.bp.localhost${path}"/>`)
       expect(html).toMatch(
-        /<link rel="alternate" hreflang="es" href="https:\/\/bp\.localhost[^"]*"\/>/,
+        /<link rel="alternate" hreflang="es" href="https:\/\/public\.bp\.localhost[^"]*"\/>/,
       )
       expect(html).toMatch(
-        /<link rel="alternate" hreflang="gl" href="https:\/\/bp\.localhost\/gl[^"]*"\/>/,
+        /<link rel="alternate" hreflang="gl" href="https:\/\/public\.bp\.localhost\/gl[^"]*"\/>/,
       )
       expect(html).toContain('<script type="application/ld+json">')
       expect(html).toContain('"@type":"Restaurant"')
@@ -106,9 +106,9 @@ describe('the prerendered site', () => {
   )
 
   it('names the Spanish and the Galician page of each route as alternates of each other', () => {
-    expect(read('carta/index.html')).toContain('hreflang="gl" href="https://bp.localhost/gl/carta"')
-    expect(read('gl/carta/index.html')).toContain('hreflang="es" href="https://bp.localhost/carta"')
-    expect(read('index.html')).toContain('hreflang="gl" href="https://bp.localhost/gl/"')
+    expect(read('carta/index.html')).toContain('hreflang="gl" href="https://public.bp.localhost/gl/carta"')
+    expect(read('gl/carta/index.html')).toContain('hreflang="es" href="https://public.bp.localhost/carta"')
+    expect(read('index.html')).toContain('hreflang="gl" href="https://public.bp.localhost/gl/"')
   })
 
   it('shows the dishes with prices from cents and allergen names', () => {
@@ -154,7 +154,7 @@ describe('the prerendered site', () => {
     for (const [file] of PAGES) {
       const html = read(file)
       expect(html).not.toContain('document.cookie')
-      expect(html).not.toMatch(/(src|href)="https?:\/\/(?!bp\.localhost|maps\.example)/)
+      expect(html).not.toMatch(/(src|href)="https?:\/\/(?!public\.bp\.localhost|bp\.localhost|maps\.example)/)
     }
   })
 
