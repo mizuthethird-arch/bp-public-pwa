@@ -48,7 +48,7 @@ export function App() {
       </header>
       <Routes>
         <Route path="/" element={<HomePage texts={texts} lang={lang} />} />
-        <Route path="/pedido/:id" element={<TrackingRoute texts={texts} />} />
+        <Route path="/pedido/:id" element={<TrackingRoute texts={texts} lang={lang} />} />
         <Route path="/agenda" element={<AgendaPage texts={texts} lang={lang} />} />
         <Route path="/agenda/:id" element={<EventPage texts={texts} lang={lang} />} />
         {PAGES.map((slug) => (

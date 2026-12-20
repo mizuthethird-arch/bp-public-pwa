@@ -312,3 +312,45 @@ describe('other pages', () => {
     expect(screen.getByRole('heading', { name: 'No encontramos esa página' })).toBeInTheDocument()
   })
 })
+
+describe('push opt-in on the tracking page', () => {
+  function supportPush() {
+    vi.stubGlobal('Notification', { requestPermission: vi.fn().mockResolvedValue('denied') })
+    vi.stubGlobal('PushManager', class {})
+    Object.defineProperty(navigator, 'serviceWorker', { value: {}, configurable: true })
+  }
+  afterEach(() => Reflect.deleteProperty(navigator, 'serviceWorker'))
+
+  it('offers the ready push to a new order and says so when the browser cannot', async () => {
+    show(`/pedido/o-1#${TOKEN}`)
+    await screen.findByText('47')
+    expect(
+      screen.getByText(
+        'Este navegador no admite avisos. Si dejaste tu email, te escribiremos por correo.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the button for an order that is waiting, and none once it is ready', async () => {
+    supportPush()
+    show(`/pedido/o-1#${TOKEN}`)
+    expect(
+      await screen.findByRole('button', { name: 'Avisarme cuando el pedido est\u00e9 listo' }),
+    ).toBeInTheDocument()
+    await act(async () => stream().send('ready', '2026-11-20T20:25:00.000Z'))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Avisarme cuando el pedido est\u00e9 listo' }),
+      ).toBeNull(),
+    )
+  })
+
+  it('uses the customer session when the page has no private link token', async () => {
+    supportPush()
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(order), { status: 200 }))
+    show('/pedido/o-1')
+    expect(
+      await screen.findByRole('button', { name: 'Avisarme cuando el pedido est\u00e9 listo' }),
+    ).toBeInTheDocument()
+  })
+})

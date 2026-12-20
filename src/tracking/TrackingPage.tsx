@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { clock, euros, type Texts } from '../i18n'
 import { Icon } from '../icons/Icon'
+import { PushOptIn } from '../push/PushOptIn'
+import type { Lang } from '../site/types'
 import {
   FINAL_STATUSES,
   fetchMyOrder,
@@ -14,6 +16,7 @@ import {
 const TOKEN = /^[0-9a-f]{32}$/
 const POLL_MS = 15_000
 const STEPS = ['new', 'preparing', 'ready', 'collected']
+const WAITING = ['new', 'preparing']
 
 type Load =
   { kind: 'loading' } | { kind: 'notFound' } | { kind: 'error' } | { kind: 'ok'; order: Order }
@@ -29,14 +32,24 @@ function readOrder(id: string, token: string): Promise<Order | null> {
 }
 
 /** The tracking page of the app routes: the order id in the path and the token in the hash. */
-export function TrackingRoute({ texts }: { texts: Texts }) {
+export function TrackingRoute({ texts, lang }: { texts: Texts; lang: Lang }) {
   const id = String(useParams()['id'])
   const token = useLocation().hash.slice(1)
-  return <TrackingPage texts={texts} id={id} token={token} />
+  return <TrackingPage texts={texts} lang={lang} id={id} token={token} />
 }
 
 /** Follows one order from its private link or from the account: its number, its steps live, and its lines. */
-export function TrackingPage({ texts, id, token }: { texts: Texts; id: string; token: string }) {
+export function TrackingPage({
+  texts,
+  lang,
+  id,
+  token,
+}: {
+  texts: Texts
+  lang: Lang
+  id: string
+  token: string
+}) {
   const valid = token === '' || TOKEN.test(token)
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const [times, setTimes] = useState<Record<string, string>>({})
@@ -136,6 +149,19 @@ export function TrackingPage({ texts, id, token }: { texts: Texts; id: string; t
           <span>{texts.privateLink}</span>
         </div>
         <Steps status={order.status} times={times} texts={texts} />
+        {WAITING.includes(order.status) ? (
+          <PushOptIn
+            texts={texts.push}
+            lang={lang}
+            target={
+              token === ''
+                ? { kind: 'customer' }
+                : { kind: 'guest', order_id: order.id, tracking_token: token }
+            }
+            label="optInOrder"
+            scope={`order-${order.id}`}
+          />
+        ) : null}
         {connected === false ? (
           <div className="banner banner-info t-s" role="status">
             <Icon name="wifi-off" />

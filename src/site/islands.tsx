@@ -319,6 +319,7 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
       createRoot(element).render(
         <TrackingPage
           texts={TEXTS[lang]}
+          lang={lang}
           id={new URLSearchParams(win.location.search).get('id') ?? ''}
           token={win.location.hash.slice(1)}
         />,
