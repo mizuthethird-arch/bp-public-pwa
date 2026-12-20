@@ -85,6 +85,19 @@
       "cookies": "Cookies"
     }
   },
+  "push": {
+    "optInOrder": "Avisarme cuando el pedido esté listo",
+    "optInDevice": "Avisos de pedido listo en este dispositivo",
+    "optInStaff": "Avisos de la barra en este dispositivo",
+    "working": "Activando…",
+    "on": "Te avisaremos en este dispositivo.",
+    "turnOff": "Dejar de avisarme",
+    "denied": "Los avisos están bloqueados en tu navegador. Si dejaste tu email, te escribiremos por correo.",
+    "failed": "No hemos podido activar los avisos. Inténtalo de nuevo.",
+    "unsupported": "Este navegador no admite avisos. Si dejaste tu email, te escribiremos por correo.",
+    "installTitle": "Añadir a la pantalla de inicio",
+    "installBody": "En iPhone los avisos solo funcionan con la app instalada: toca Compartir y luego «Añadir a pantalla de inicio». Ábrela desde su icono y vuelve aquí."
+  },
   "site": {
     "siteName": "Bar Praza",
     "nav": {
