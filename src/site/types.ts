@@ -49,10 +49,25 @@ export interface Venue {
   amenities: string[]
 }
 
+export type AgendaCategory = 'football' | 'music' | 'special_menu' | 'party'
+
+export interface AgendaEvent {
+  id: string
+  title: string
+  category: AgendaCategory
+  description: string
+  starts_at: string
+  ends_at: string | null
+  location: string | null
+  image_url: string | null
+}
+
 export interface SiteData {
   menu: Menu
   today: Today
   venue: Venue
+  agenda: AgendaEvent[] | null
+  historia: Record<Lang, string | null>
 }
 
 export type Route =
@@ -60,6 +75,8 @@ export type Route =
   | 'carta'
   | 'hoy'
   | 'visitanos'
+  | 'agenda'
+  | 'historia'
   | 'pedir'
   | 'pedido'
   | 'cuenta'

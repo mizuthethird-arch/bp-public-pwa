@@ -109,7 +109,9 @@
       "pedido": "Segue o teu pedido",
       "cuenta": "Conta",
       "entrar": "Entrar",
-      "restablecer": "Contrasinal novo"
+      "restablecer": "Contrasinal novo",
+      "agenda": "Axenda",
+      "historia": "Historia"
     },
     "navLabel": "Seccións",
     "legalLabel": "Información legal",
@@ -124,7 +126,9 @@
       "pedido": "Segue o teu pedido · Bar Praza",
       "cuenta": "A túa conta · Bar Praza",
       "entrar": "Entrar · Bar Praza",
-      "restablecer": "Contrasinal novo · Bar Praza"
+      "restablecer": "Contrasinal novo · Bar Praza",
+      "agenda": "Axenda · Bar Praza",
+      "historia": "Historia · Bar Praza"
     },
     "description": {
       "inicio": "Bar Praza: cociña galega de sempre, polbo, tortilla e viño da casa. Pide para recoller na barra.",
@@ -135,7 +139,9 @@
       "pedido": "O estado do teu pedido en directo ata que o recollas na barra.",
       "cuenta": "Os teus pedidos, os teus datos e as túas preferencias no Bar Praza.",
       "entrar": "Entra ou crea a túa conta do Bar Praza.",
-      "restablecer": "Escolle un contrasinal novo para a túa conta do Bar Praza."
+      "restablecer": "Escolle un contrasinal novo para a túa conta do Bar Praza.",
+      "agenda": "Partidos, música e festas próximas no Bar Praza.",
+      "historia": "A historia do Bar Praza, contada pola casa."
     },
     "inicio": {
       "tagline": "Cociña galega na praza",
@@ -186,7 +192,21 @@
       "terrace": "Terraza",
       "accessible": "Acceso sen chanzos"
     },
-    "footer": "Bar Praza"
+    "footer": "Bar Praza",
+    "agenda": {
+      "heading": "Próximos na praza",
+      "empty": "Non hai eventos próximos.",
+      "unavailable": "A axenda non está dispoñible agora mesmo.",
+      "categories": {
+        "football": "Fútbol",
+        "music": "Música",
+        "special_menu": "Menú especial",
+        "party": "Festa"
+      }
+    },
+    "historia": {
+      "empty": "Aínda non hai texto."
+    }
   },
   "checkout": {
     "heading": "O teu pedido",

@@ -16,6 +16,8 @@ const PAGES = [
   ['carta/index.html', 'es', '/carta'],
   ['hoy/index.html', 'es', '/hoy'],
   ['visitanos/index.html', 'es', '/visitanos'],
+  ['agenda/index.html', 'es', '/agenda'],
+  ['historia/index.html', 'es', '/historia'],
   ['pedir/index.html', 'es', '/pedir'],
   ['pedido/index.html', 'es', '/pedido'],
   ['cuenta/index.html', 'es', '/cuenta'],
@@ -28,6 +30,8 @@ const PAGES = [
   ['gl/carta/index.html', 'gl', '/gl/carta'],
   ['gl/hoy/index.html', 'gl', '/gl/hoy'],
   ['gl/visitanos/index.html', 'gl', '/gl/visitanos'],
+  ['gl/agenda/index.html', 'gl', '/gl/agenda'],
+  ['gl/historia/index.html', 'gl', '/gl/historia'],
   ['gl/pedir/index.html', 'gl', '/gl/pedir'],
   ['gl/pedido/index.html', 'gl', '/gl/pedido'],
   ['gl/cuenta/index.html', 'gl', '/gl/cuenta'],
@@ -157,5 +161,23 @@ describe('the prerendered site', () => {
   it('answers the venue on the Visítanos page and the day on Hoy', () => {
     expect(read('visitanos/index.html')).toContain('Praza Maior 1')
     expect(read('hoy/index.html')).toContain('14')
+  })
+})
+
+describe('the agenda and Historia pages', () => {
+  it('are indexed, prerendered with the events and carry the events as JSON-LD', () => {
+    const html = read('agenda/index.html')
+    expect(html).not.toContain('noindex')
+    expect(html).toContain('Celta - Depor')
+    expect(html).toContain('"@type":"Event"')
+    expect(read('gl/historia/index.html')).toContain('Desde 1962')
+    expect(read('historia/index.html')).toContain('<a href="/agenda"')
+  })
+
+  it('list the JSON-LD of the agenda in the CSP hashes', () => {
+    const html = read('agenda/index.html')
+    const ld = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(html)?.[1] ?? ''
+    const hash = createHash('sha256').update(ld).digest('base64')
+    expect(read('csp.conf')).toContain(`'sha256-${hash}'`)
   })
 })
