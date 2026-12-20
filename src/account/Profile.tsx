@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { TEXTS } from '../i18n'
+import { PushOptIn } from '../push/PushOptIn'
 import type { Lang } from '../site/types'
 import type { AccountApi, Preferences, Profile as Me, Result } from './api'
 import { ACCOUNT_TEXTS, errorText } from './texts'
@@ -124,6 +126,13 @@ export function Profile({ lang, api, me, guard }: Props) {
             />
             {texts.notifyReady}
           </label>
+          <PushOptIn
+            texts={TEXTS[lang].push}
+            lang={lang}
+            target={{ kind: 'customer' }}
+            label="optInDevice"
+            scope="customer"
+          />
           <fieldset className="field">
             <legend>{texts.allergens}</legend>
             {Object.entries(texts.allergenNames).map(([code, label]) => (

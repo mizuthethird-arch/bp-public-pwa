@@ -294,6 +294,12 @@ describe('Account', () => {
     await waitFor(() => expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dpedidos'))
   })
 
+  it('offers the ready push for this device next to the notice choice', async () => {
+    showAccount('datos')
+    await screen.findByLabelText('Idioma')
+    expect(document.querySelector('[data-push]')).not.toBeNull()
+  })
+
   it('saves only the changed details and the preferences', async () => {
     const { api } = showAccount('datos')
     const name = await screen.findByLabelText('Nombre')
