@@ -106,8 +106,12 @@ describe('the prerendered site', () => {
   )
 
   it('names the Spanish and the Galician page of each route as alternates of each other', () => {
-    expect(read('carta/index.html')).toContain('hreflang="gl" href="https://public.bp.localhost/gl/carta"')
-    expect(read('gl/carta/index.html')).toContain('hreflang="es" href="https://public.bp.localhost/carta"')
+    expect(read('carta/index.html')).toContain(
+      'hreflang="gl" href="https://public.bp.localhost/gl/carta"',
+    )
+    expect(read('gl/carta/index.html')).toContain(
+      'hreflang="es" href="https://public.bp.localhost/carta"',
+    )
     expect(read('index.html')).toContain('hreflang="gl" href="https://public.bp.localhost/gl/"')
   })
 
@@ -154,7 +158,9 @@ describe('the prerendered site', () => {
     for (const [file] of PAGES) {
       const html = read(file)
       expect(html).not.toContain('document.cookie')
-      expect(html).not.toMatch(/(src|href)="https?:\/\/(?!public\.bp\.localhost|bp\.localhost|maps\.example)/)
+      expect(html).not.toMatch(
+        /(src|href)="https?:\/\/(?!public\.bp\.localhost|bp\.localhost|maps\.example)/,
+      )
     }
   })
 
