@@ -337,6 +337,7 @@ describe('push opt-in on the tracking page', () => {
     expect(
       await screen.findByRole('button', { name: 'Avisarme cuando el pedido est\u00e9 listo' }),
     ).toBeInTheDocument()
+    await waitFor(() => stream())
     await act(async () => stream().send('ready', '2026-11-20T20:25:00.000Z'))
     await waitFor(() =>
       expect(
