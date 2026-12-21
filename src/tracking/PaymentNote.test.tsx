@@ -19,7 +19,10 @@ function show(fetcher: ReturnType<typeof vi.fn>, lang: 'es' | 'gl' = 'es') {
 }
 
 beforeEach(() => {
-  sessionStorage.setItem('bp-cart', JSON.stringify([{ variant_id: 'v', name: 'Pulpo', price_cents: 100, qty: 1 }]))
+  sessionStorage.setItem(
+    'bp-cart',
+    JSON.stringify([{ variant_id: 'v', name: 'Pulpo', price_cents: 100, qty: 1 }]),
+  )
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -31,7 +34,10 @@ describe('the online payment on the tracking page', () => {
     const { container } = show(fetcher)
     await act(() => Promise.resolve())
     expect(container).toBeEmptyDOMElement()
-    expect(fetcher).toHaveBeenCalledWith('/api/v1/orders/o-1/payment-intent', expect.objectContaining({ method: 'POST' }))
+    expect(fetcher).toHaveBeenCalledWith(
+      '/api/v1/orders/o-1/payment-intent',
+      expect.objectContaining({ method: 'POST' }),
+    )
   })
 
   it('waits for the provider, then says paid and empties the cart', async () => {
@@ -41,7 +47,9 @@ describe('the online payment on the tracking page', () => {
       .mockResolvedValueOnce(session('open'))
       .mockResolvedValueOnce(session('succeeded'))
     show(fetcher)
-    expect(await screen.findByRole('status')).toHaveTextContent('Esperando la confirmación del pago')
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Esperando la confirmación del pago',
+    )
     expect(sessionStorage.getItem('bp-cart')).not.toBeNull()
     await act(() => vi.advanceTimersByTimeAsync(3000))
     expect(await screen.findByText('Pagado online')).toBeInTheDocument()
@@ -50,15 +58,23 @@ describe('the online payment on the tracking page', () => {
   })
 
   it('says the payment failed and links back to the cart to pay at pickup, in Galician', async () => {
-    show(vi.fn(() => Promise.resolve(session('failed'))), 'gl')
+    show(
+      vi.fn(() => Promise.resolve(session('failed'))),
+      'gl',
+    )
     expect(await screen.findByRole('alert')).toHaveTextContent('O pagamento non se completou')
-    expect(screen.getByRole('link', { name: 'Volver pedir e pagar ao recoller' })).toHaveAttribute('href', '/gl/pedir')
+    expect(screen.getByRole('link', { name: 'Volver pedir e pagar ao recoller' })).toHaveAttribute(
+      'href',
+      '/gl/pedir',
+    )
     expect(sessionStorage.getItem('bp-cart')).not.toBeNull()
   })
 
   it('links to the Spanish cart in Spanish', async () => {
     show(vi.fn(() => Promise.resolve(session('failed'))))
-    expect(await screen.findByRole('link', { name: 'Volver a pedir y pagar al recoger' })).toHaveAttribute('href', '/pedir')
+    expect(
+      await screen.findByRole('link', { name: 'Volver a pedir y pagar al recoger' }),
+    ).toHaveAttribute('href', '/pedir')
   })
 
   it('stops asking once the page is closed', async () => {

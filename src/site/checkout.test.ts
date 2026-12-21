@@ -171,7 +171,15 @@ describe('saveLastOrder', () => {
 describe('online payment', () => {
   it('sends the payment mode chosen with the order', async () => {
     const fetcher = answer(201, { id: 'o-1' })
-    await placeOrder(fetcher, 'k', [line(1)], 'asap', 'es', { name: 'Ana', phone: '', email: '', notes: '' }, 'online')
+    await placeOrder(
+      fetcher,
+      'k',
+      [line(1)],
+      'asap',
+      'es',
+      { name: 'Ana', phone: '', email: '', notes: '' },
+      'online',
+    )
     const body = JSON.parse((fetcher.mock.calls[0] as [string, RequestInit])[1].body as string)
     expect(body.payment_mode).toBe('online')
   })
@@ -186,7 +194,10 @@ describe('online payment', () => {
   it('asks payments for the provider page of an order', async () => {
     const fetcher = answer(200, { status: 'open', redirect_url: 'https://pay/s/1' })
     const session = await getPaymentSession(fetcher, 'o 1')
-    expect(session).toEqual({ ok: true, value: { status: 'open', redirect_url: 'https://pay/s/1' } })
+    expect(session).toEqual({
+      ok: true,
+      value: { status: 'open', redirect_url: 'https://pay/s/1' },
+    })
     const [url, init] = fetcher.mock.calls[0] as [string, RequestInit]
     expect(url).toBe('/api/v1/orders/o%201/payment-intent')
     expect(init.method).toBe('POST')
@@ -196,7 +207,11 @@ describe('online payment', () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(new Response('{}', { status: 404 }))
-      .mockResolvedValue(new Response(JSON.stringify({ status: 'open', redirect_url: 'https://pay/s/1' }), { status: 200 }))
+      .mockResolvedValue(
+        new Response(JSON.stringify({ status: 'open', redirect_url: 'https://pay/s/1' }), {
+          status: 200,
+        }),
+      )
     const pause = vi.fn(() => Promise.resolve())
     expect(await waitForPaymentPage(fetcher, 'o-1', 3, pause)).toBe('https://pay/s/1')
     expect(pause).toHaveBeenCalledTimes(1)
@@ -210,7 +225,9 @@ describe('online payment', () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(new Response('{}', { status: 404 }))
-      .mockResolvedValue(new Response(JSON.stringify({ status: 'open', redirect_url: 'u' }), { status: 200 }))
+      .mockResolvedValue(
+        new Response(JSON.stringify({ status: 'open', redirect_url: 'u' }), { status: 200 }),
+      )
     const result = waitForPaymentPage(fetcher, 'o-1')
     await vi.advanceTimersByTimeAsync(1000)
     expect(await result).toBe('u')

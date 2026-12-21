@@ -385,9 +385,14 @@ describe('paying online at checkout', () => {
 
   it('offers pay now next to pay at pickup, with pay at pickup chosen first', async () => {
     show(server({ status: onlineOn }))
-    const now = await screen.findByRole('button', { name: /Pagar ahora con tarjeta, Bizum o wallet/ })
+    const now = await screen.findByRole('button', {
+      name: /Pagar ahora con tarjeta, Bizum o wallet/,
+    })
     expect(now).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: /Pago al recoger/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Pago al recoger/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('places an online order, keeps the cart and opens the provider page', async () => {
@@ -398,10 +403,16 @@ describe('paying online at checkout', () => {
     await screen.findByText('30,00 €')
     await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
     await waitFor(() => expect(go).toHaveBeenCalledWith('https://pay.test/s/cs_1'))
-    const call = fetcher.mock.calls.find(([url]) => url === '/api/v1/orders') as [string, RequestInit]
+    const call = fetcher.mock.calls.find(([url]) => url === '/api/v1/orders') as [
+      string,
+      RequestInit,
+    ]
     expect(JSON.parse(call[1].body as string).payment_mode).toBe('online')
     expect(sessionStorage.getItem('bp-cart')).not.toBeNull()
-    expect(JSON.parse(localStorage.getItem('bp-last-order') as string)).toEqual({ id: 'o-1', token: 'tok' })
+    expect(JSON.parse(localStorage.getItem('bp-last-order') as string)).toEqual({
+      id: 'o-1',
+      token: 'tok',
+    })
     expect(screen.getByRole('button', { name: 'Abriendo el pago…' })).toBeDisabled()
   })
 
@@ -422,6 +433,8 @@ describe('paying online at checkout', () => {
 
   it('offers pay now in Galician', async () => {
     show(server({ status: onlineOn }), 'gl')
-    expect(await screen.findByRole('button', { name: /Pagar agora con tarxeta/ })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: /Pagar agora con tarxeta/ }),
+    ).toBeInTheDocument()
   })
 })

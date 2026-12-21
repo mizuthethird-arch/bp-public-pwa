@@ -88,7 +88,12 @@ export function SavedCards({ lang, api, guard, go }: Props) {
           </li>
         ))}
       </ul>
-      <button className="btn btn-primary wfull" type="button" disabled={busy} onClick={() => void add()}>
+      <button
+        className="btn btn-primary wfull"
+        type="button"
+        disabled={busy}
+        onClick={() => void add()}
+      >
         {texts.addCard}
       </button>
     </section>

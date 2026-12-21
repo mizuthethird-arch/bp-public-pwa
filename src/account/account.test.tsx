@@ -477,7 +477,9 @@ describe('Pago guardado', () => {
 
   it('removes a card and says so', async () => {
     const { api } = showAccount('tarjetas')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Visa acabada en 4242' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Quitar Visa acabada en 4242' }),
+    )
     expect(api.removeCard).toHaveBeenCalledWith('c-1')
     expect(await screen.findByRole('status')).toHaveTextContent('Tarjeta quitada.')
     expect(screen.queryByText('Visa')).toBeNull()
@@ -486,7 +488,9 @@ describe('Pago guardado', () => {
 
   it('shows the error of a removal that fails and keeps the card', async () => {
     showAccount('tarjetas', fakeApi({ removeCard: vi.fn(() => fail(404, 'not_found')) }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Visa acabada en 4242' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Quitar Visa acabada en 4242' }),
+    )
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByText('Visa')).toBeInTheDocument()
   })
@@ -498,7 +502,10 @@ describe('Pago guardado', () => {
   })
 
   it('says why a card cannot be added and lets the customer try again', async () => {
-    const { go } = showAccount('tarjetas', fakeApi({ addCard: vi.fn(() => fail(503, 'online_payments_off')) }))
+    const { go } = showAccount(
+      'tarjetas',
+      fakeApi({ addCard: vi.fn(() => fail(503, 'online_payments_off')) }),
+    )
     await userEvent.click(await screen.findByRole('button', { name: 'Añadir tarjeta' }))
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(go).not.toHaveBeenCalled()
@@ -516,7 +523,10 @@ describe('Pago guardado', () => {
   })
 
   it('sends a visitor whose session ended to sign in', async () => {
-    const { go } = showAccount('tarjetas', fakeApi({ cards: vi.fn(() => fail(401, 'unauthorized')) }))
+    const { go } = showAccount(
+      'tarjetas',
+      fakeApi({ cards: vi.fn(() => fail(401, 'unauthorized')) }),
+    )
     await waitFor(() => expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dtarjetas'))
   })
 
