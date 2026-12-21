@@ -12,7 +12,7 @@ interface Props {
   texts: Texts
   lang: Lang
   fetcher: typeof fetch
-  session: Pick<Storage, 'removeItem' | 'setItem'>
+  session: Pick<Storage, 'getItem' | 'removeItem' | 'setItem'>
 }
 
 /** The online payment of an order: waiting, paid (the cart is emptied) or failed (with a way back to pay at pickup). Nothing for an order paid at pickup. */

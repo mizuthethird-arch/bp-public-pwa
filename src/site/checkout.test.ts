@@ -2,12 +2,16 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   changeQty,
   getQuote,
+  getPaymentSession,
   getSlots,
+  lastOrderToken,
+  onlinePaymentEnabled,
   placeOrder,
   readCart,
   readProfile,
   saveCart,
   saveLastOrder,
+  waitForPaymentPage,
   type CartLine,
 } from './checkout'
 
@@ -103,6 +107,7 @@ describe('the order routes', () => {
       customer_name: 'Ana',
       customer_email: 'ana@example.test',
       locale: 'gl',
+      payment_mode: 'at_pickup',
     })
   })
 
@@ -160,5 +165,64 @@ describe('saveLastOrder', () => {
     const store = memory()
     saveLastOrder(store, { id: 'o-1', tracking_token: 'abc' })
     expect(JSON.parse(store.read() as string)).toEqual({ id: 'o-1', token: 'abc' })
+  })
+})
+
+describe('online payment', () => {
+  it('sends the payment mode chosen with the order', async () => {
+    const fetcher = answer(201, { id: 'o-1' })
+    await placeOrder(fetcher, 'k', [line(1)], 'asap', 'es', { name: 'Ana', phone: '', email: '', notes: '' }, 'online')
+    const body = JSON.parse((fetcher.mock.calls[0] as [string, RequestInit])[1].body as string)
+    expect(body.payment_mode).toBe('online')
+  })
+
+  it('offers paying online only when the public status says so', async () => {
+    expect(await onlinePaymentEnabled(answer(200, { online_payment_enabled: true }))).toBe(true)
+    expect(await onlinePaymentEnabled(answer(200, { online_payment_enabled: false }))).toBe(false)
+    expect(await onlinePaymentEnabled(answer(200, {}))).toBe(false)
+    expect(await onlinePaymentEnabled(answer(500, {}))).toBe(false)
+  })
+
+  it('asks payments for the provider page of an order', async () => {
+    const fetcher = answer(200, { status: 'open', redirect_url: 'https://pay/s/1' })
+    const session = await getPaymentSession(fetcher, 'o 1')
+    expect(session).toEqual({ ok: true, value: { status: 'open', redirect_url: 'https://pay/s/1' } })
+    const [url, init] = fetcher.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/v1/orders/o%201/payment-intent')
+    expect(init.method).toBe('POST')
+  })
+
+  it('waits until the provider page is ready, and gives up after the tries', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 404 }))
+      .mockResolvedValue(new Response(JSON.stringify({ status: 'open', redirect_url: 'https://pay/s/1' }), { status: 200 }))
+    const pause = vi.fn(() => Promise.resolve())
+    expect(await waitForPaymentPage(fetcher, 'o-1', 3, pause)).toBe('https://pay/s/1')
+    expect(pause).toHaveBeenCalledTimes(1)
+    const never = vi.fn(() => Promise.resolve(new Response('{}', { status: 404 })))
+    expect(await waitForPaymentPage(never, 'o-1', 3, pause)).toBeNull()
+    expect(never).toHaveBeenCalledTimes(3)
+  })
+
+  it('waits a second between tries by default', async () => {
+    vi.useFakeTimers()
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 404 }))
+      .mockResolvedValue(new Response(JSON.stringify({ status: 'open', redirect_url: 'u' }), { status: 200 }))
+    const result = waitForPaymentPage(fetcher, 'o-1')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await result).toBe('u')
+    vi.useRealTimers()
+  })
+
+  it('finds the token of the last order only for that order', () => {
+    const store = memory(JSON.stringify({ id: 'o-1', token: 'tok' }))
+    expect(lastOrderToken(store, 'o-1')).toBe('tok')
+    expect(lastOrderToken(store, 'o-2')).toBe('')
+    expect(lastOrderToken(memory(JSON.stringify({ id: 'o-1', token: 5 })), 'o-1')).toBe('')
+    expect(lastOrderToken(memory('not json'), 'o-1')).toBe('')
+    expect(lastOrderToken(memory(), 'o-1')).toBe('')
   })
 })

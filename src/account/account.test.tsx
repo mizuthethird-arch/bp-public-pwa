@@ -71,6 +71,16 @@ function fakeApi(changes: Partial<Record<keyof AccountApi, unknown>> = {}): Acco
     ),
     requestExport: vi.fn(() => ok({})),
     deleteAccount: vi.fn(() => ok({})),
+    cards: vi.fn(() =>
+      ok({
+        payment_methods: [
+          { id: 'c-1', brand: 'visa', last4: '4242', created_at: '2026-12-21T08:00:00.000Z' },
+          { id: 'c-2', brand: 'mastercard', last4: '4444', created_at: '2026-12-20T08:00:00.000Z' },
+        ],
+      }),
+    ),
+    addCard: vi.fn(() => ok({ setup_id: 's-1', redirect_url: 'https://pay.test/setup/seti_1' })),
+    removeCard: vi.fn(() => ok({})),
     ...changes,
   } as AccountApi
 }
@@ -445,5 +455,73 @@ describe('Account', () => {
       'href',
       '/cuenta',
     )
+  })
+})
+
+describe('Pago guardado', () => {
+  it('is linked from the summary of the account', async () => {
+    showAccount(null)
+    expect(await screen.findByRole('link', { name: 'Pago guardado' })).toHaveAttribute(
+      'href',
+      '/cuenta?v=tarjetas',
+    )
+  })
+
+  it('lists the saved cards with brand and last 4 only', async () => {
+    showAccount('tarjetas')
+    expect(await screen.findByText('Visa')).toBeInTheDocument()
+    expect(screen.getByText('Mastercard')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')[0]?.textContent).toContain('4242')
+    expect(screen.getAllByRole('listitem')[1]?.textContent).toContain('4444')
+  })
+
+  it('removes a card and says so', async () => {
+    const { api } = showAccount('tarjetas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Visa acabada en 4242' }))
+    expect(api.removeCard).toHaveBeenCalledWith('c-1')
+    expect(await screen.findByRole('status')).toHaveTextContent('Tarjeta quitada.')
+    expect(screen.queryByText('Visa')).toBeNull()
+    expect(screen.getByText('Mastercard')).toBeInTheDocument()
+  })
+
+  it('shows the error of a removal that fails and keeps the card', async () => {
+    showAccount('tarjetas', fakeApi({ removeCard: vi.fn(() => fail(404, 'not_found')) }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Visa acabada en 4242' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByText('Visa')).toBeInTheDocument()
+  })
+
+  it('opens the provider page to add a card', async () => {
+    const { go } = showAccount('tarjetas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Añadir tarjeta' }))
+    expect(go).toHaveBeenCalledWith('https://pay.test/setup/seti_1')
+  })
+
+  it('says why a card cannot be added and lets the customer try again', async () => {
+    const { go } = showAccount('tarjetas', fakeApi({ addCard: vi.fn(() => fail(503, 'online_payments_off')) }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Añadir tarjeta' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(go).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Añadir tarjeta' })).not.toBeDisabled()
+  })
+
+  it('says there are no cards, and shows the error when they cannot be read', async () => {
+    showAccount('tarjetas', fakeApi({ cards: vi.fn(() => ok({ payment_methods: [] })) }))
+    expect(await screen.findByText('No tienes tarjetas guardadas.')).toBeInTheDocument()
+  })
+
+  it('shows the error when the cards cannot be read', async () => {
+    showAccount('tarjetas', fakeApi({ cards: vi.fn(() => fail(500, 'error')) }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('sends a visitor whose session ended to sign in', async () => {
+    const { go } = showAccount('tarjetas', fakeApi({ cards: vi.fn(() => fail(401, 'unauthorized')) }))
+    await waitFor(() => expect(go).toHaveBeenCalledWith('/entrar?next=%2Fcuenta%3Fv%3Dtarjetas'))
+  })
+
+  it('speaks Galician', async () => {
+    showAccount('tarjetas', fakeApi(), 'gl')
+    expect(await screen.findByRole('button', { name: 'Engadir tarxeta' })).toBeInTheDocument()
   })
 })

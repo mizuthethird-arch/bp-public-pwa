@@ -18,6 +18,7 @@ const TOKEN = /^[0-9a-f]{32}$/
 const POLL_MS = 15_000
 const STEPS = ['new', 'preparing', 'ready', 'collected']
 const WAITING = ['new', 'preparing']
+const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
 type Load =
   { kind: 'loading' } | { kind: 'notFound' } | { kind: 'error' } | { kind: 'ok'; order: Order }
@@ -141,7 +142,7 @@ export function TrackingPage({
       orderId={order.id}
       texts={texts}
       lang={lang}
-      fetcher={(input, init) => fetch(input, init)}
+      fetcher={browserFetch}
       session={sessionStorage}
     />
   )
