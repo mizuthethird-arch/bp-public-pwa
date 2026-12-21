@@ -218,7 +218,7 @@ describe('the tracking page', () => {
     expect(screen.getByText('47')).toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(15_000))
     expect(screen.getByRole('heading', { name: '¡Pedido listo!' })).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(fetchMock).toHaveBeenCalledTimes(5)
   })
 
   it('shows the not found message for a malformed token without calling the API', async () => {

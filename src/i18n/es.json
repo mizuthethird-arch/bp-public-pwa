@@ -83,7 +83,11 @@
       "aviso": "Aviso legal",
       "privacidad": "Privacidad",
       "cookies": "Cookies"
-    }
+    },
+    "paymentWaiting": "Esperando la confirmación del pago…",
+    "paymentPaid": "Pagado online",
+    "paymentFailed": "El pago no se completó y no se ha cobrado nada.",
+    "payAtPickupInstead": "Volver a pedir y pagar al recoger"
   },
   "push": {
     "optInOrder": "Avisarme cuando el pedido esté listo",
@@ -245,8 +249,12 @@
       "other": "Algo no ha ido bien. Revisa tu pedido y vuelve a probar.",
       "saga_failed": "No hemos podido confirmar tu pedido y no se ha guardado. Vuelve a probar.",
       "payment_failed": "No hemos podido confirmar tu pedido. No se ha cobrado nada. Vuelve a probar.",
-      "not_confirmed": "No sabemos si tu pedido ha llegado. Vuelve a pulsar «Hacer el pedido»: no se duplicará."
-    }
+      "not_confirmed": "No sabemos si tu pedido ha llegado. Vuelve a pulsar «Hacer el pedido»: no se duplicará.",
+      "payment_unavailable": "No hemos podido abrir el pago. Tu pedido no se confirmará sin pagar: vuelve a probar o elige pago al recoger."
+    },
+    "payNow": "Pagar ahora con tarjeta, Bizum o wallet",
+    "payNowHelp": "Pagas en la página segura del banco. Nunca vemos tu tarjeta.",
+    "opening": "Abriendo el pago…"
   },
   "account": {
     "signInTitle": "Entra con tu contraseña",
@@ -340,6 +348,13 @@
       "not_found": "No encontramos ese pedido.",
       "network": "No hay conexión. Prueba otra vez.",
       "error": "Algo ha fallado. Prueba otra vez."
-    }
+    },
+    "cards": "Pago guardado",
+    "noCards": "No tienes tarjetas guardadas.",
+    "addCard": "Añadir tarjeta",
+    "removeCard": "Quitar",
+    "removeCardLabel": "Quitar {brand} acabada en {last4}",
+    "cardRemoved": "Tarjeta quitada.",
+    "cardsHelp": "Guardamos solo la marca y los 4 últimos dígitos. La tarjeta la guarda el banco."
   }
 }

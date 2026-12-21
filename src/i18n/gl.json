@@ -83,7 +83,11 @@
       "aviso": "Aviso legal",
       "privacidad": "Privacidade",
       "cookies": "Cookies"
-    }
+    },
+    "paymentWaiting": "Agardando a confirmación do pagamento…",
+    "paymentPaid": "Pagado en liña",
+    "paymentFailed": "O pagamento non se completou e non se cobrou nada.",
+    "payAtPickupInstead": "Volver pedir e pagar ao recoller"
   },
   "push": {
     "optInOrder": "Avisarme cando o pedido estea listo",
@@ -245,8 +249,12 @@
       "other": "Algo non foi ben. Revisa o teu pedido e volve probar.",
       "saga_failed": "Non puidemos confirmar o teu pedido e non se gardou. Volve probar.",
       "payment_failed": "Non puidemos confirmar o teu pedido. Non se cobrou nada. Volve probar.",
-      "not_confirmed": "Non sabemos se o teu pedido chegou. Volve premer «Facer o pedido»: non se duplicará."
-    }
+      "not_confirmed": "Non sabemos se o teu pedido chegou. Volve premer «Facer o pedido»: non se duplicará.",
+      "payment_unavailable": "Non puidemos abrir o pagamento. O teu pedido non se confirmará sen pagar: volve probar ou escolle pago ao recoller."
+    },
+    "payNow": "Pagar agora con tarxeta, Bizum ou wallet",
+    "payNowHelp": "Pagas na páxina segura do banco. Nunca vemos a túa tarxeta.",
+    "opening": "Abrindo o pagamento…"
   },
   "account": {
     "signInTitle": "Entra co teu contrasinal",
@@ -340,6 +348,13 @@
       "not_found": "Non atopamos ese pedido.",
       "network": "Non hai conexión. Proba outra vez.",
       "error": "Algo fallou. Proba outra vez."
-    }
+    },
+    "cards": "Pago gardado",
+    "noCards": "Non tes tarxetas gardadas.",
+    "addCard": "Engadir tarxeta",
+    "removeCard": "Quitar",
+    "removeCardLabel": "Quitar {brand} rematada en {last4}",
+    "cardRemoved": "Tarxeta quitada.",
+    "cardsHelp": "Gardamos só a marca e os 4 últimos díxitos. A tarxeta gárdaa o banco."
   }
 }

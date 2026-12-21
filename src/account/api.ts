@@ -35,6 +35,13 @@ export interface RepeatAnswer {
 
 import { POLICY_VERSION } from '../site/legal'
 
+export interface SavedCard {
+  id: string
+  brand: string
+  last4: string
+  created_at: string
+}
+
 export { POLICY_VERSION }
 
 const CSRF_URL = '/api/v1/staff/auth/csrf'
@@ -105,6 +112,11 @@ export function createApi(fetcher: typeof fetch, doc: Pick<Document, 'cookie'>) 
       call<RepeatAnswer>('POST', `/api/v1/me/orders/${encodeURIComponent(id)}/repeat`),
     requestExport: () => call<object>('POST', '/api/v1/me/data-export'),
     deleteAccount: () => call<object>('DELETE', '/api/v1/me'),
+    cards: () => call<{ payment_methods: SavedCard[] }>('GET', '/api/v1/me/payment-methods'),
+    addCard: () =>
+      call<{ setup_id: string; redirect_url: string }>('POST', '/api/v1/me/payment-methods/setup'),
+    removeCard: (id: string) =>
+      call<object>('DELETE', `/api/v1/me/payment-methods/${encodeURIComponent(id)}`),
   }
 }
 

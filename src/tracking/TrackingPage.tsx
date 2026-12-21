@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { clock, euros, type Texts } from '../i18n'
 import { Icon } from '../icons/Icon'
@@ -12,11 +12,13 @@ import {
   type Order,
   type StatusMessage,
 } from './api'
+import { PaymentNote } from './PaymentNote'
 
 const TOKEN = /^[0-9a-f]{32}$/
 const POLL_MS = 15_000
 const STEPS = ['new', 'preparing', 'ready', 'collected']
 const WAITING = ['new', 'preparing']
+const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
 type Load =
   { kind: 'loading' } | { kind: 'notFound' } | { kind: 'error' } | { kind: 'ok'; order: Order }
@@ -135,7 +137,18 @@ export function TrackingPage({
   }
 
   const { order } = load
-  if (order.status === 'cancelled') return <Cancelled order={order} times={times} texts={texts} />
+  const payment = (
+    <PaymentNote
+      orderId={order.id}
+      texts={texts}
+      lang={lang}
+      fetcher={browserFetch}
+      session={sessionStorage}
+    />
+  )
+  if (order.status === 'cancelled') {
+    return <Cancelled order={order} times={times} texts={texts} payment={payment} />
+  }
 
   return (
     <>
@@ -144,6 +157,7 @@ export function TrackingPage({
         {order.status === 'ready' ? null : (
           <Ticket order={order} texts={texts} live={connected === true} />
         )}
+        {payment}
         <div className="row t-s muted" style={{ gap: 6 }}>
           <Icon name="lock" small />
           <span>{texts.privateLink}</span>
@@ -306,10 +320,12 @@ function Cancelled({
   order,
   times,
   texts,
+  payment,
 }: {
   order: Order
   times: Record<string, string>
   texts: Texts
+  payment: ReactNode
 }) {
   const cancelled = times['cancelled']
   return (
@@ -321,6 +337,7 @@ function Cancelled({
           {order.number}
         </span>
       </div>
+      {payment}
       <h1 className="h1p">{texts.sorry}</h1>
       <ol className="tl" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         <li className="st done">

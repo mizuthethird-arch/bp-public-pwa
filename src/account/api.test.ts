@@ -98,6 +98,9 @@ describe('createApi', () => {
     await api.repeat('o/1')
     await api.requestExport()
     await api.deleteAccount()
+    await api.cards()
+    await api.addCard()
+    await api.removeCard('c/1')
     const calls = fetcher.mock.calls.map((_, index) => sent(fetcher, index))
     expect(calls.map((call) => `${String(call.method)} ${call.url}`)).toEqual([
       'POST /api/v1/auth/register',
@@ -112,6 +115,9 @@ describe('createApi', () => {
       'POST /api/v1/me/orders/o%2F1/repeat',
       'POST /api/v1/me/data-export',
       'DELETE /api/v1/me',
+      'GET /api/v1/me/payment-methods',
+      'POST /api/v1/me/payment-methods/setup',
+      'DELETE /api/v1/me/payment-methods/c%2F1',
     ])
     expect(calls[0]?.body).toEqual({
       email: 'a@b.es',
