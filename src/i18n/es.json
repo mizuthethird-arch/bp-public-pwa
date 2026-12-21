@@ -50,6 +50,22 @@
         "hint": "¡Que aproveche!"
       }
     ],
+    "rating": {
+      "title": "¿Qué tal estaba?",
+      "label": "Valoración",
+      "outOf": "de 5",
+      "hint": "Toca una estrella.",
+      "lowQuestion": "¿Qué podemos mejorar?",
+      "lowChips": ["Tardó mucho", "Llegó frío", "Faltaba algo", "Precio"],
+      "highQuestion": "¿Qué te gustó más?",
+      "highChips": ["La comida", "Rapidez", "El trato"],
+      "comment": "Comentario · opcional",
+      "placeholder": "Lo lee el equipo, no se publica.",
+      "send": "Enviar valoración",
+      "skip": "Ahora no",
+      "thanks": "¡Gracias por tu valoración!",
+      "error": "No pudimos enviar tu valoración. Inténtalo de nuevo."
+    },
     "agenda": {
       "title": "Agenda",
       "heading": "Próximo en la praza",

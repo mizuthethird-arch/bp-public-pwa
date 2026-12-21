@@ -4,6 +4,7 @@ import flame from './flame.svg?raw'
 import lock from './lock.svg?raw'
 import mapPin from './map-pin.svg?raw'
 import shoppingBag from './shopping-bag.svg?raw'
+import star from './star.svg?raw'
 import wifiOff from './wifi-off.svg?raw'
 import x from './x.svg?raw'
 
@@ -14,6 +15,7 @@ const ICONS = {
   lock,
   'map-pin': mapPin,
   'shopping-bag': shoppingBag,
+  star,
   'wifi-off': wifiOff,
   x,
 }

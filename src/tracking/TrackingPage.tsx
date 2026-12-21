@@ -13,11 +13,13 @@ import {
   type StatusMessage,
 } from './api'
 import { PaymentNote } from './PaymentNote'
+import { RateOrder } from './RateOrder'
 
 const TOKEN = /^[0-9a-f]{32}$/
 const POLL_MS = 15_000
 const STEPS = ['new', 'preparing', 'ready', 'collected']
 const WAITING = ['new', 'preparing']
+const RATEABLE = ['collected', 'paid']
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
 type Load =
@@ -158,6 +160,15 @@ export function TrackingPage({
           <Ticket order={order} texts={texts} live={connected === true} />
         )}
         {payment}
+        {token !== '' && RATEABLE.includes(order.status) ? (
+          <RateOrder
+            orderId={order.id}
+            token={token}
+            texts={texts.rating}
+            fetcher={browserFetch}
+            storage={localStorage}
+          />
+        ) : null}
         <div className="row t-s muted" style={{ gap: 6 }}>
           <Icon name="lock" small />
           <span>{texts.privateLink}</span>

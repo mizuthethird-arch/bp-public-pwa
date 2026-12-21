@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest'
 import es from './es.json'
 import gl from './gl.json'
 
-type Tree = { [key: string]: string | Tree | Tree[] }
+type Tree = { [key: string]: string | string[] | Tree | Tree[] }
 
-function keys(tree: Tree | Tree[] | string, prefix = ''): string[] {
+function keys(tree: Tree | Tree[] | string[] | string, prefix = ''): string[] {
   if (typeof tree === 'string') return [prefix]
-  const entries: [string, Tree | Tree[] | string][] = Array.isArray(tree)
+  const entries: [string, Tree | Tree[] | string[] | string][] = Array.isArray(tree)
     ? tree.map((item, index) => [String(index), item])
     : Object.entries(tree)
   return entries.flatMap(([name, value]) => keys(value, prefix === '' ? name : `${prefix}.${name}`))
 }
 
-function texts(tree: Tree | Tree[] | string): string[] {
+function texts(tree: Tree | Tree[] | string[] | string): string[] {
   if (typeof tree === 'string') return [tree]
   return Object.values(tree).flatMap((value) => texts(value))
 }
