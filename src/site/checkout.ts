@@ -42,6 +42,13 @@ export interface Details {
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; code: string }
 
+export type PaymentMode = 'at_pickup' | 'online'
+
+export interface PaymentSession {
+  status: 'open' | 'succeeded' | 'failed'
+  redirect_url: string
+}
+
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 const isLine = (value: unknown): value is CartLine => {
@@ -122,6 +129,7 @@ export function placeOrder(
   pickup: string,
   locale: 'es' | 'gl',
   details: Details,
+  paymentMode: PaymentMode = 'at_pickup',
 ): Promise<Answer<Placed>> {
   const optional = (name: string, value: string) =>
     value.trim() === '' ? {} : { [name]: value.trim() }
@@ -133,6 +141,7 @@ export function placeOrder(
     ...optional('customer_email', details.email),
     ...optional('notes', details.notes),
     locale,
+    payment_mode: paymentMode,
   }
   return call(fetcher, '/api/v1/orders', post(body, { 'Idempotency-Key': key }))
 }
@@ -147,6 +156,51 @@ export async function readProfile(fetcher: typeof fetch): Promise<Details | null
   if (!answer.ok) return null
   const { display_name: name, email, phone } = answer.value
   return { name: name ?? '', email, phone: phone ?? '', notes: '' }
+}
+
+/** True when the owner turned on paying online at checkout. */
+export async function onlinePaymentEnabled(fetcher: typeof fetch): Promise<boolean> {
+  const answer = await call<{ online_payment_enabled?: boolean }>(
+    fetcher,
+    '/api/v1/venue/public-status',
+    { cache: 'no-store' },
+  )
+  return answer.ok && answer.value.online_payment_enabled === true
+}
+
+/** The online payment of an order on the provider page; not_found for an order paid at pickup. */
+export function getPaymentSession(
+  fetcher: typeof fetch,
+  orderId: string,
+): Promise<Answer<PaymentSession>> {
+  return call(fetcher, `/api/v1/orders/${encodeURIComponent(orderId)}/payment-intent`, post({}))
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Waits until payments opened the provider page of a new online order; null when it never came. */
+export async function waitForPaymentPage(
+  fetcher: typeof fetch,
+  orderId: string,
+  tries = 15,
+  pause: (ms: number) => Promise<unknown> = wait,
+): Promise<string | null> {
+  for (let attempt = 0; attempt < tries; attempt += 1) {
+    const answer = await getPaymentSession(fetcher, orderId)
+    if (answer.ok) return answer.value.redirect_url
+    await pause(1000)
+  }
+  return null
+}
+
+/** The tracking token kept for the last order placed on this device, when it is this order. */
+export function lastOrderToken(storage: Pick<Storage, 'getItem'>, orderId: string): string {
+  try {
+    const last = JSON.parse(storage.getItem(ORDER_KEY) ?? '{}') as { id?: unknown; token?: unknown }
+    return last.id === orderId && typeof last.token === 'string' ? last.token : ''
+  } catch {
+    return ''
+  }
 }
 
 export function saveLastOrder(

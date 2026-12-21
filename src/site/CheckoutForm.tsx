@@ -4,13 +4,16 @@ import {
   changeQty,
   getQuote,
   getSlots,
+  onlinePaymentEnabled,
   placeOrder,
   readCart,
   readProfile,
   saveCart,
   saveLastOrder,
   trackingUrl,
+  waitForPaymentPage,
   type Details,
+  type PaymentMode,
   type Placed,
   type Quote,
   type Slots,
@@ -44,7 +47,7 @@ export interface CheckoutProps {
   go?: (url: string) => void
 }
 
-/** The checkout of the public site: cart, pickup time, details and pay at pickup, priced and placed by the server. */
+/** The checkout of the public site: cart, pickup time, details and payment (at pickup, or online when the owner turned it on), priced and placed by the server. */
 export function CheckoutForm({
   lang,
   fetcher,
@@ -63,6 +66,9 @@ export function CheckoutForm({
   const [sending, setSending] = useState(false)
   const [placed, setPlaced] = useState<Placed | null>(null)
   const [key, setKey] = useState(newKey)
+  const [online, setOnline] = useState(false)
+  const [mode, setMode] = useState<PaymentMode>('at_pickup')
+  const [opening, setOpening] = useState(false)
 
   const loadSlots = useCallback((): void => {
     void getSlots(fetcher).then((answer) => {
@@ -75,6 +81,9 @@ export function CheckoutForm({
   }, [fetcher])
 
   useEffect(loadSlots, [loadSlots])
+  useEffect(() => {
+    void onlinePaymentEnabled(fetcher).then(setOnline)
+  }, [fetcher])
   useEffect(() => {
     void readProfile(fetcher).then((profile) => {
       if (profile !== null) setDetails(profile)
@@ -117,16 +126,36 @@ export function CheckoutForm({
     setKey(newKey())
   }
 
+  const pay = (value: PaymentMode): void => {
+    setMode(value)
+    setError(null)
+    setKey(newKey())
+  }
+
+  const payOnline = async (placedOrder: Placed): Promise<void> => {
+    saveLastOrder(local, placedOrder)
+    setOpening(true)
+    const url = await waitForPaymentPage(fetcher, placedOrder.id)
+    if (url !== null) {
+      go(url)
+      return
+    }
+    setOpening(false)
+    setError('payment_unavailable')
+    setKey(newKey())
+  }
+
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault()
     setSending(true)
-    const answer = await placeOrder(fetcher, key, lines, pickup, lang, details)
+    const answer = await placeOrder(fetcher, key, lines, pickup, lang, details, mode)
     setSending(false)
     if (!answer.ok) {
       setError(answer.code === 'network' ? 'not_confirmed' : answer.code)
       if (answer.code === 'slot_full') loadSlots()
       return
     }
+    if (mode === 'online') return payOnline(answer.value)
     saveCart(session, [])
     saveLastOrder(local, answer.value)
     window.dispatchEvent(new Event('bp-cart'))
@@ -282,13 +311,42 @@ export function CheckoutForm({
       </div>
 
       <h2 className="h2p">{texts.payment}</h2>
-      <div className="pay on">
-        <span className="pm">€</span>
-        <span className="col">
-          <b>{texts.payAtPickup}</b>
-          <span className="help">{texts.payHelp}</span>
-        </span>
-      </div>
+      {online ? (
+        <>
+          <button
+            type="button"
+            className={`pay${mode === 'at_pickup' ? ' on' : ''}`}
+            aria-pressed={mode === 'at_pickup'}
+            onClick={() => pay('at_pickup')}
+          >
+            <span className="pm">€</span>
+            <span className="col">
+              <b>{texts.payAtPickup}</b>
+              <span className="help">{texts.payHelp}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`pay${mode === 'online' ? ' on' : ''}`}
+            aria-pressed={mode === 'online'}
+            onClick={() => pay('online')}
+          >
+            <span className="pm">Web</span>
+            <span className="col">
+              <b>{texts.payNow}</b>
+              <span className="help">{texts.payNowHelp}</span>
+            </span>
+          </button>
+        </>
+      ) : (
+        <div className="pay on">
+          <span className="pm">€</span>
+          <span className="col">
+            <b>{texts.payAtPickup}</b>
+            <span className="help">{texts.payHelp}</span>
+          </span>
+        </div>
+      )}
 
       <p className="help">
         {texts.privacyNote} <a href={privacyPath(lang)}>{texts.privacyLink}</a>
@@ -307,9 +365,9 @@ export function CheckoutForm({
         <button
           type="submit"
           className="btn btn-primary btn-lg wfull"
-          disabled={sending || quote === null || details.name.trim() === '' || closed}
+          disabled={sending || opening || quote === null || details.name.trim() === '' || closed}
         >
-          {sending ? texts.sending : texts.place}
+          {opening ? texts.opening : sending ? texts.sending : texts.place}
         </button>
       </div>
     </form>

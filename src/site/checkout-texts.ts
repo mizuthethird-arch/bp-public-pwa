@@ -20,6 +20,9 @@ export interface CheckoutTexts {
   payment: string
   payAtPickup: string
   payHelp: string
+  payNow: string
+  payNowHelp: string
+  opening: string
   total: string
   place: string
   sending: string

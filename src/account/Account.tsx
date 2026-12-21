@@ -4,12 +4,13 @@ import type { AccountApi, Profile as Me, Result } from './api'
 import { Orders } from './Orders'
 import { Privacy } from './Privacy'
 import { Profile } from './Profile'
+import { SavedCards } from './SavedCards'
 import { accountUrl, clearCustomerData, signInUrl } from './session'
 import { ACCOUNT_TEXTS } from './texts'
 
-export type View = 'resumen' | 'pedidos' | 'datos' | 'privacidad'
+export type View = 'resumen' | 'pedidos' | 'datos' | 'tarjetas' | 'privacidad'
 
-const VIEWS: View[] = ['pedidos', 'datos', 'privacidad']
+const VIEWS: View[] = ['pedidos', 'datos', 'tarjetas', 'privacidad']
 
 /** The view named in the address, or the summary for anything else. */
 export function viewOf(value: string | null): View {
@@ -80,6 +81,7 @@ export function Account({ lang, api, view, session, local, go }: Props) {
         <>
           {link('pedidos', texts.orders)}
           {link('datos', texts.profile)}
+          {link('tarjetas', texts.cards)}
           {link('privacidad', texts.privacy)}
           <button className="btn btn-link" type="button" onClick={() => void signOut()}>
             {texts.signOut}
@@ -92,6 +94,7 @@ export function Account({ lang, api, view, session, local, go }: Props) {
       )}
       {view === 'pedidos' && <Orders lang={lang} api={api} session={session} guard={guard} />}
       {view === 'datos' && <Profile lang={lang} api={api} me={me} guard={guard} />}
+      {view === 'tarjetas' && <SavedCards lang={lang} api={api} guard={guard} go={go} />}
       {view === 'privacidad' && (
         <Privacy
           lang={lang}

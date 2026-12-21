@@ -56,6 +56,13 @@ export interface AccountTexts {
   deleteWord: string
   deleteButton: string
   deleted: string
+  cards: string
+  noCards: string
+  addCard: string
+  removeCard: string
+  removeCardLabel: string
+  cardRemoved: string
+  cardsHelp: string
   status: Record<string, string>
   allergenNames: Record<string, string>
   errors: Record<string, string> & { error: string }

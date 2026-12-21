@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
 import { CheckoutForm } from './CheckoutForm'
-import { trackingUrl } from './checkout'
+import { lastOrderToken, trackingUrl } from './checkout'
 import { TEXTS } from '../i18n'
 import { TrackingPage } from '../tracking/TrackingPage'
 import { Account, viewOf } from '../account/Account'
@@ -316,12 +316,13 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
       )
     } else if (island === 'tracking') {
       const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      const id = new URLSearchParams(win.location.search).get('id') ?? ''
       createRoot(element).render(
         <TrackingPage
           texts={TEXTS[lang]}
           lang={lang}
-          id={new URLSearchParams(win.location.search).get('id') ?? ''}
-          token={win.location.hash.slice(1)}
+          id={id}
+          token={win.location.hash.slice(1) || lastOrderToken(win.localStorage, id)}
         />,
       )
     } else if (island === 'account' || island === 'sign-in' || island === 'reset-password') {
