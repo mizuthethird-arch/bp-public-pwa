@@ -438,3 +438,234 @@ describe('paying online at checkout', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('ordering from a table', () => {
+  const TOKEN = 'a1'.repeat(16)
+  const OTHER = 'b2'.repeat(16)
+  const url = `/api/v1/qr/${TOKEN}/orders`
+  const DEAD = 'Este QR ya no es válido'
+  const HOUR = 60 * 60 * 1000
+
+  const sit = (label = '4', token = TOKEN, at = Date.now()) =>
+    sessionStorage.setItem('bp-table', JSON.stringify({ token, label, zone: 'Terraza', at }))
+  const tell = () => act(() => void window.dispatchEvent(new Event('bp-table')))
+  const refuse = (status: number, code: string) => () => json(status, { error: { code } })
+  const send = async (name = 'Hacer el pedido') => {
+    await waitFor(() => expect(screen.getByRole('button', { name })).toBeEnabled())
+    await userEvent.click(screen.getByRole('button', { name }))
+  }
+  const placed = (fetcher: ReturnType<typeof server>) =>
+    fetcher.mock.calls
+      .filter(([path]) => path === '/api/v1/orders' || path.startsWith('/api/v1/qr/'))
+      .map(([path, init]) => ({
+        path,
+        key: (init?.headers as Record<string, string>)['Idempotency-Key'],
+        body: JSON.parse(init?.body as string) as Record<string, unknown>,
+      }))
+
+  async function fill(fetcher: ReturnType<typeof server>) {
+    show(fetcher)
+    await screen.findByText('30,00 €')
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Ana')
+  }
+
+  beforeEach(() => {
+    sessionStorage.removeItem('bp-table')
+  })
+
+  it('names the table and asks for no pickup time and no payment', async () => {
+    sit()
+    show(server({ status: () => json(200, { online_payment_enabled: true }) }))
+    expect(await screen.findByText('30,00 €')).toBeInTheDocument()
+    expect(screen.getByText('Para la mesa 4')).toBeInTheDocument()
+    expect(
+      screen.getByText('Se suma a la cuenta de la mesa. Pagas al final, como siempre.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Hora de recogida')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Lo antes posible/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /13:15/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Pago al recoger')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Pagar ahora/ })).not.toBeInTheDocument()
+  })
+
+  it('places the order for the table and says it is on its way', async () => {
+    sit()
+    const fetcher = server()
+    await fill(fetcher)
+    await send()
+    expect(
+      await screen.findByRole('heading', { name: '¡Marchando para la mesa 4!' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('7')).toBeInTheDocument()
+    expect(screen.queryByText(/Recógelo a las/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/al recoger/)).not.toBeInTheDocument()
+    const [order, ...more] = placed(fetcher)
+    expect(more).toEqual([])
+    expect(order?.path).toBe(url)
+    expect(order?.body).toEqual({
+      items: [
+        { variant_id: 'v-1', qty: 2 },
+        { variant_id: 'v-2', qty: 1 },
+      ],
+      customer_name: 'Ana',
+      locale: 'es',
+    })
+    expect(sessionStorage.getItem('bp-cart')).toBeNull()
+    expect(sessionStorage.getItem('bp-table')).not.toBeNull()
+    expect(go).not.toHaveBeenCalled()
+    expect(screen.getByRole('link', { name: 'Seguir mi pedido' })).toHaveAttribute(
+      'href',
+      '/pedido?id=o-1#tok',
+    )
+    expect(screen.getByRole('link', { name: 'Pedir algo más' })).toHaveAttribute('href', '/carta')
+  })
+
+  it('does not need a free pickup time, and asks for the price of a table', async () => {
+    sit()
+    const pickups: string[] = []
+    const fetcher = server({
+      slots: () => json(200, { asap: null, slots: [] }),
+      quote: ({ pickup }) => {
+        pickups.push(pickup)
+        return json(200, { total_cents: 3000, pickup_at: SLOT_A, items: [] })
+      },
+    })
+    await fill(fetcher)
+    expect(new Set(pickups)).toEqual(new Set(['table']))
+    expect(screen.queryByText('Ahora mismo no aceptamos pedidos.')).not.toBeInTheDocument()
+    await send()
+    expect(await screen.findByText('¡Marchando para la mesa 4!')).toBeInTheDocument()
+  })
+
+  it('repeats the key of the same order, and uses a new one after a change', async () => {
+    sit()
+    const fetcher = server({ place: () => json(500, 'down') })
+    await fill(fetcher)
+    await send()
+    expect(await screen.findByRole('alert')).toHaveTextContent('No sabemos si tu pedido ha llegado')
+    await send()
+    await waitFor(() => expect(placed(fetcher)).toHaveLength(2))
+    await userEvent.type(screen.getByLabelText('Notas para la cocina (opcional)'), 'x')
+    await send()
+    await waitFor(() => expect(placed(fetcher)).toHaveLength(3))
+    const [first, second, third] = placed(fetcher).map((order) => order.key)
+    expect(second).toBe(first)
+    expect(third).not.toBe(first)
+  })
+
+  it('follows a table scanned while the form is open, with a new key', async () => {
+    sit()
+    const fetcher = server({ place: () => json(500, 'down') })
+    await fill(fetcher)
+    await send()
+    await screen.findByRole('alert')
+    sit('7', OTHER)
+    tell()
+    expect(screen.getByText('Para la mesa 7')).toBeInTheDocument()
+    await send()
+    await waitFor(() => expect(placed(fetcher)).toHaveLength(2))
+    const [first, second] = placed(fetcher)
+    expect(second?.path).toBe(`/api/v1/qr/${OTHER}/orders`)
+    expect(second?.key).not.toBe(first?.key)
+  })
+
+  it('goes back to pickup, with a new key, when the guest leaves the table', async () => {
+    sit()
+    const fetcher = server({ place: () => json(500, 'down') })
+    await fill(fetcher)
+    await send()
+    await screen.findByRole('alert')
+    sessionStorage.removeItem('bp-table')
+    tell()
+    expect(screen.queryByText('Para la mesa 4')).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Lo antes posible/ })).toBeInTheDocument()
+    expect(screen.getByText('Pago al recoger')).toBeInTheDocument()
+    await send()
+    await waitFor(() => expect(placed(fetcher)).toHaveLength(2))
+    const [first, second] = placed(fetcher)
+    expect(second?.path).toBe('/api/v1/orders')
+    expect(second?.body).toMatchObject({ pickup: 'asap', payment_mode: 'at_pickup' })
+    expect(second?.key).not.toBe(first?.key)
+  })
+
+  it.each([
+    [410, 'qr_rotated'],
+    [404, 'not_found'],
+  ])('leaves the table and keeps the cart on a %i', async (status, code) => {
+    sit()
+    const changed = vi.fn()
+    window.addEventListener('bp-table', changed)
+    await fill(server({ place: refuse(status, code) }))
+    await send()
+    expect(await screen.findByRole('alert')).toHaveTextContent(DEAD)
+    window.removeEventListener('bp-table', changed)
+    expect(changed).toHaveBeenCalled()
+    expect(sessionStorage.getItem('bp-table')).toBeNull()
+    expect(sessionStorage.getItem('bp-cart')).not.toBeNull()
+    expect(screen.queryByText('Para la mesa 4')).not.toBeInTheDocument()
+    expect(go).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [
+      503,
+      'booking_unavailable',
+      'No hemos podido comprobar la mesa. Vuelve a probar en un momento.',
+    ],
+    [409, 'not_accepting_orders', 'Ahora mismo no aceptamos pedidos.'],
+    [429, 'too_many_requests', 'Demasiados intentos'],
+  ])('keeps the table and the cart on a %i %s', async (status, code, text) => {
+    sit()
+    await fill(server({ place: refuse(status, code) }))
+    await send()
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    expect(sessionStorage.getItem('bp-table')).not.toBeNull()
+    expect(sessionStorage.getItem('bp-cart')).not.toBeNull()
+    expect(screen.getByText('Para la mesa 4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hacer el pedido' })).toBeEnabled()
+  })
+
+  it.each([
+    ['older than four hours', () => sit('4', TOKEN, Date.now() - 5 * HOUR)],
+    ['broken', () => sessionStorage.setItem('bp-table', '{')],
+  ])('orders for pickup as always when the stored table is %s', async (_case, prepare) => {
+    prepare()
+    const fetcher = server()
+    await fill(fetcher)
+    expect(screen.getByRole('button', { name: /Lo antes posible/ })).toBeInTheDocument()
+    await send()
+    expect(await screen.findByRole('heading', { name: 'Pedido hecho' })).toBeInTheDocument()
+    expect(placed(fetcher).map((order) => order.path)).toEqual(['/api/v1/orders'])
+  })
+
+  it('speaks Galician', async () => {
+    sit()
+    show(server({ place: refuse(503, 'booking_unavailable') }), 'gl')
+    await screen.findByText('30,00 €')
+    expect(screen.getByText('Para a mesa 4')).toBeInTheDocument()
+    expect(screen.getByText(/^Súmase á conta da mesa\./)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana')
+    await send('Facer o pedido')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Non puidemos comprobar a mesa.')
+  })
+
+  it('says in Galician that the order is on its way or that the QR is dead', async () => {
+    sit()
+    let dead = true
+    const fetcher = server({
+      place: () => (dead ? json(410, { error: { code: 'qr_rotated' } }) : (undefined as never)),
+    })
+    show(fetcher, 'gl')
+    await screen.findByText('30,00 €')
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana')
+    await send('Facer o pedido')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Este QR xa non é válido')
+    dead = false
+    sit()
+    tell()
+    await send('Facer o pedido')
+    expect(
+      await screen.findByRole('heading', { name: 'Marchando para a mesa 4!' }),
+    ).toBeInTheDocument()
+  })
+})

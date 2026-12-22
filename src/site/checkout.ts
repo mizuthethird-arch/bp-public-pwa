@@ -86,7 +86,11 @@ export function changeQty(lines: CartLine[], variantId: string, delta: 1 | -1): 
     .filter((line) => line.qty > 0)
 }
 
-async function call<T>(fetcher: typeof fetch, url: string, init: RequestInit): Promise<Answer<T>> {
+export async function call<T>(
+  fetcher: typeof fetch,
+  url: string,
+  init: RequestInit,
+): Promise<Answer<T>> {
   try {
     const response = await fetcher(url, init)
     if (response.status === 429) return { ok: false, code: 'rate_limited' }
@@ -121,6 +125,19 @@ export function getQuote(
   return call(fetcher, '/api/v1/orders/quote', post({ items: items(lines), pickup }))
 }
 
+function orderBody(lines: CartLine[], locale: 'es' | 'gl', details: Details) {
+  const optional = (name: string, value: string) =>
+    value.trim() === '' ? {} : { [name]: value.trim() }
+  return {
+    items: items(lines),
+    customer_name: details.name.trim(),
+    ...optional('customer_phone', details.phone),
+    ...optional('customer_email', details.email),
+    ...optional('notes', details.notes),
+    locale,
+  }
+}
+
 /** Places the order through the gateway; the same key never places it twice. */
 export function placeOrder(
   fetcher: typeof fetch,
@@ -131,19 +148,24 @@ export function placeOrder(
   details: Details,
   paymentMode: PaymentMode = 'at_pickup',
 ): Promise<Answer<Placed>> {
-  const optional = (name: string, value: string) =>
-    value.trim() === '' ? {} : { [name]: value.trim() }
-  const body = {
-    items: items(lines),
-    pickup,
-    customer_name: details.name.trim(),
-    ...optional('customer_phone', details.phone),
-    ...optional('customer_email', details.email),
-    ...optional('notes', details.notes),
-    locale,
-    payment_mode: paymentMode,
-  }
+  const body = { ...orderBody(lines, locale, details), pickup, payment_mode: paymentMode }
   return call(fetcher, '/api/v1/orders', post(body, { 'Idempotency-Key': key }))
+}
+
+/** Places the order at the table of a scanned QR; it goes on the bill of the table. */
+export function placeTableOrder(
+  fetcher: typeof fetch,
+  token: string,
+  key: string,
+  lines: CartLine[],
+  locale: 'es' | 'gl',
+  details: Details,
+): Promise<Answer<Placed>> {
+  return call(
+    fetcher,
+    `/api/v1/qr/${token}/orders`,
+    post(orderBody(lines, locale, details), { 'Idempotency-Key': key }),
+  )
 }
 
 /** The details of a signed-in customer to fill the form; null for a guest. */

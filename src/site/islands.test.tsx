@@ -494,3 +494,49 @@ describe('T154 search, add to cart and the status of the venue', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('the table island', () => {
+  const TOKEN = 'a1'.repeat(16)
+
+  async function open(address: string, lang: string, answer: () => Response) {
+    window.history.replaceState({}, '', address)
+    const fetcher = vi.fn(() => Promise.resolve(answer()))
+    vi.stubGlobal('fetch', fetcher)
+    document.body.innerHTML = `<div data-island="table" data-lang="${lang}"></div>`
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    return fetcher
+  }
+
+  const found = () =>
+    new Response(JSON.stringify({ table_label: '4', zone_name: 'Terraza' }), { status: 200 })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('reads the QR of the address and takes the token out of it without a new history entry', async () => {
+    const entries = window.history.length
+    const fetcher = await open(`/carta?v=1#mesa=${TOKEN}`, 'es', found)
+    expect(fetcher).toHaveBeenCalledWith(`/api/v1/qr/${TOKEN}`, { cache: 'no-store' })
+    expect(screen.getByText('Mesa 4')).toBeInTheDocument()
+    expect(window.location.href).toBe(`${window.location.origin}/carta?v=1`)
+    expect(window.history.length).toBe(entries)
+    expect(sessionStorage.getItem('bp-table')).toContain(TOKEN)
+    expect(localStorage.getItem('bp-table')).toBeNull()
+  })
+
+  it('speaks the language of the page', async () => {
+    await open(`/gl/carta#mesa=${TOKEN}`, 'gl', found)
+    expect(screen.getByRole('button', { name: 'Saír da mesa' })).toBeInTheDocument()
+  })
+
+  it('stays empty and asks nothing without a table', async () => {
+    const fetcher = await open('/carta', 'es', found)
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-island="table"]')).toBeEmptyDOMElement()
+  })
+})

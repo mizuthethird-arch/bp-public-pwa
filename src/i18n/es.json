@@ -103,7 +103,30 @@
     "paymentWaiting": "Esperando la confirmación del pago…",
     "paymentPaid": "Pagado online",
     "paymentFailed": "El pago no se completó y no se ha cobrado nada.",
-    "payAtPickupInstead": "Volver a pedir y pagar al recoger"
+    "payAtPickupInstead": "Volver a pedir y pagar al recoger",
+    "table": {
+      "ticketLabel": "Tu número de pedido",
+      "forPickup": "Pedido para la mesa",
+      "readyHint": "Te lo llevamos a la mesa",
+      "steps": [
+        {
+          "title": "Recibido",
+          "hint": "La barra tiene tu pedido"
+        },
+        {
+          "title": "En la cocina",
+          "hint": "Preparando tus platos"
+        },
+        {
+          "title": "Listo",
+          "hint": "Te lo llevamos a la mesa"
+        },
+        {
+          "title": "Servido",
+          "hint": "¡Que aproveche!"
+        }
+      ]
+    }
   },
   "push": {
     "optInOrder": "Avisarme cuando el pedido esté listo",
@@ -266,7 +289,10 @@
       "saga_failed": "No hemos podido confirmar tu pedido y no se ha guardado. Vuelve a probar.",
       "payment_failed": "No hemos podido confirmar tu pedido. No se ha cobrado nada. Vuelve a probar.",
       "not_confirmed": "No sabemos si tu pedido ha llegado. Vuelve a pulsar «Hacer el pedido»: no se duplicará.",
-      "payment_unavailable": "No hemos podido abrir el pago. Tu pedido no se confirmará sin pagar: vuelve a probar o elige pago al recoger."
+      "payment_unavailable": "No hemos podido abrir el pago. Tu pedido no se confirmará sin pagar: vuelve a probar o elige pago al recoger.",
+      "qr_rotated": "Este QR ya no es válido. Pide uno nuevo al camarero.",
+      "not_found": "Este QR ya no es válido. Pide uno nuevo al camarero.",
+      "booking_unavailable": "No hemos podido comprobar la mesa. Vuelve a probar en un momento."
     },
     "payNow": "Pagar ahora con tarjeta, Bizum o wallet",
     "payNowHelp": "Pagas en la página segura del banco. Nunca vemos tu tarjeta.",
@@ -372,5 +398,17 @@
     "removeCardLabel": "Quitar {brand} acabada en {last4}",
     "cardRemoved": "Tarjeta quitada.",
     "cardsHelp": "Guardamos solo la marca y los 4 últimos dígitos. La tarjeta la guarda el banco."
+  },
+  "table": {
+    "name": "Mesa {label}",
+    "welcome": "¡Bienvenidos! Pide desde aquí y te lo llevamos a la mesa.",
+    "leave": "Salir de la mesa",
+    "dead": "Este QR ya no es válido. Pide uno nuevo al camarero.",
+    "failed": "No hemos podido leer el QR de la mesa.",
+    "retry": "Volver a probar",
+    "for": "Para la mesa {label}",
+    "bill": "Se suma a la cuenta de la mesa. Pagas al final, como siempre.",
+    "done": "¡Marchando para la mesa {label}!",
+    "more": "Pedir algo más"
   }
 }

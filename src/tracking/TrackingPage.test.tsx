@@ -181,6 +181,26 @@ describe('the tracking page', () => {
     expect(screen.queryByText('Recoger')).not.toBeInTheDocument()
   })
 
+  it('speaks of the table, not of the pickup, for an order from a table QR', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...order, channel: 'table', status: 'ready' }), {
+        status: 200,
+      }),
+    )
+    show(`/pedido/o-1#${TOKEN}`)
+    expect((await screen.findAllByText('Te lo llevamos a la mesa')).length).toBe(2)
+    expect(screen.queryByText(/Pasa por la barra/)).not.toBeInTheDocument()
+  })
+
+  it('shows no pickup time on the ticket of a table', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ...order, channel: 'table' }), { status: 200 }),
+    )
+    show(`/pedido/o-1#${TOKEN}`)
+    expect(await screen.findByText('Pedido para la mesa')).toBeInTheDocument()
+    expect(screen.queryByText('Recoger')).not.toBeInTheDocument()
+  })
+
   it('shows an order that was already cancelled, without a cancel time', async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ ...order, status: 'cancelled' }), { status: 200 }),

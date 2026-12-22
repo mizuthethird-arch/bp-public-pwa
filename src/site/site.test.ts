@@ -187,3 +187,16 @@ describe('the agenda and Historia pages', () => {
     expect(read('csp.conf')).toContain(`'sha256-${hash}'`)
   })
 })
+
+describe('the table of a scanned QR', () => {
+  it.each(PAGES)('has its place before the content of %s', (path, lang) => {
+    const page = new DOMParser().parseFromString(read(path), 'text/html')
+    const islands = page.querySelectorAll('div[data-island="table"]')
+    expect(islands).toHaveLength(1)
+    const island = islands[0] as HTMLElement
+    expect(island.dataset['lang']).toBe(lang)
+    expect(island.textContent).toBe('')
+    const main = page.querySelector('main') as HTMLElement
+    expect(island.compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+})

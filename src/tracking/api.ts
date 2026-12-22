@@ -11,6 +11,7 @@ export interface Order {
   id: string
   number: string
   status: string
+  channel: string
   pickup_at: string | null
   placed_at: string
   total_cents: number

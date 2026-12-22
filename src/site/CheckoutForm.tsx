@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { CHECKOUT_TEXTS } from './checkout-texts'
+import { CHECKOUT_TEXTS, TABLE_TEXTS } from './checkout-texts'
 import {
   changeQty,
   getQuote,
   getSlots,
   onlinePaymentEnabled,
   placeOrder,
+  placeTableOrder,
   readCart,
   readProfile,
   saveCart,
@@ -20,8 +21,10 @@ import {
 } from './checkout'
 import { formatPrice } from './format'
 import { privacyPath } from './legal'
+import { clearTable, readTable } from './table'
 import type { Lang } from './types'
 
+const DEAD_QR = ['not_found', 'qr_rotated']
 const NO_DETAILS: Details = { name: '', phone: '', email: '', notes: '' }
 
 const madridTime = (iso: string): string =>
@@ -47,7 +50,7 @@ export interface CheckoutProps {
   go?: (url: string) => void
 }
 
-/** The checkout of the public site: cart, pickup time, details and payment (at pickup, or online when the owner turned it on), priced and placed by the server. */
+/** The checkout of the public site: cart, pickup time, details and payment (at pickup, or online when the owner turned it on), priced and placed by the server. With a scanned table QR there is no pickup time and no payment. */
 export function CheckoutForm({
   lang,
   fetcher,
@@ -57,6 +60,9 @@ export function CheckoutForm({
   go = (url) => window.location.assign(url),
 }: CheckoutProps) {
   const texts = CHECKOUT_TEXTS[lang]
+  const tableTexts = TABLE_TEXTS[lang]
+  const [table, setTable] = useState(() => readTable(session))
+  const atTable = table !== null
   const [lines, setLines] = useState(() => readCart(session))
   const [slots, setSlots] = useState<Slots | null>(null)
   const [pickup, setPickup] = useState('')
@@ -70,6 +76,8 @@ export function CheckoutForm({
   const [mode, setMode] = useState<PaymentMode>('at_pickup')
   const [opening, setOpening] = useState(false)
 
+  const when = atTable ? 'table' : pickup
+
   const loadSlots = useCallback((): void => {
     void getSlots(fetcher).then((answer) => {
       if (!answer.ok) return setError(answer.code)
@@ -80,7 +88,18 @@ export function CheckoutForm({
     })
   }, [fetcher])
 
-  useEffect(loadSlots, [loadSlots])
+  useEffect(() => {
+    if (!atTable) loadSlots()
+  }, [atTable, loadSlots])
+  useEffect(() => {
+    const refresh = (): void => {
+      setTable(readTable(session))
+      setError(null)
+      setKey(newKey())
+    }
+    window.addEventListener('bp-table', refresh)
+    return () => window.removeEventListener('bp-table', refresh)
+  }, [session, newKey])
   useEffect(() => {
     void onlinePaymentEnabled(fetcher).then(setOnline)
   }, [fetcher])
@@ -91,9 +110,9 @@ export function CheckoutForm({
   }, [fetcher])
 
   useEffect(() => {
-    if (lines.length === 0 || pickup === '') return
+    if (lines.length === 0 || when === '') return
     let current = true
-    void getQuote(fetcher, lines, pickup).then((answer) => {
+    void getQuote(fetcher, lines, when).then((answer) => {
       if (!current) return
       if (answer.ok) setQuote(answer.value)
       else setError(answer.code)
@@ -101,7 +120,7 @@ export function CheckoutForm({
     return () => {
       current = false
     }
-  }, [fetcher, lines, pickup])
+  }, [fetcher, lines, when])
 
   const change = (variantId: string, delta: 1 | -1): void => {
     const next = changeQty(lines, variantId, delta)
@@ -148,19 +167,25 @@ export function CheckoutForm({
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault()
     setSending(true)
-    const answer = await placeOrder(fetcher, key, lines, pickup, lang, details, mode)
+    const answer = atTable
+      ? await placeTableOrder(fetcher, table.token, key, lines, lang, details)
+      : await placeOrder(fetcher, key, lines, pickup, lang, details, mode)
     setSending(false)
     if (!answer.ok) {
+      if (atTable && DEAD_QR.includes(answer.code)) {
+        clearTable(session)
+        window.dispatchEvent(new Event('bp-table'))
+      }
       setError(answer.code === 'network' ? 'not_confirmed' : answer.code)
       if (answer.code === 'slot_full') loadSlots()
       return
     }
-    if (mode === 'online') return payOnline(answer.value)
+    if (!atTable && mode === 'online') return payOnline(answer.value)
     saveCart(session, [])
     saveLastOrder(local, answer.value)
     window.dispatchEvent(new Event('bp-cart'))
     setPlaced(answer.value)
-    go(trackingUrl(answer.value.id, answer.value.tracking_token, lang))
+    if (!atTable) go(trackingUrl(answer.value.id, answer.value.tracking_token, lang))
   }
 
   const carta = lang === 'es' ? '/carta' : '/gl/carta'
@@ -168,21 +193,28 @@ export function CheckoutForm({
   if (placed !== null) {
     return (
       <section className="col" aria-live="polite">
-        <h1 className="h1p">{texts.done}</h1>
+        <h1 className="h1p">
+          {atTable ? tableTexts.done.replace('{label}', () => table.label) : texts.done}
+        </h1>
         <p className="muted">{texts.number}</p>
         <p className="bignum">{placed.number}</p>
-        <p>{texts.pickupAt.replace('{time}', madridTime(placed.pickup_at))}</p>
+        {!atTable && <p>{texts.pickupAt.replace('{time}', madridTime(placed.pickup_at))}</p>}
         <p className="sum tot">
           <span>{texts.total}</span>
           <span>{formatPrice(placed.total_cents)}</span>
         </p>
-        <p className="help">{texts.doneHelp}</p>
+        <p className="help">{atTable ? tableTexts.bill : texts.doneHelp}</p>
         <a
           className="btn btn-primary wfull"
           href={trackingUrl(placed.id, placed.tracking_token, lang)}
         >
           {texts.follow}
         </a>
+        {atTable && (
+          <a className="btn wfull" href={carta}>
+            {tableTexts.more}
+          </a>
+        )}
       </section>
     )
   }
@@ -200,7 +232,7 @@ export function CheckoutForm({
   }
 
   const message = error === null ? null : (texts.errors[error] ?? texts.errors['other'])
-  const closed = slots !== null && pickup === ''
+  const closed = !atTable && slots !== null && pickup === ''
 
   return (
     <form className="col" onSubmit={(event) => void submit(event)}>
@@ -231,35 +263,41 @@ export function CheckoutForm({
         ))}
       </ul>
 
-      <h2 className="h2p">{texts.pickup}</h2>
-      {closed ? (
-        <p className="banner banner-info">{texts.closed}</p>
+      {atTable ? (
+        <h2 className="h2p">{tableTexts.for.replace('{label}', () => table.label)}</h2>
       ) : (
-        <div className="slots">
-          {slots?.asap != null && (
-            <button
-              type="button"
-              className={`slot${pickup === 'asap' ? ' on' : ''}`}
-              aria-pressed={pickup === 'asap'}
-              onClick={() => choose('asap')}
-            >
-              {texts.asap}
-              <small>{madridTime(slots.asap.starts_at)}</small>
-            </button>
+        <>
+          <h2 className="h2p">{texts.pickup}</h2>
+          {closed ? (
+            <p className="banner banner-info">{texts.closed}</p>
+          ) : (
+            <div className="slots">
+              {slots?.asap != null && (
+                <button
+                  type="button"
+                  className={`slot${pickup === 'asap' ? ' on' : ''}`}
+                  aria-pressed={pickup === 'asap'}
+                  onClick={() => choose('asap')}
+                >
+                  {texts.asap}
+                  <small>{madridTime(slots.asap.starts_at)}</small>
+                </button>
+              )}
+              {slots?.slots.map((slot) => (
+                <button
+                  key={slot.starts_at}
+                  type="button"
+                  className={`slot${pickup === slot.starts_at ? ' on' : ''}`}
+                  aria-pressed={pickup === slot.starts_at}
+                  onClick={() => choose(slot.starts_at)}
+                >
+                  {madridTime(slot.starts_at)}
+                  <small>{texts.left.replace('{n}', String(slot.remaining))}</small>
+                </button>
+              ))}
+            </div>
           )}
-          {slots?.slots.map((slot) => (
-            <button
-              key={slot.starts_at}
-              type="button"
-              className={`slot${pickup === slot.starts_at ? ' on' : ''}`}
-              aria-pressed={pickup === slot.starts_at}
-              onClick={() => choose(slot.starts_at)}
-            >
-              {madridTime(slot.starts_at)}
-              <small>{texts.left.replace('{n}', String(slot.remaining))}</small>
-            </button>
-          ))}
-        </div>
+        </>
       )}
 
       <h2 className="h2p">{texts.details}</h2>
@@ -311,7 +349,9 @@ export function CheckoutForm({
       </div>
 
       <h2 className="h2p">{texts.payment}</h2>
-      {online ? (
+      {atTable ? (
+        <p className="help">{tableTexts.bill}</p>
+      ) : online ? (
         <>
           <button
             type="button"
@@ -365,7 +405,14 @@ export function CheckoutForm({
         <button
           type="submit"
           className="btn btn-primary btn-lg wfull"
-          disabled={sending || opening || quote === null || details.name.trim() === '' || closed}
+          disabled={
+            sending ||
+            opening ||
+            quote === null ||
+            when === '' ||
+            details.name.trim() === '' ||
+            closed
+          }
         >
           {opening ? texts.opening : sending ? texts.sending : texts.place}
         </button>

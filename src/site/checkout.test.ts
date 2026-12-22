@@ -7,6 +7,7 @@ import {
   lastOrderToken,
   onlinePaymentEnabled,
   placeOrder,
+  placeTableOrder,
   readCart,
   readProfile,
   saveCart,
@@ -241,5 +242,64 @@ describe('online payment', () => {
     expect(lastOrderToken(memory(JSON.stringify({ id: 'o-1', token: 5 })), 'o-1')).toBe('')
     expect(lastOrderToken(memory('not json'), 'o-1')).toBe('')
     expect(lastOrderToken(memory(), 'o-1')).toBe('')
+  })
+})
+
+describe('placeTableOrder', () => {
+  const TOKEN = 'a1'.repeat(16)
+  const details = { name: ' Ana ', phone: '', email: '', notes: ' ' }
+
+  it('posts the order to the table, with no pickup, payment mode or table id', async () => {
+    const fetcher = answer(201, { id: 'o-1' })
+    const placed = await placeTableOrder(fetcher, TOKEN, 'key-1', [line(2)], 'gl', details)
+    expect(placed).toEqual({ ok: true, value: { id: 'o-1' } })
+    const [url, init] = fetcher.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe(`/api/v1/qr/${TOKEN}/orders`)
+    expect(init.method).toBe('POST')
+    expect(init.cache).toBe('no-store')
+    expect(init.headers).toMatchObject({ 'Idempotency-Key': 'key-1' })
+    expect(JSON.parse(init.body as string)).toEqual({
+      items: [{ variant_id: 'v-1', qty: 2 }],
+      customer_name: 'Ana',
+      locale: 'gl',
+    })
+  })
+
+  it('sends the phone, the email and the notes when they are given', async () => {
+    const fetcher = answer(201, { id: 'o-1' })
+    await placeTableOrder(fetcher, TOKEN, 'k', [line(1)], 'es', {
+      name: 'Ana',
+      phone: ' 600 111 222 ',
+      email: 'ana@example.test',
+      notes: 'Sin cebolla',
+    })
+    const [, init] = fetcher.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      customer_phone: '600 111 222',
+      customer_email: 'ana@example.test',
+      notes: 'Sin cebolla',
+    })
+  })
+
+  it.each([
+    [404, 'not_found', 'not_found'],
+    [409, 'not_accepting_orders', 'not_accepting_orders'],
+    [410, 'qr_rotated', 'qr_rotated'],
+    [429, 'too_many_requests', 'rate_limited'],
+    [503, 'booking_unavailable', 'booking_unavailable'],
+  ])('answers the code of a %i', async (status, sent, code) => {
+    const fetcher = answer(status, { error: { code: sent } })
+    expect(await placeTableOrder(fetcher, TOKEN, 'k', [line(1)], 'es', details)).toEqual({
+      ok: false,
+      code,
+    })
+  })
+
+  it('answers network when the order may not have arrived', async () => {
+    const fetcher = vi.fn().mockRejectedValue(new Error('down'))
+    expect(await placeTableOrder(fetcher, TOKEN, 'k', [line(1)], 'es', details)).toEqual({
+      ok: false,
+      code: 'network',
+    })
   })
 })

@@ -37,3 +37,5 @@ export interface CheckoutTexts {
 }
 
 export const CHECKOUT_TEXTS: Record<Lang, CheckoutTexts> = { es: es.checkout, gl: gl.checkout }
+
+export const TABLE_TEXTS: Record<Lang, typeof es.table> = { es: es.table, gl: gl.table }
