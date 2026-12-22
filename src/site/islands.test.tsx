@@ -14,6 +14,10 @@ import {
   watchVenueStatus,
 } from './islands'
 import { render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { CHOICES_FIXTURE } from './fixtures'
+import { PageBody } from './pages'
+import type { SiteData } from './types'
 
 const store = (value: string | null) => ({ getItem: () => value })
 const menu = (available: boolean) => ({
@@ -538,5 +542,203 @@ describe('the table island', () => {
     const fetcher = await open('/carta', 'es', found)
     expect(fetcher).not.toHaveBeenCalled()
     expect(document.querySelector('[data-island="table"]')).toBeEmptyDOMElement()
+  })
+})
+
+describe('adding a dish with choices', () => {
+  function open(data: SiteData = CHOICES_FIXTURE): void {
+    document.body.innerHTML = renderToStaticMarkup(<PageBody route="carta" lang="es" data={data} />)
+    delete document.documentElement.dataset['ordersBlocked']
+    bindAdd(document, window)
+  }
+
+  const cards = (id: string) => [...document.querySelectorAll<HTMLElement>(`[data-dish="${id}"]`)]
+  const card = (id: string, index = 0) => cards(id)[index] as HTMLElement
+  const input = (root: HTMLElement, id: string) =>
+    root.querySelector(`input[value="${id}"]`) as HTMLInputElement
+
+  /** Ticks exactly these options of a card. */
+  function choose(root: HTMLElement, ...ids: string[]): void {
+    for (const option of root.querySelectorAll('input')) option.checked = ids.includes(option.value)
+  }
+
+  const add = (root: HTMLElement) =>
+    root.querySelector<HTMLButtonElement>('button[data-add]')?.click()
+  const cart = () => JSON.parse(sessionStorage.getItem('bp-cart') ?? '[]') as unknown[]
+  const problem = (root: HTMLElement) => root.querySelector('[data-choice-error]')
+
+  const PICANTE_QUESO = {
+    variant_id: 'v-raxo',
+    name: 'Raxo',
+    price_cents: 1200,
+    qty: 1,
+    modifiers: [
+      { id: 'm-picante', name: 'Picante' },
+      { id: 'm-queso', name: 'Queso' },
+    ],
+  }
+
+  it('adds the dish with its choices and the price of both', () => {
+    open()
+    choose(card('p-3'), 'm-picante', 'm-queso')
+    add(card('p-3'))
+    expect(cart()).toEqual([PICANTE_QUESO])
+  })
+
+  it('adds nothing without a choice that is needed, says so once and clears it on a good add', () => {
+    open()
+    const raxo = card('p-3')
+    add(raxo)
+    add(raxo)
+    expect(cart()).toEqual([])
+    expect(raxo.querySelectorAll('[data-choice-error]')).toHaveLength(1)
+    expect(problem(raxo)?.textContent).toBe('Elige 1 en Salsa.')
+    expect(problem(raxo)?.getAttribute('role')).toBe('alert')
+    expect(problem(card('p-3', 1))).toBeNull()
+    choose(raxo, 'm-dulce')
+    add(raxo)
+    expect(problem(raxo)).toBeNull()
+    expect(cart()).toHaveLength(1)
+  })
+
+  it('refuses more choices than the maximum', () => {
+    open()
+    choose(card('p-3'), 'm-dulce', 'm-queso', 'm-bacon', 'm-huevo')
+    add(card('p-3'))
+    expect(cart()).toEqual([])
+    expect(problem(card('p-3'))?.textContent).toBe('Elige como máximo 2 en Extras.')
+  })
+
+  it('counts the same choices again, in any copy of the card, and keeps others apart', () => {
+    open()
+    choose(card('p-3'), 'm-picante', 'm-queso')
+    add(card('p-3'))
+    choose(card('p-3', 1), 'm-picante', 'm-queso')
+    add(card('p-3', 1))
+    choose(card('p-3'), 'm-dulce')
+    add(card('p-3'))
+    expect(cart()).toEqual([
+      { ...PICANTE_QUESO, qty: 2 },
+      {
+        variant_id: 'v-raxo',
+        name: 'Raxo',
+        price_cents: 1000,
+        qty: 1,
+        modifiers: [{ id: 'm-dulce', name: 'Dulce' }],
+      },
+    ])
+  })
+
+  it('reads only the choices of the card that was pressed', () => {
+    open()
+    choose(card('p-3', 1), 'm-dulce')
+    add(card('p-3'))
+    expect(cart()).toEqual([])
+  })
+
+  it('adds a combo by its id with one option of each course', () => {
+    open()
+    const lunch = card('b-1')
+    choose(lunch, 'o-caldo')
+    add(lunch)
+    expect(problem(lunch)?.textContent).toBe('Elige 1 en Segundo.')
+    choose(lunch, 'o-caldo', 'o-raxo')
+    add(lunch)
+    expect(cart()).toEqual([
+      {
+        variant_id: 'b-1',
+        name: 'Menú del día',
+        price_cents: 1350,
+        qty: 1,
+        modifiers: [
+          { id: 'o-caldo', name: 'Caldo' },
+          { id: 'o-raxo', name: 'Raxo' },
+        ],
+      },
+    ])
+  })
+
+  it('writes a group name with HTML as text in the problem', () => {
+    const name = '<img src=x onerror=alert(1)>'
+    const items = (CHOICES_FIXTURE.menu.categories.at(-1)?.items ?? []).map((dish) => ({
+      ...dish,
+      modifier_groups: dish.modifier_groups?.map((group) => ({ ...group, name })),
+    }))
+    open({ ...CHOICES_FIXTURE, menu: { categories: [{ slug: 'x', name: 'X', items }] } })
+    const raxo = card('p-3', 1)
+    add(raxo)
+    expect(problem(raxo)?.textContent).toBe(`Elige 1 en ${name}.`)
+    expect(raxo.querySelector('img')).toBeNull()
+  })
+
+  it.each(['not json', '{"a":1}', '[null,{"variant_id":5}]'])(
+    'starts a new cart when the saved one is %s',
+    (saved) => {
+      open()
+      sessionStorage.setItem('bp-cart', saved)
+      choose(card('p-3'), 'm-picante', 'm-queso')
+      add(card('p-3'))
+      expect(cart()).toEqual([PICANTE_QUESO])
+    },
+  )
+
+  const live = (caldo: boolean, raxo: boolean) => ({
+    categories: [{ items: [{ id: 'p-3', is_available: true }] }],
+    bundles: [
+      {
+        id: 'b-1',
+        courses: [
+          {
+            name: 'Primero',
+            options: [
+              { id: 'o-caldo', is_available: caldo },
+              { id: 'o-pulpo', is_available: false },
+            ],
+          },
+          { name: 'Segundo', options: [{ id: 'o-raxo', is_available: raxo }] },
+        ],
+      },
+    ],
+  })
+  const soldOut = () => card('b-1').classList.contains('is-sold-out')
+
+  it('sells out a combo when a course has nothing left, and brings it back', () => {
+    open()
+    const lunch = card('b-1')
+    choose(lunch, 'o-caldo', 'o-raxo')
+    applyAvailability(document, live(true, false), 'Agotado')
+    expect(soldOut()).toBe(true)
+    expect(lunch.querySelector<HTMLButtonElement>('button[data-add]')?.disabled).toBe(true)
+    expect(input(lunch, 'o-raxo').disabled).toBe(true)
+    expect(input(lunch, 'o-raxo').checked).toBe(false)
+    expect(input(lunch, 'o-caldo').checked).toBe(true)
+    applyAvailability(document, live(true, true), 'Agotado')
+    expect(soldOut()).toBe(false)
+    expect(input(lunch, 'o-raxo').disabled).toBe(false)
+  })
+
+  it('keeps a combo on sale while every course has an option', () => {
+    open()
+    applyAvailability(document, live(true, true), 'Agotado')
+    expect(soldOut()).toBe(false)
+    expect(input(card('b-1'), 'o-pulpo').disabled).toBe(true)
+    expect(input(card('b-1'), 'o-caldo').disabled).toBe(false)
+  })
+
+  it('sells out a combo that left the menu, but not when the answer has no combos at all', () => {
+    open()
+    const { categories } = live(true, true)
+    applyAvailability(document, { categories }, 'Agotado')
+    expect(soldOut()).toBe(false)
+    applyAvailability(document, { categories, bundles: [] }, 'Agotado')
+    expect(soldOut()).toBe(true)
+  })
+
+  it('leaves the choices of a dish on sale as they are', () => {
+    open()
+    choose(card('p-3'), 'm-dulce')
+    applyAvailability(document, live(true, true), 'Agotado')
+    expect(input(card('p-3'), 'm-dulce').checked).toBe(true)
+    expect(input(card('p-3'), 'm-queso').disabled).toBe(false)
   })
 })

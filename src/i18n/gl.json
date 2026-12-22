@@ -213,6 +213,20 @@
         "closed": "Pechado · abrimos ás {time}",
         "closedNoTime": "Pechado",
         "closedToday": "Pechado hoxe"
+      },
+      "choices": {
+        "required": "obrigatorio",
+        "optional": "opcional",
+        "free": "sen custo",
+        "tooFew": "Elixe {n} en {group}.",
+        "tooMany": "Elixe como máximo {n} en {group}."
+      },
+      "bundles": {
+        "heading": "Menús e combos",
+        "everyDay": "Todos os días",
+        "workdays": "Lun–Ven",
+        "weekend": "Sáb–Dom",
+        "days": ["Lun", "Mar", "Mér", "Xov", "Ven", "Sáb", "Dom"]
       }
     },
     "hoy": {
@@ -292,7 +306,10 @@
       "payment_unavailable": "Non puidemos abrir o pagamento. O teu pedido non se confirmará sen pagar: volve probar ou escolle pago ao recoller.",
       "qr_rotated": "Este QR xa non é válido. Pídelle un novo ao camareiro.",
       "not_found": "Este QR xa non é válido. Pídelle un novo ao camareiro.",
-      "booking_unavailable": "Non puidemos comprobar a mesa. Volve probar nun momento."
+      "booking_unavailable": "Non puidemos comprobar a mesa. Volve probar nun momento.",
+      "modifier_unavailable": "Unha opción do teu pedido xa non está dispoñible. Quita ese prato e engádeo de novo.",
+      "modifier_choices": "As opcións dun prato cambiaron. Quítao e engádeo de novo.",
+      "bundle_not_served": "Ese menú non se serve a esa hora. Escolle outra hora ou quítao para seguir."
     },
     "payNow": "Pagar agora con tarxeta, Bizum ou wallet",
     "payNowHelp": "Pagas na páxina segura do banco. Nunca vemos a túa tarxeta.",

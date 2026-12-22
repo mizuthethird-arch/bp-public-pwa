@@ -1,6 +1,9 @@
 import { Fragment, type ReactNode } from 'react'
 import { Markdown } from '../content/Markdown'
 import { clockTime, dateTile } from '../content/dates'
+import { Allergens } from './Allergens'
+import { BundleCard } from './BundleCard'
+import { Choices } from './Choices'
 import { formatPrices } from './format'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
@@ -29,40 +32,6 @@ const SLUG: Record<Route, string> = {
 export function pathOf(route: Route, lang: Lang): string {
   if (lang === 'es') return route === 'inicio' ? '/' : `/${SLUG[route]}`
   return route === 'inicio' ? '/gl/' : `/gl/${SLUG[route]}`
-}
-
-function AllergenIcon({ code }: { code: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      focusable="false"
-      className="allergen-icon"
-    >
-      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <text x="8" y="11.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor">
-        {code.slice(0, 1).toUpperCase()}
-      </text>
-    </svg>
-  )
-}
-
-function Allergens({ dish, texts }: { dish: Dish; texts: SiteTexts }) {
-  return (
-    <p className="muted dish-allergens">
-      {texts.carta.allergens}:{' '}
-      {dish.allergens.length === 0
-        ? texts.carta.noAllergens
-        : dish.allergens.map((a) => (
-            <span key={a.code} className="allergen">
-              <AllergenIcon code={a.code} />
-              {a.may_contain ? `${a.name} (trazas)` : a.name}
-            </span>
-          ))}
-    </p>
-  )
 }
 
 function Sheet({
@@ -123,8 +92,11 @@ function DishCard({
         <h3 className="dish-name">{dish.name}</h3>
         {dish.description !== null && <p className="muted">{dish.description}</p>}
         <p className="dish-price">{formatPrices(dish.variants)}</p>
-        <Allergens dish={dish} texts={texts} />
+        <Allergens allergens={dish.allergens} texts={texts} />
         <Sheet dish={dish} texts={texts} names={names} />
+        {dish.modifier_groups?.map((group) => (
+          <Choices key={group.id} group={group} texts={texts} />
+        ))}
         <p className="dish-add">
           {dish.variants.map((variant) => (
             <button
@@ -196,6 +168,7 @@ function StatusIsland({ texts }: { texts: SiteTexts }) {
 
 function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   const names = namesOf(data)
+  const bundles = data.menu.bundles ?? []
   const empty = data.menu.categories.every((category) => category.items.length === 0)
   const today = [
     data.today.plato_del_dia,
@@ -224,6 +197,7 @@ function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
         />
       </form>
       <nav className="cat-tabs" aria-label={texts.carta.categories}>
+        {bundles.length > 0 && <a href="#carta-menus">{texts.carta.bundles.heading}</a>}
         {data.menu.categories.map((category) => (
           <a key={category.slug} href={`#cat-${category.slug}`}>
             {category.name}
@@ -237,6 +211,16 @@ function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
           </h2>
           {today.map((dish) => (
             <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
+          ))}
+        </section>
+      )}
+      {bundles.length > 0 && (
+        <section aria-labelledby="carta-menus" data-category>
+          <h2 id="carta-menus" className="secband">
+            {texts.carta.bundles.heading}
+          </h2>
+          {bundles.map((bundle) => (
+            <BundleCard key={bundle.id} bundle={bundle} texts={texts} />
           ))}
         </section>
       )}

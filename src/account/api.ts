@@ -29,7 +29,13 @@ export interface OrderSummary {
 }
 
 export interface RepeatAnswer {
-  items: { variant_id: string; name: string; qty: number; unit_price_cents: number }[]
+  items: {
+    variant_id: string
+    name: string
+    qty: number
+    unit_price_cents: number
+    modifiers?: { id: string; name: string }[]
+  }[]
   dropped: { variant_id: string; name: string; reason: string }[]
 }
 

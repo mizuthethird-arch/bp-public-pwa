@@ -213,6 +213,20 @@
         "closed": "Cerrado · abrimos a las {time}",
         "closedNoTime": "Cerrado",
         "closedToday": "Cerrado hoy"
+      },
+      "choices": {
+        "required": "obligatorio",
+        "optional": "opcional",
+        "free": "sin coste",
+        "tooFew": "Elige {n} en {group}.",
+        "tooMany": "Elige como máximo {n} en {group}."
+      },
+      "bundles": {
+        "heading": "Menús y combos",
+        "everyDay": "Todos los días",
+        "workdays": "Lun–Vie",
+        "weekend": "Sáb–Dom",
+        "days": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
       }
     },
     "hoy": {
@@ -292,7 +306,10 @@
       "payment_unavailable": "No hemos podido abrir el pago. Tu pedido no se confirmará sin pagar: vuelve a probar o elige pago al recoger.",
       "qr_rotated": "Este QR ya no es válido. Pide uno nuevo al camarero.",
       "not_found": "Este QR ya no es válido. Pide uno nuevo al camarero.",
-      "booking_unavailable": "No hemos podido comprobar la mesa. Vuelve a probar en un momento."
+      "booking_unavailable": "No hemos podido comprobar la mesa. Vuelve a probar en un momento.",
+      "modifier_unavailable": "Una opción de tu pedido ya no está disponible. Quita ese plato y añádelo de nuevo.",
+      "modifier_choices": "Las opciones de un plato han cambiado. Quítalo y añádelo de nuevo.",
+      "bundle_not_served": "Ese menú no se sirve a esa hora. Elige otra hora o quítalo para seguir."
     },
     "payNow": "Pagar ahora con tarjeta, Bizum o wallet",
     "payNowHelp": "Pagas en la página segura del banco. Nunca vemos tu tarjeta.",

@@ -46,7 +46,14 @@ describe('the Spanish and Galician copy', () => {
       expect(locale.tracking.loading).not.toBe('')
       expect(locale.tracking.loadError).not.toBe('')
       expect(locale.account.loading).not.toBe('')
-      for (const code of ['saga_failed', 'payment_failed', 'not_confirmed']) {
+      for (const code of [
+        'saga_failed',
+        'payment_failed',
+        'not_confirmed',
+        'modifier_unavailable',
+        'modifier_choices',
+        'bundle_not_served',
+      ]) {
         expect(Object.keys(locale.checkout.errors)).toContain(code)
       }
     }

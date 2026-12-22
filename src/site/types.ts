@@ -6,6 +6,38 @@ export interface Allergen {
   may_contain: boolean
 }
 
+export interface Modifier {
+  id: string
+  name: string
+  price_delta_cents: number
+}
+
+export interface ModifierGroup {
+  id: string
+  name: string
+  min_choices: number
+  max_choices: number
+  modifiers: Modifier[]
+}
+
+export interface BundleOption extends Modifier {
+  variant_id: string
+  is_available: boolean
+  allergens: Allergen[]
+}
+
+export interface Bundle {
+  id: string
+  name: string
+  description: string | null
+  price_cents: number
+  /** ISO weekdays: 1 is Monday. */
+  days: number[]
+  starts_at: string
+  ends_at: string
+  courses: { name: string; options: BundleOption[] }[]
+}
+
 export interface Dish {
   id: string
   name: string
@@ -19,10 +51,12 @@ export interface Dish {
   sold_out_reason: string | null
   allergens: Allergen[]
   pairs_with: string[]
+  modifier_groups?: ModifierGroup[]
 }
 
 export interface Menu {
   categories: { slug: string; name: string; items: Dish[] }[]
+  bundles?: Bundle[]
 }
 
 export interface Today {

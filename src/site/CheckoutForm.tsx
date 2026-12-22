@@ -4,6 +4,8 @@ import {
   changeQty,
   getQuote,
   getSlots,
+  lineKey,
+  lineLabel,
   onlinePaymentEnabled,
   placeOrder,
   placeTableOrder,
@@ -122,8 +124,8 @@ export function CheckoutForm({
     }
   }, [fetcher, lines, when])
 
-  const change = (variantId: string, delta: 1 | -1): void => {
-    const next = changeQty(lines, variantId, delta)
+  const change = (key: string, delta: 1 | -1): void => {
+    const next = changeQty(lines, key, delta)
     saveCart(session, next)
     window.dispatchEvent(new Event('bp-cart'))
     setLines(next)
@@ -239,21 +241,28 @@ export function CheckoutForm({
       <h1 className="h1p">{texts.heading}</h1>
       <ul className="list">
         {lines.map((line) => (
-          <li key={line.variant_id} className="line">
-            <span className="grow">{line.name}</span>
+          <li key={lineKey(line)} className="line">
+            <span className="grow">
+              {line.name}
+              {line.modifiers !== undefined && (
+                <span className="t-s muted line-choices">
+                  {line.modifiers.map((choice) => choice.name).join(', ')}
+                </span>
+              )}
+            </span>
             <span className="qty">
               <button
                 type="button"
-                aria-label={texts.less.replace('{name}', line.name)}
-                onClick={() => change(line.variant_id, -1)}
+                aria-label={texts.less.replace('{name}', () => lineLabel(line))}
+                onClick={() => change(lineKey(line), -1)}
               >
                 −
               </button>
               <b>{line.qty}</b>
               <button
                 type="button"
-                aria-label={texts.more.replace('{name}', line.name)}
-                onClick={() => change(line.variant_id, 1)}
+                aria-label={texts.more.replace('{name}', () => lineLabel(line))}
+                onClick={() => change(lineKey(line), 1)}
               >
                 +
               </button>

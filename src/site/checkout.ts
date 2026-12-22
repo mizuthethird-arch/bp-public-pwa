@@ -7,6 +7,8 @@ export interface CartLine {
   name: string
   price_cents: number
   qty: number
+  /** The options chosen for the dish. */
+  modifiers?: { id: string; name: string }[]
 }
 
 export interface Slot {
@@ -51,6 +53,11 @@ export interface PaymentSession {
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
+const isChoice = (value: unknown): boolean => {
+  const choice = value as { id?: unknown; name?: unknown } | null
+  return typeof choice?.id === 'string' && typeof choice.name === 'string'
+}
+
 const isLine = (value: unknown): value is CartLine => {
   const line = value as CartLine
   return (
@@ -58,7 +65,9 @@ const isLine = (value: unknown): value is CartLine => {
     typeof line.name === 'string' &&
     Number.isInteger(line.price_cents) &&
     Number.isInteger(line.qty) &&
-    line.qty > 0
+    line.qty > 0 &&
+    (line.modifiers === undefined ||
+      (Array.isArray(line.modifiers) && line.modifiers.every(isChoice)))
   )
 }
 
@@ -77,11 +86,25 @@ export function saveCart(storage: Store, lines: CartLine[]): void {
   else storage.setItem(CART_KEY, JSON.stringify(lines))
 }
 
-/** Adds or takes away one of a dish, at most 20; a line at 0 leaves the cart. */
-export function changeQty(lines: CartLine[], variantId: string, delta: 1 | -1): CartLine[] {
+const choiceIds = (line: CartLine): string[] => (line.modifiers ?? []).map((choice) => choice.id)
+
+/** What makes a line of the cart its own: the dish and its choices, in any order. */
+export function lineKey(line: CartLine): string {
+  return [line.variant_id, ...choiceIds(line).sort()].join(' ')
+}
+
+/** The name of a line with its choices: "Raxo (Picante, Queso)". */
+export function lineLabel({ name, modifiers = [] }: CartLine): string {
+  return modifiers.length === 0
+    ? name
+    : `${name} (${modifiers.map((choice) => choice.name).join(', ')})`
+}
+
+/** Adds or takes away one of a line, at most 20; a line at 0 leaves the cart. */
+export function changeQty(lines: CartLine[], key: string, delta: 1 | -1): CartLine[] {
   return lines
     .map((line) =>
-      line.variant_id === variantId ? { ...line, qty: Math.min(MAX_QTY, line.qty + delta) } : line,
+      lineKey(line) === key ? { ...line, qty: Math.min(MAX_QTY, line.qty + delta) } : line,
     )
     .filter((line) => line.qty > 0)
 }
@@ -110,7 +133,11 @@ const post = (body: unknown, headers: Record<string, string> = {}): RequestInit 
 })
 
 const items = (lines: CartLine[]) =>
-  lines.map((line) => ({ variant_id: line.variant_id, qty: line.qty }))
+  lines.map((line) => ({
+    variant_id: line.variant_id,
+    qty: line.qty,
+    ...(choiceIds(line).length > 0 && { modifiers: choiceIds(line) }),
+  }))
 
 export function getSlots(fetcher: typeof fetch): Promise<Answer<Slots>> {
   return call(fetcher, '/api/v1/pickup-slots', { cache: 'no-store' })

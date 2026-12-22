@@ -4,6 +4,7 @@ export interface OrderLine {
   qty: number
   unit_price_cents: number
   line_cents: number
+  modifiers?: { name: string }[]
   note: string | null
 }
 

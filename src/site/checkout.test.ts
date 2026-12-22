@@ -5,6 +5,7 @@ import {
   getPaymentSession,
   getSlots,
   lastOrderToken,
+  lineKey,
   onlinePaymentEnabled,
   placeOrder,
   placeTableOrder,
@@ -302,4 +303,73 @@ describe('placeTableOrder', () => {
       code: 'network',
     })
   })
+})
+
+describe('lines with choices', () => {
+  const DULCE = { id: 'm-1', name: 'Dulce' }
+  const QUESO = { id: 'm-2', name: 'Queso' }
+  const chosen = (...modifiers: { id: string; name: string }[]): CartLine => ({
+    ...line(1),
+    modifiers,
+  })
+  const details = { name: 'Ana', phone: '', email: '', notes: '' }
+  const sentItems = (fetcher: ReturnType<typeof answer>) =>
+    JSON.parse((fetcher.mock.calls[0] as [string, RequestInit])[1].body as string).items as unknown
+
+  it('names a line by its variant and its choices, in any order', () => {
+    expect(lineKey(line(1))).toBe('v-1')
+    expect(lineKey(chosen())).toBe('v-1')
+    expect(lineKey(chosen(DULCE, QUESO))).toBe(lineKey(chosen(QUESO, DULCE)))
+    expect(lineKey(chosen(DULCE))).not.toBe(lineKey(chosen(QUESO)))
+    expect(lineKey(chosen(DULCE))).not.toBe(lineKey(line(1)))
+  })
+
+  it('changes only the line with those choices', () => {
+    const lines = [line(1), chosen(DULCE), chosen(QUESO)]
+    expect(changeQty(lines, lineKey(chosen(DULCE)), 1)).toEqual([
+      line(1),
+      { ...chosen(DULCE), qty: 2 },
+      chosen(QUESO),
+    ])
+    expect(changeQty(lines, 'v-1', -1)).toEqual([chosen(DULCE), chosen(QUESO)])
+  })
+
+  it('sends the ids of the choices, and never a name or a price', async () => {
+    const items = [
+      { variant_id: 'v-1', qty: 1, modifiers: ['m-1', 'm-2'] },
+      { variant_id: 'v-1', qty: 1 },
+      { variant_id: 'v-1', qty: 1 },
+    ]
+    const lines = [chosen(DULCE, QUESO), chosen(), line(1)]
+    const quote = answer(200, {})
+    await getQuote(quote, lines, 'asap')
+    expect(sentItems(quote)).toEqual(items)
+    const place = answer(201, {})
+    await placeOrder(place, 'k', lines, 'asap', 'es', details)
+    expect(sentItems(place)).toEqual(items)
+    const table = answer(201, {})
+    await placeTableOrder(table, 'a1'.repeat(16), 'k', lines, 'es', details)
+    expect(sentItems(table)).toEqual(items)
+  })
+
+  it('reads the choices of a saved cart, and a cart saved before there were any', () => {
+    const lines = [chosen(DULCE), line(2, 'v-2')]
+    expect(readCart(memory(JSON.stringify(lines)))).toEqual(lines)
+  })
+
+  it.each([['x'], [{ id: 'm-1' }], [[null]], [[{ id: 5, name: 'Dulce' }]], [[{ id: 'm-1' }]]])(
+    'drops a line whose choices were changed to %j',
+    (modifiers) => {
+      const saved = JSON.stringify([{ ...line(1), modifiers }, line(1, 'v-2')])
+      expect(readCart(memory(saved))).toEqual([line(1, 'v-2')])
+    },
+  )
+
+  it.each(['modifier_unavailable', 'modifier_choices', 'bundle_not_served'])(
+    'answers the refusal %s',
+    async (code) => {
+      const fetcher = answer(409, { error: { code } })
+      expect(await getQuote(fetcher, [chosen(DULCE)], 'asap')).toEqual({ ok: false, code })
+    },
+  )
 })
