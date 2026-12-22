@@ -103,7 +103,30 @@
     "paymentWaiting": "Agardando a confirmación do pagamento…",
     "paymentPaid": "Pagado en liña",
     "paymentFailed": "O pagamento non se completou e non se cobrou nada.",
-    "payAtPickupInstead": "Volver pedir e pagar ao recoller"
+    "payAtPickupInstead": "Volver pedir e pagar ao recoller",
+    "table": {
+      "ticketLabel": "O teu número de pedido",
+      "forPickup": "Pedido para a mesa",
+      "readyHint": "Levámosche o pedido á mesa",
+      "steps": [
+        {
+          "title": "Recibido",
+          "hint": "A barra ten o teu pedido"
+        },
+        {
+          "title": "Na cociña",
+          "hint": "Preparando os teus pratos"
+        },
+        {
+          "title": "Listo",
+          "hint": "Levámosche o pedido á mesa"
+        },
+        {
+          "title": "Servido",
+          "hint": "Bo proveito!"
+        }
+      ]
+    }
   },
   "push": {
     "optInOrder": "Avisarme cando o pedido estea listo",
@@ -266,7 +289,10 @@
       "saga_failed": "Non puidemos confirmar o teu pedido e non se gardou. Volve probar.",
       "payment_failed": "Non puidemos confirmar o teu pedido. Non se cobrou nada. Volve probar.",
       "not_confirmed": "Non sabemos se o teu pedido chegou. Volve premer «Facer o pedido»: non se duplicará.",
-      "payment_unavailable": "Non puidemos abrir o pagamento. O teu pedido non se confirmará sen pagar: volve probar ou escolle pago ao recoller."
+      "payment_unavailable": "Non puidemos abrir o pagamento. O teu pedido non se confirmará sen pagar: volve probar ou escolle pago ao recoller.",
+      "qr_rotated": "Este QR xa non é válido. Pídelle un novo ao camareiro.",
+      "not_found": "Este QR xa non é válido. Pídelle un novo ao camareiro.",
+      "booking_unavailable": "Non puidemos comprobar a mesa. Volve probar nun momento."
     },
     "payNow": "Pagar agora con tarxeta, Bizum ou wallet",
     "payNowHelp": "Pagas na páxina segura do banco. Nunca vemos a túa tarxeta.",
@@ -372,5 +398,17 @@
     "removeCardLabel": "Quitar {brand} rematada en {last4}",
     "cardRemoved": "Tarxeta quitada.",
     "cardsHelp": "Gardamos só a marca e os 4 últimos díxitos. A tarxeta gárdaa o banco."
+  },
+  "table": {
+    "name": "Mesa {label}",
+    "welcome": "Benvidos! Pide desde aquí e levámosche o pedido á mesa.",
+    "leave": "Saír da mesa",
+    "dead": "Este QR xa non é válido. Pídelle un novo ao camareiro.",
+    "failed": "Non puidemos ler o QR da mesa.",
+    "retry": "Volver probar",
+    "for": "Para a mesa {label}",
+    "bill": "Súmase á conta da mesa. Pagas ao final, como sempre.",
+    "done": "Marchando para a mesa {label}!",
+    "more": "Pedir algo máis"
   }
 }

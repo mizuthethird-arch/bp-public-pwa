@@ -128,3 +128,20 @@
 .pub .legal li {
   line-height: 1.55;
 }
+.pub .table-band {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  background: var(--band);
+  color: var(--on-band);
+}
+.pub .table-band p {
+  margin: 0;
+}
+.pub .table-band .table-name {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}

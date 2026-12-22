@@ -10,6 +10,7 @@ import { createApi } from '../account/api'
 import { ResetPassword } from '../account/ResetPassword'
 import { safeReturn } from '../account/session'
 import { SignIn } from '../account/SignIn'
+import { TableBanner } from './TableBanner'
 
 const MENU_URL = '/api/v1/menu'
 const REFRESH_MS = 30_000
@@ -302,6 +303,18 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
           label={element.dataset['label'] as string}
           href={element.dataset['href'] ?? '/pedir'}
           storage={win.sessionStorage}
+        />,
+      )
+    } else if (island === 'table') {
+      createRoot(element).render(
+        <TableBanner
+          lang={element.dataset['lang'] === 'gl' ? 'gl' : 'es'}
+          hash={win.location.hash}
+          fetcher={win.fetch.bind(win)}
+          session={win.sessionStorage}
+          clearHash={() =>
+            win.history.replaceState(null, '', win.location.pathname + win.location.search)
+          }
         />,
       )
     } else if (island === 'checkout') {

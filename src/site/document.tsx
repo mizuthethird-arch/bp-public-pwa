@@ -144,6 +144,7 @@ function Page({
               </a>
             ))}
           </nav>
+          <div data-island="table" data-lang={lang} />
           <main className="pbody">
             <PageBody route={route} lang={lang} data={data} />
           </main>

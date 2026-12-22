@@ -44,7 +44,7 @@ export function TrackingRoute({ texts, lang }: { texts: Texts; lang: Lang }) {
 
 /** Follows one order from its private link or from the account: its number, its steps live, and its lines. */
 export function TrackingPage({
-  texts,
+  texts: pageTexts,
   lang,
   id,
   token,
@@ -109,20 +109,20 @@ export function TrackingPage({
     }
   }, [liveId, token])
 
-  if (!valid) return <NotFound texts={texts} />
+  if (!valid) return <NotFound texts={pageTexts} />
   if (load.kind === 'loading') {
     return (
       <main className="pbody" aria-busy="true">
-        <p className="t-s muted">{texts.loading}</p>
+        <p className="t-s muted">{pageTexts.loading}</p>
       </main>
     )
   }
-  if (load.kind === 'notFound') return <NotFound texts={texts} />
+  if (load.kind === 'notFound') return <NotFound texts={pageTexts} />
   if (load.kind === 'error') {
     return (
       <main className="pbody">
         <div className="banner banner-err" role="alert">
-          {texts.loadError}
+          {pageTexts.loadError}
         </div>
         <button
           className="btn btn-primary wfull"
@@ -132,13 +132,14 @@ export function TrackingPage({
             setAttempt(attempt + 1)
           }}
         >
-          {texts.retry}
+          {pageTexts.retry}
         </button>
       </main>
     )
   }
 
   const { order } = load
+  const texts = order.channel === 'table' ? { ...pageTexts, ...pageTexts.table } : pageTexts
   const payment = (
     <PaymentNote
       orderId={order.id}
@@ -216,7 +217,7 @@ function Ticket({ order, texts, live }: { order: Order; texts: Texts; live: bool
           <span className="t-s muted">{texts.yourNumber}</span>
           <div className="bignum">{order.number}</div>
         </div>
-        {order.pickup_at === null ? null : (
+        {order.pickup_at === null || order.channel === 'table' ? null : (
           <div style={{ textAlign: 'right' }}>
             <span className="t-s muted">{texts.pickup}</span>
             <div className="d-m num">{clock(order.pickup_at)}</div>
