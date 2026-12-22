@@ -310,12 +310,15 @@ function Lines({ order, texts }: { order: Order; texts: Texts }) {
     <div className="card-flat col" style={{ gap: 10 }}>
       <b>{texts.yourOrder}</b>
       <div className="col" style={{ gap: 6 }}>
-        {order.items.map((item) => (
-          <div key={item.variant_id}>
+        {order.items.map((item, index) => (
+          <div key={index}>
             <div className="sum">
               <span>{`${String(item.qty)}× ${item.name}`}</span>
               <span>{euros(item.line_cents)}</span>
             </div>
+            {item.modifiers?.map((modifier, position) => (
+              <div key={position} className="t-s muted">{`+ ${modifier.name}`}</div>
+            ))}
             {item.note === null ? null : <span className="t-s muted">{item.note}</span>}
           </div>
         ))}

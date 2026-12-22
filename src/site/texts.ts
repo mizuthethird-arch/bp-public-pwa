@@ -27,6 +27,20 @@ export interface SiteTexts {
     sheet: string
     pairs: string
     sizes: string
+    choices: {
+      required: string
+      optional: string
+      free: string
+      tooFew: string
+      tooMany: string
+    }
+    bundles: {
+      heading: string
+      everyDay: string
+      workdays: string
+      weekend: string
+      days: string[]
+    }
     banners: {
       demo: string
       paused: string

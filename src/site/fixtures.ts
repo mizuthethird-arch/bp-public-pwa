@@ -1,4 +1,4 @@
-import type { SiteData } from './types'
+import type { Dish, SiteData } from './types'
 
 export const FIXTURE: SiteData = {
   menu: {
@@ -86,3 +86,98 @@ export const FIXTURE: SiteData = {
     gl: null,
   },
 }
+
+/** The same site with a dish that has choices, also as the dish of the day, and a combo. */
+export const CHOICES_FIXTURE: SiteData = (() => {
+  const raxo: Dish = {
+    id: 'p-3',
+    name: 'Raxo',
+    description: null,
+    badge: null,
+    photo_url: null,
+    photo_thumb_url: null,
+    variants: [{ id: 'v-raxo', name: 'Ración', price_cents: 1000 }],
+    prices_cents: [1000],
+    is_available: true,
+    sold_out_reason: null,
+    allergens: [],
+    pairs_with: [],
+    modifier_groups: [
+      {
+        id: 'g-salsa',
+        name: 'Salsa',
+        min_choices: 1,
+        max_choices: 1,
+        modifiers: [
+          { id: 'm-dulce', name: 'Dulce', price_delta_cents: 0 },
+          { id: 'm-picante', name: 'Picante', price_delta_cents: 50 },
+        ],
+      },
+      {
+        id: 'g-extras',
+        name: 'Extras',
+        min_choices: 0,
+        max_choices: 2,
+        modifiers: [
+          { id: 'm-queso', name: 'Queso', price_delta_cents: 150 },
+          { id: 'm-bacon', name: 'Bacon', price_delta_cents: 200 },
+          { id: 'm-huevo', name: 'Huevo', price_delta_cents: 100 },
+        ],
+      },
+    ],
+  }
+  return {
+    ...FIXTURE,
+    today: { ...FIXTURE.today, plato_del_dia: raxo },
+    menu: {
+      categories: [...FIXTURE.menu.categories, { slug: 'carnes', name: 'Carnes', items: [raxo] }],
+      bundles: [
+        {
+          id: 'b-1',
+          name: 'Menú del día',
+          description: 'Con pan y café.',
+          price_cents: 1350,
+          days: [1, 2, 3, 4, 5],
+          starts_at: '13:00',
+          ends_at: '16:00',
+          courses: [
+            {
+              name: 'Primero',
+              options: [
+                {
+                  id: 'o-caldo',
+                  variant_id: 'v-caldo',
+                  name: 'Caldo',
+                  price_delta_cents: 0,
+                  is_available: true,
+                  allergens: [{ code: 'celery', name: 'Apio', may_contain: false }],
+                },
+                {
+                  id: 'o-pulpo',
+                  variant_id: 'v-1',
+                  name: 'Pulpo',
+                  price_delta_cents: 300,
+                  is_available: false,
+                  allergens: [],
+                },
+              ],
+            },
+            {
+              name: 'Segundo',
+              options: [
+                {
+                  id: 'o-raxo',
+                  variant_id: 'v-raxo',
+                  name: 'Raxo',
+                  price_delta_cents: 0,
+                  is_available: true,
+                  allergens: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  }
+})()

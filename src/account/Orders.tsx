@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatPrice } from '../site/format'
-import { readCart, saveCart } from '../site/checkout'
+import { lineKey, readCart, saveCart } from '../site/checkout'
 import type { Lang } from '../site/types'
 import type { AccountApi, OrderSummary, Result } from './api'
 import { ACCOUNT_TEXTS, errorText } from './texts'
@@ -38,9 +38,13 @@ export function Orders({ lang, api, session, guard }: Props) {
       name: item.name,
       price_cents: item.unit_price_cents,
       qty: item.qty,
+      ...(item.modifiers !== undefined &&
+        item.modifiers.length > 0 && {
+          modifiers: item.modifiers.map(({ id, name }) => ({ id, name })),
+        }),
     }))
     const cart = readCart(session).filter(
-      (line) => !lines.some((added) => added.variant_id === line.variant_id),
+      (line) => !lines.some((added) => lineKey(added) === lineKey(line)),
     )
     saveCart(session, [...cart, ...lines])
     setError(null)

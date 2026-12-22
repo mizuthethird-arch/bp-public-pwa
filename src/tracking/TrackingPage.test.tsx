@@ -438,3 +438,25 @@ describe('push opt-in on the tracking page', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('the choices of an order', () => {
+  it('shows them under each line, also when the same dish is there twice', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const name = '<img src=x onerror=alert(1)>'
+    const raxo = (choice: string) => ({
+      ...order.items[0],
+      name: 'Raxo',
+      modifiers: [{ id: choice, group_name: 'Salsa', name: choice, price_delta_cents: 0 }],
+    })
+    const items = [raxo('Dulce'), raxo('Picante'), raxo(name)]
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...order, items }), { status: 200 }))
+    const { container } = show(`/pedido/o-1#${TOKEN}`)
+    expect(await screen.findAllByText('2× Raxo')).toHaveLength(3)
+    expect(screen.getByText(/Dulce/)).toBeInTheDocument()
+    expect(screen.getByText(/Picante/)).toBeInTheDocument()
+    expect(container.textContent).toContain(name)
+    expect(container.querySelector('img[src="x"]')).toBeNull()
+    expect(errors.mock.calls.flat().join(' ')).not.toContain('same key')
+    errors.mockRestore()
+  })
+})

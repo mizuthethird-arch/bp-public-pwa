@@ -145,3 +145,13 @@
   font-weight: 700;
   line-height: 1.1;
 }
+
+.pub .choices {
+  border: var(--line-ui) solid var(--ink-muted);
+  margin: 12px 0;
+  padding: 8px 12px;
+}
+
+.pub .line-choices {
+  display: block;
+}

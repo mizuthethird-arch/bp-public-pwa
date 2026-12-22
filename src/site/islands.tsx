@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
 import { CheckoutForm } from './CheckoutForm'
-import { lastOrderToken, trackingUrl } from './checkout'
+import {
+  changeQty,
+  lastOrderToken,
+  lineKey,
+  readCart,
+  saveCart,
+  trackingUrl,
+  type CartLine,
+} from './checkout'
 import { TEXTS } from '../i18n'
 import { TrackingPage } from '../tracking/TrackingPage'
 import { Account, viewOf } from '../account/Account'
@@ -44,6 +52,7 @@ export function CartButton({ label, count, href }: { label: string; count: numbe
 
 interface MenuAnswer {
   categories: { items: { id: string; is_available: boolean }[] }[]
+  bundles?: { id: string; courses: { options: { id: string; is_available: boolean }[] }[] }[]
 }
 
 /** Marks sold-out dishes on the page and disables their add buttons, from the live menu. */
@@ -53,9 +62,25 @@ export function applyAvailability(doc: Document, menu: MenuAnswer, label: string
       .flatMap((category) => category.items)
       .map((item) => [item.id, item.is_available]),
   )
+  const options = new Map<string, boolean>()
+  for (const { id, courses } of menu.bundles ?? []) {
+    available.set(
+      id,
+      courses.every((course) => course.options.some((option) => option.is_available)),
+    )
+    for (const option of courses.flatMap((course) => course.options))
+      options.set(option.id, option.is_available)
+  }
   for (const card of doc.querySelectorAll<HTMLElement>('[data-dish]')) {
-    const live = available.get(card.dataset['dish'] as string)
+    const isGone = menu.bundles !== undefined && card.dataset['bundle'] !== undefined
+    const live = available.get(card.dataset['dish'] as string) ?? (isGone ? false : undefined)
     if (live === undefined) continue
+    for (const input of card.querySelectorAll('input')) {
+      const isOnSale = options.get(input.value)
+      if (isOnSale === undefined) continue
+      input.disabled = !isOnSale
+      if (!isOnSale) input.checked = false
+    }
     card.classList.toggle('is-sold-out', !live)
     for (const button of card.querySelectorAll<HTMLButtonElement>('button[data-add]')) {
       button.disabled = !live || doc.documentElement.dataset['ordersBlocked'] === 'true'
@@ -262,7 +287,45 @@ export function watchVenueStatus(doc: Document, fetcher: typeof fetch = fetch): 
   }
 }
 
-/** Puts a size in the cart of this visit when its add button is pressed. */
+/** The options ticked in a card, or the message of the first group that breaks its rule. */
+function chosenModifiers(card: Element): HTMLInputElement[] | string {
+  const chosen: HTMLInputElement[] = []
+  for (const group of card.querySelectorAll<HTMLElement>('[data-group]')) {
+    const ticked = [...group.querySelectorAll<HTMLInputElement>('input:checked')]
+    if (ticked.length < Number(group.dataset['min'])) return group.dataset['tooFew'] as string
+    if (ticked.length > Number(group.dataset['max'])) return group.dataset['tooMany'] as string
+    chosen.push(...ticked)
+  }
+  return chosen
+}
+
+function showProblem(button: HTMLButtonElement, message: string): void {
+  const problem = button.ownerDocument.createElement('p')
+  problem.className = 'err'
+  problem.setAttribute('role', 'alert')
+  problem.setAttribute('data-choice-error', '')
+  problem.textContent = message
+  button.parentElement?.before(problem)
+}
+
+/** The line of the cart for the size of a button with the options ticked. */
+function newLine(button: HTMLButtonElement, chosen: HTMLInputElement[]): CartLine {
+  const extra = chosen.reduce((total, input) => total + Number(input.dataset['price']), 0)
+  return {
+    variant_id: button.dataset['add'] as string,
+    name: button.dataset['name'] as string,
+    price_cents: Number(button.dataset['price']) + extra,
+    qty: 1,
+    ...(chosen.length > 0 && {
+      modifiers: chosen.map((input) => ({
+        id: input.value,
+        name: input.dataset['name'] as string,
+      })),
+    }),
+  }
+}
+
+/** Puts a size with its choices in the cart of this visit when its add button is pressed. */
 const bound = new WeakSet<Document>()
 
 export function bindAdd(doc: Document, win: Window): void {
@@ -271,23 +334,14 @@ export function bindAdd(doc: Document, win: Window): void {
   doc.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-add]')
     if (button === null || button.disabled) return
-    const lines = JSON.parse(win.sessionStorage.getItem(CART_KEY) ?? '[]') as {
-      variant_id: string
-      name: string
-      price_cents: number
-      qty: number
-    }[]
-    const id = button.dataset['add'] as string
-    const line = lines.find((candidate) => candidate.variant_id === id)
-    if (line === undefined) {
-      lines.push({
-        variant_id: id,
-        name: button.dataset['name'] as string,
-        price_cents: Number(button.dataset['price']),
-        qty: 1,
-      })
-    } else line.qty += 1
-    win.sessionStorage.setItem(CART_KEY, JSON.stringify(lines))
+    const card = button.closest('[data-dish]')
+    card?.querySelector('[data-choice-error]')?.remove()
+    const chosen = card === null ? [] : chosenModifiers(card)
+    if (typeof chosen === 'string') return showProblem(button, chosen)
+    const line = newLine(button, chosen)
+    const lines = readCart(win.sessionStorage)
+    const isInCart = lines.some((other) => lineKey(other) === lineKey(line))
+    saveCart(win.sessionStorage, isInCart ? changeQty(lines, lineKey(line), 1) : [...lines, line])
     win.dispatchEvent(new Event('bp-cart'))
   })
 }

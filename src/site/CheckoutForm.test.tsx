@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CheckoutForm } from './CheckoutForm'
+import { CHECKOUT_TEXTS } from './checkout-texts'
 
 const SLOT_A = '2026-12-17T12:00:00.000Z'
 const SLOT_B = '2026-12-17T12:15:00.000Z'
@@ -667,5 +668,85 @@ describe('ordering from a table', () => {
     expect(
       await screen.findByRole('heading', { name: 'Marchando para a mesa 4!' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('a cart with choices', () => {
+  const raxo = (qty: number, id: string, name: string) => ({
+    variant_id: 'v-raxo',
+    name: 'Raxo',
+    price_cents: 1000,
+    qty,
+    modifiers: [{ id, name }],
+  })
+  const saved = () => JSON.parse(sessionStorage.getItem('bp-cart') as string) as unknown
+
+  beforeEach(() => {
+    sessionStorage.clear()
+    sessionStorage.setItem(
+      'bp-cart',
+      JSON.stringify([raxo(1, 'm-1', 'Dulce'), raxo(1, 'm-2', 'Picante')]),
+    )
+  })
+
+  it('shows the choices of each line and changes only that line', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    show(server())
+    expect(await screen.findByText('20,00 €')).toBeInTheDocument()
+    expect(screen.getByText(/Dulce/)).toBeInTheDocument()
+    expect(screen.getByText(/Picante/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^Uno más de Raxo.*Picante/ }))
+    expect(saved()).toEqual([raxo(1, 'm-1', 'Dulce'), raxo(2, 'm-2', 'Picante')])
+    await userEvent.click(screen.getByRole('button', { name: /^Uno menos de Raxo.*Dulce/ }))
+    expect(saved()).toEqual([raxo(2, 'm-2', 'Picante')])
+    expect(errors.mock.calls.flat().join(' ')).not.toContain('same key')
+    errors.mockRestore()
+  })
+
+  it('sends the ids of the choices and no price, with a new key after a change', async () => {
+    const seen: { key: string; items: unknown }[] = []
+    const fetcher = server({
+      place: (body, key) => {
+        seen.push({ key, items: body['items'] })
+        return json(500, 'down')
+      },
+    })
+    show(fetcher)
+    await screen.findByText('20,00 €')
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Ana')
+    await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
+    await screen.findByRole('alert')
+    await userEvent.click(screen.getByRole('button', { name: /^Uno menos de Raxo.*Dulce/ }))
+    await screen.findByText('10,00 €', { selector: '.tot *' })
+    await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
+    await waitFor(() => expect(seen).toHaveLength(2))
+    expect(seen[0]?.items).toEqual([
+      { variant_id: 'v-raxo', qty: 1, modifiers: ['m-1'] },
+      { variant_id: 'v-raxo', qty: 1, modifiers: ['m-2'] },
+    ])
+    expect(seen[1]?.items).toEqual([{ variant_id: 'v-raxo', qty: 1, modifiers: ['m-2'] }])
+    expect(seen[1]?.key).not.toBe(seen[0]?.key)
+  })
+
+  it.each([
+    ['es', 'modifier_unavailable'],
+    ['es', 'modifier_choices'],
+    ['es', 'bundle_not_served'],
+    ['gl', 'modifier_unavailable'],
+    ['gl', 'modifier_choices'],
+    ['gl', 'bundle_not_served'],
+  ] as const)('explains in %s the refusal %s', async (lang, code) => {
+    const message = CHECKOUT_TEXTS[lang].errors[code]
+    expect(message).toBeTruthy()
+    show(server({ quote: () => json(409, { error: { code } }) }), lang)
+    expect(await screen.findByRole('alert')).toHaveTextContent(message as string)
+  })
+
+  it('shows a choice with HTML as text', () => {
+    const name = '<img src=x onerror=alert(1)>'
+    sessionStorage.setItem('bp-cart', JSON.stringify([raxo(1, 'm-1', name)]))
+    const { container } = show(server())
+    expect(container.textContent).toContain(name)
+    expect(container.querySelector('img')).toBeNull()
   })
 })

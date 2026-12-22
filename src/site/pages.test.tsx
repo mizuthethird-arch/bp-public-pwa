@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { FIXTURE } from './fixtures'
+import { CHOICES_FIXTURE, FIXTURE } from './fixtures'
 import { restaurantJson } from './document'
 import { PageBody, pathOf } from './pages'
 import type { Dish, SiteData } from './types'
@@ -185,5 +185,157 @@ describe('T154 the carta', () => {
     expect(page.indexOf('Hoy en la barra')).toBeGreaterThan(-1)
     expect(page.indexOf('Hoy en la barra')).toBeLessThan(page.indexOf('id="cat-raciones"'))
     expect(carta).not.toContain('Hoy en la barra')
+  })
+})
+
+describe('the choices of a dish', () => {
+  const page = (data: SiteData, lang: 'es' | 'gl' = 'es') => {
+    const box = document.createElement('div')
+    box.innerHTML = html('carta', data, lang)
+    return box
+  }
+  const all = <T extends Element>(root: ParentNode, selector: string) => [
+    ...root.querySelectorAll<T>(selector),
+  ]
+  const raxoCards = (root: ParentNode) => all<HTMLElement>(root, '[data-dish="p-3"]')
+
+  it('writes each group with its rule and one input for each option', () => {
+    const [card] = raxoCards(page(CHOICES_FIXTURE))
+    const groups = all<HTMLElement>(card as HTMLElement, 'fieldset[data-group]')
+    expect(groups.map((group) => group.querySelector('legend')?.textContent)).toEqual([
+      'Salsa · obligatorio',
+      'Extras · opcional',
+    ])
+    expect(groups.map(({ dataset }) => [dataset['label'], dataset['min'], dataset['max']])).toEqual(
+      [
+        ['Salsa', '1', '1'],
+        ['Extras', '0', '2'],
+      ],
+    )
+    const inputs = groups.map((group) => all<HTMLInputElement>(group, 'input'))
+    expect(inputs.map((group) => group.map((input) => input.type))).toEqual([
+      ['radio', 'radio'],
+      ['checkbox', 'checkbox', 'checkbox'],
+    ])
+    const picante = inputs[0]?.[1] as HTMLInputElement
+    expect(picante.value).toBe('m-picante')
+    expect(picante.dataset['name']).toBe('Picante')
+    expect(picante.dataset['price']).toBe('50')
+    expect(groups[0]?.textContent).toContain('sin coste')
+    expect(groups[1]?.textContent).toContain('+1,50 €')
+  })
+
+  it('keeps the choices of the same dish apart when it is twice on the page', () => {
+    const names = raxoCards(page(CHOICES_FIXTURE)).map(
+      (card) => card.querySelector<HTMLInputElement>('input[type="radio"]')?.name,
+    )
+    expect(names).toHaveLength(2)
+    expect(names[0]).toBeTruthy()
+    expect(names[0]).not.toBe(names[1])
+  })
+
+  it('joins the radios of one group and keeps two groups of a card apart', () => {
+    const card = page(CHOICES_FIXTURE).querySelector('[data-bundle]') as HTMLElement
+    const [first, second] = all(card, 'fieldset[data-group]').map((group) =>
+      all<HTMLInputElement>(group, 'input').map((input) => input.name),
+    )
+    expect(new Set(first).size).toBe(1)
+    expect(first?.[0]).not.toBe(second?.[0])
+  })
+
+  it('shows neither choices nor combos of a service that does not know them', () => {
+    const old = page(FIXTURE)
+    expect(old.querySelector('[data-group]')).toBeNull()
+    expect(old.querySelector('[data-bundle]')).toBeNull()
+    expect(old.textContent).not.toContain('Menús y combos')
+    const none = page({ ...FIXTURE, menu: { ...FIXTURE.menu, bundles: [] } })
+    expect(none.textContent).not.toContain('Menús y combos')
+  })
+
+  it('writes names with HTML as text', () => {
+    const name = '<img src=x onerror=alert(1)>'
+    const group = {
+      id: 'g',
+      name,
+      min_choices: 0,
+      max_choices: 1,
+      modifiers: [{ id: 'm', name, price_delta_cents: 0 }],
+    }
+    const items = [dish({ modifier_groups: [group] })]
+    const root = page({
+      ...FIXTURE,
+      menu: { categories: [{ slug: 'x', name: 'X', items }] },
+    })
+    expect(root.querySelector('legend')?.textContent).toContain(name)
+    expect(root.querySelector('fieldset img')).toBeNull()
+  })
+
+  it('lists the combos after today and before the categories, with a tab', () => {
+    const root = page(CHOICES_FIXTURE)
+    const heading = all(root, 'h2').find((title) => title.textContent === 'Menús y combos')
+    expect(heading).toBeDefined()
+    const titles = all(root, 'h2').map((title) => title.textContent)
+    expect(titles.indexOf('Hoy en la barra')).toBeLessThan(titles.indexOf('Menús y combos'))
+    expect(titles.indexOf('Menús y combos')).toBeLessThan(titles.indexOf('Raciones'))
+    const tab = all(root, '.cat-tabs a').find((link) => link.textContent === 'Menús y combos')
+    expect(root.querySelector(tab?.getAttribute('href') as string)).not.toBeNull()
+  })
+
+  it('shows a combo with its price, hours, courses and the allergens of each option', () => {
+    const card = page(CHOICES_FIXTURE).querySelector('[data-bundle]') as HTMLElement
+    expect(card.tagName).toBe('ARTICLE')
+    expect(card.dataset['dish']).toBe('b-1')
+    for (const text of [
+      'Menú del día',
+      'Con pan y café.',
+      '13,50 €',
+      'Lun–Vie · 13:00–16:00',
+      '+3,00 €',
+      'Apio',
+    ]) {
+      expect(card.textContent).toContain(text)
+    }
+    expect(all<HTMLElement>(card, '[data-group]').map((group) => group.dataset['label'])).toEqual([
+      'Primero',
+      'Segundo',
+    ])
+    expect(card.querySelector<HTMLInputElement>('[value="o-pulpo"]')?.disabled).toBe(true)
+    expect(card.querySelector<HTMLInputElement>('[value="o-caldo"]')?.disabled).toBe(false)
+    const buttons = all<HTMLButtonElement>(card, 'button[data-add]')
+    expect(buttons.map((button) => button.dataset['add'])).toEqual(['b-1'])
+    expect(buttons[0]?.dataset['price']).toBe('1350')
+  })
+
+  it.each([
+    ['es', [1, 2, 3, 4, 5], 'Lun–Vie'],
+    ['gl', [1, 2, 3, 4, 5], 'Lun–Ven'],
+    ['es', [1, 2, 3, 4, 5, 6, 7], 'Todos los días'],
+    ['gl', [1, 2, 3, 4, 5, 6, 7], 'Todos os días'],
+    ['es', [7, 6], 'Sáb–Dom'],
+    ['es', [3, 1], 'Lun, Mié'],
+    ['gl', [4], 'Xov'],
+  ] as const)('writes the days in %s for %j', (lang, days, text) => {
+    const { menu } = CHOICES_FIXTURE
+    const bundles = menu.bundles?.map((bundle) => ({ ...bundle, days: [...days] }))
+    const root = page({ ...CHOICES_FIXTURE, menu: { ...menu, bundles } }, lang)
+    expect(root.querySelector('[data-bundle]')?.textContent).toContain(`${text} · 13:00–16:00`)
+  })
+
+  it('shows a combo as sold out when a course has nothing left', () => {
+    const { menu } = CHOICES_FIXTURE
+    const bundles = menu.bundles?.map((bundle) => ({
+      ...bundle,
+      description: null,
+      courses: bundle.courses.map((course) => ({
+        ...course,
+        options: course.options.map((option) => ({ ...option, is_available: false })),
+      })),
+    }))
+    const card = page({ ...CHOICES_FIXTURE, menu: { ...menu, bundles } }).querySelector(
+      '[data-bundle]',
+    ) as HTMLElement
+    expect(card.classList.contains('is-sold-out')).toBe(true)
+    expect(card.textContent).toContain('Agotado')
+    expect(card.querySelector<HTMLButtonElement>('button[data-add]')?.disabled).toBe(true)
   })
 })

@@ -270,6 +270,43 @@ describe('Account', () => {
     ])
   })
 
+  it('repeats a dish with its choices and replaces only the line with the same ones', async () => {
+    const chosen = (id: string, name: string, qty: number) => ({
+      variant_id: 'v1',
+      name: 'Raxo',
+      price_cents: 1050,
+      qty,
+      modifiers: [{ id, name }],
+    })
+    sessionStorage.setItem(
+      'bp-cart',
+      JSON.stringify([chosen('m-1', 'Dulce', 3), chosen('m-2', 'Picante', 3)]),
+    )
+    const repeat = vi.fn(() =>
+      ok({
+        items: [
+          {
+            variant_id: 'v1',
+            name: 'Raxo',
+            qty: 1,
+            unit_price_cents: 1050,
+            modifiers: [{ id: 'm-2', group_name: 'Salsa', name: 'Picante', price_delta_cents: 50 }],
+          },
+        ],
+        dropped: [{ variant_id: 'v3', name: 'Menú del día', reason: 'modifiers_changed' }],
+      }),
+    )
+    showAccount('pedidos', fakeApi({ repeat }))
+    await userEvent.click(
+      (await screen.findAllByRole('button', { name: 'Repetir' }))[0] as HTMLElement,
+    )
+    expect(await screen.findByRole('status')).toHaveTextContent('Menú del día')
+    expect(JSON.parse(sessionStorage.getItem('bp-cart') as string)).toEqual([
+      chosen('m-1', 'Dulce', 3),
+      chosen('m-2', 'Picante', 1),
+    ])
+  })
+
   it('repeats without a dropped note, links the Galician cart and shows a refused repeat', async () => {
     const repeat = vi
       .fn()
