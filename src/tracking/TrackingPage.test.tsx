@@ -84,6 +84,7 @@ class FakeEventSource {
 const fetchMock = vi.fn()
 
 beforeEach(() => {
+  localStorage.clear()
   FakeEventSource.last = undefined
   vi.stubGlobal('EventSource', FakeEventSource)
   vi.stubGlobal('fetch', fetchMock)
@@ -303,6 +304,68 @@ describe('the tracking page for a signed-in customer', () => {
     await act(() => vi.advanceTimersByTimeAsync(15_000))
     expect(fetchMock).toHaveBeenLastCalledWith('/api/v1/me/orders/o-1', { cache: 'no-store' })
     expect(screen.getByText('Preparando', { selector: '.tag' })).toBeInTheDocument()
+  })
+})
+
+describe('the rating on the tracking page', () => {
+  const answer = (status: string) =>
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ ...order, status }), { status: 200 })),
+    )
+  const stars = () => screen.queryByRole('radiogroup', { name: 'Valoración' })
+
+  it.each(['collected', 'paid'])('asks for a rating when the order is %s', async (status) => {
+    answer(status)
+    show(`/pedido/o-1#${TOKEN}`)
+    expect(await screen.findByRole('heading', { name: '¿Qué tal estaba?' })).toBeInTheDocument()
+    expect(stars()).toBeInTheDocument()
+  })
+
+  it.each(['new', 'preparing', 'ready', 'cancelled'])(
+    'does not ask when the order is %s',
+    async (status) => {
+      answer(status)
+      show(`/pedido/o-1#${TOKEN}`)
+      await screen.findByText('2× Pulpo á feira · Media')
+      expect(stars()).toBeNull()
+    },
+  )
+
+  it('does not ask in the account view, which has no token', async () => {
+    answer('collected')
+    show('/pedido/o-1')
+    await screen.findByText('47')
+    expect(stars()).toBeNull()
+  })
+
+  it('appears when the stream says the order was collected', async () => {
+    show(`/pedido/o-1#${TOKEN}`)
+    await screen.findByText('47')
+    await waitFor(() => stream())
+    expect(stars()).toBeNull()
+    stream().send('collected', '2026-11-20T20:30:00.000Z')
+    expect(stars()).toBeInTheDocument()
+  })
+
+  it('sends the rating with the token of the link and shows thanks after a reload', async () => {
+    answer('collected')
+    const view = show(`/pedido/o-1#${TOKEN}`)
+    await userEvent.click(await screen.findByRole('radio', { name: '5 de 5' }))
+    fetchMock.mockImplementation(() => Promise.resolve(new Response('{}', { status: 201 })))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar valoración' }))
+    expect(await screen.findByText('¡Gracias por tu valoración!')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/orders/o-1/feedback',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Tracking-Token': TOKEN },
+      }),
+    )
+    view.unmount()
+    answer('collected')
+    show(`/pedido/o-1#${TOKEN}`)
+    expect(await screen.findByText('¡Gracias por tu valoración!')).toBeInTheDocument()
+    expect(stars()).toBeNull()
   })
 })
 

@@ -45,6 +45,27 @@ export async function fetchMyOrder(id: string): Promise<Order | null> {
   return (await response.json()) as Order
 }
 
+/** Sends the one rating of a collected order. True when it is stored, now or by an earlier try. */
+export async function rateOrder(
+  fetcher: typeof fetch,
+  id: string,
+  token: string,
+  rating: { rating: number; comment: string | null },
+): Promise<boolean> {
+  try {
+    const response = await fetcher(`/api/v1/orders/${encodeURIComponent(id)}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Tracking-Token': token },
+      body: JSON.stringify(rating),
+    })
+    if (response.status !== 409) return response.ok
+    const body = (await response.json()) as { error: { code: string } }
+    return body.error.code === 'already_rated'
+  } catch {
+    return false
+  }
+}
+
 export interface Follow {
   onStatus: (message: StatusMessage) => void
   onConnected: (connected: boolean) => void
