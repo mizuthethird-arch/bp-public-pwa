@@ -19,19 +19,39 @@ function AllergenIcon({ code }: { code: string }) {
   )
 }
 
-/** The allergens as text, with the ones that may only be there as traces marked. */
-export function Allergens({ allergens, texts }: { allergens: Allergen[]; texts: SiteTexts }) {
+interface Props {
+  allergens: Allergen[]
+  isConfirmed: boolean | undefined
+  texts: SiteTexts
+}
+
+/** The allergens as text with the traces marked, and the warnings that the allergen filter shows and hides. */
+export function Allergens({ allergens, isConfirmed = false, texts }: Props) {
+  const { allergens: label, noAllergens, traces, tracesNote, noInfo } = texts.carta
+  const isEmpty = allergens.length === 0
   return (
-    <p className="muted dish-allergens">
-      {texts.carta.allergens}:{' '}
-      {allergens.length === 0
-        ? texts.carta.noAllergens
-        : allergens.map((a) => (
+    <>
+      <p
+        className="muted dish-allergens"
+        data-none={noAllergens}
+        data-traces-word={traces}
+        hidden={isEmpty && !isConfirmed}
+      >
+        {label}:{' '}
+        <span data-allergen-list>
+          {isEmpty && isConfirmed && noAllergens}
+          {allergens.map((a) => (
             <span key={a.code} className="allergen">
               <AllergenIcon code={a.code} />
-              {a.may_contain ? `${a.name} (trazas)` : a.name}
+              {a.may_contain ? `${a.name} (${traces})` : a.name}
             </span>
           ))}
-    </p>
+        </span>
+      </p>
+      <p className="err" data-no-info hidden={isConfirmed}>
+        {noInfo}
+      </p>
+      <p className="err" data-traces-note data-template={tracesNote} hidden />
+    </>
   )
 }

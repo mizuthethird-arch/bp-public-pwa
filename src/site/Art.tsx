@@ -116,15 +116,83 @@ const ICONS = {
       </g>
     </>
   ),
+  filter: (
+    <>
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M22 3H2l8 9.5V19l4 2v-8.5Z"></path>
+      </g>
+    </>
+  ),
+  ban: (
+    <>
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="m4.9 4.9 14.2 14.2"></path>
+      </g>
+    </>
+  ),
+  close: (
+    <>
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </g>
+    </>
+  ),
+  info: (
+    <>
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 16v-4M12 8h.01"></path>
+      </g>
+    </>
+  ),
+  warning: (
+    <>
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+        <path d="M12 9v4M12 17h.01"></path>
+      </g>
+    </>
+  ),
 }
 
 export type ArtIcon = keyof typeof ICONS
 
 /** One icon of the design set for the prerendered pages, which cannot load svg files. */
-export function LineIcon({ name }: { name: ArtIcon }) {
+export function LineIcon({ name, small = false }: { name: ArtIcon; small?: boolean }) {
   return (
     <svg
-      className="ico"
+      className={small ? 'ico-s' : 'ico'}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

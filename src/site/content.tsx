@@ -2,6 +2,7 @@ import { clockTime, dateTile, dayKey, dayTitle } from '../content/dates'
 import { icsUrl } from '../content/api'
 import { Markdown } from '../content/Markdown'
 import { Waiter } from './Art'
+import { apiLang, prefixOf } from './lang'
 import { TEXTS } from './texts'
 import type { AgendaEvent, Announcement, Lang, SiteData } from './types'
 
@@ -110,7 +111,7 @@ export function NextEvents({
   now: Date
 }) {
   const text = TEXTS[lang].inicio
-  const agenda = lang === 'es' ? '/agenda' : '/gl/agenda'
+  const agenda = `${prefixOf(lang)}/agenda`
   const next = upcoming(events ?? [], now).slice(0, NEXT_COUNT)
   if (next.length === 0) return null
   return (
@@ -135,7 +136,12 @@ export function NextEvents({
 
 export function Announcements({ items, lang }: { items: Announcement[]; lang: Lang }) {
   return items.map((item) => (
-    <p key={item.id} className="banner banner-info" role="status">
+    <p
+      key={item.id}
+      className="banner banner-info"
+      role="status"
+      lang={apiLang(lang) === lang ? undefined : 'es'}
+    >
       {lang === 'gl' ? item.text_gl : item.text_es}
     </p>
   ))
@@ -143,9 +149,10 @@ export function Announcements({ items, lang }: { items: Announcement[]; lang: La
 
 /** The Historia text in the language asked for, or the Spanish one, marked as Spanish, when it is missing. */
 export function HistoriaText({ historia, lang }: { historia: SiteData['historia']; lang: Lang }) {
-  const text = historia[lang] ?? historia.es ?? TEXTS[lang].historia.empty
+  const own = apiLang(lang) === lang ? historia[apiLang(lang)] : null
+  const text = own ?? historia.es ?? TEXTS[lang].historia.empty
   const hasHeading = /^\s*# /m.test(text)
-  const inSpanish = historia[lang] === null && historia.es !== null
+  const inSpanish = own === null && historia.es !== null
   return (
     <div className="story" lang={inSpanish ? 'es' : undefined}>
       <Waiter />

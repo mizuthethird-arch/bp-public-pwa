@@ -10,7 +10,7 @@ export interface Profile {
 export interface Preferences {
   notify_ready: boolean
   preferred_payment: 'at_pickup' | 'card'
-  language: 'es' | 'gl'
+  language: ApiLang
   allergen_filter: string[]
 }
 
@@ -39,6 +39,7 @@ export interface RepeatAnswer {
   dropped: { variant_id: string; name: string; reason: string }[]
 }
 
+import type { ApiLang } from '../site/lang'
 import { POLICY_VERSION } from '../site/legal'
 
 export interface SavedCard {

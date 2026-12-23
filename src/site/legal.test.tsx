@@ -3,12 +3,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { POLICY_VERSION as ACCOUNT_POLICY_VERSION } from '../account/api'
-import { FIXTURE } from './fixtures'
+import { FIXTURE, inEveryLanguage } from './fixtures'
 import { LEGAL, LEGAL_OWNER, POLICY_VERSION, PROCESSORS, STORAGE } from './legal'
+import { LANGS } from './lang'
 import { renderSite } from './render'
 
 const dir = mkdtempSync(join(tmpdir(), 'legal-'))
-renderSite(FIXTURE, dir, { script: '/p/assets/islands.js', style: '/p/assets/site.css' })
+renderSite(inEveryLanguage(FIXTURE), dir, {
+  script: '/p/assets/islands.js',
+  style: '/p/assets/site.css',
+})
 const read = (path: string) => readFileSync(join(dir, path), 'utf8')
 
 const PAGES = [
@@ -57,7 +61,11 @@ describe('the legal pages', () => {
       '__Host-bp_csrf',
       'bp-cart',
       'bp-last-order',
+      'bp-allergens',
     ])
+    for (const lang of LANGS.filter((name) => name !== 'es')) {
+      expect(read(`${lang}/cookies/index.html`)).toContain('bp-allergens')
+    }
   })
 
   it('show the controller details the LSSI asks for in the legal notice', () => {
@@ -70,6 +78,26 @@ describe('the legal pages', () => {
       expect(LEGAL.gl[page].sections.length).toBe(LEGAL.es[page].sections.length)
     }
   })
+
+  it.each([
+    ['en', /Spanish version[^.]*prevails/i],
+    ['pt', /versão (em espanhol|espanhola)[^.]*prevalece/i],
+  ] as const)('say in %s that the Spanish version prevails', (lang, notice) => {
+    for (const page of ['privacidad', 'aviso-legal', 'cookies'] as const) {
+      const html = read(`${lang}/${page}/index.html`)
+      expect(html).toContain(`<h1 class="h1p">${LEGAL[lang][page].title}</h1>`)
+      expect(html).toMatch(notice)
+      expect(html).not.toContain('noindex')
+      expect(LEGAL[lang][page].sections.length).toBeGreaterThanOrEqual(
+        LEGAL.es[page].sections.length,
+      )
+    }
+    expect(read(`${lang}/privacidad/index.html`)).toContain(POLICY_VERSION)
+  })
+
+  it.each(LANGS)('explain every service and every stored key in %s', (lang) => {
+    for (const item of [...PROCESSORS, ...STORAGE]) expect(item[lang]).toBeTruthy()
+  })
 })
 
 describe('the links to the legal pages', () => {
@@ -79,6 +107,8 @@ describe('the links to the legal pages', () => {
     expect(es).toContain('href="/aviso-legal"')
     expect(es).toContain('href="/cookies"')
     expect(read('gl/carta/index.html')).toContain('href="/gl/privacidad"')
+    expect(read('en/carta/index.html')).toContain('href="/en/privacidad"')
+    expect(read('pt/carta/index.html')).toContain('href="/pt/privacidad"')
   })
 
   it('are the policy version the account sends with every consent', () => {

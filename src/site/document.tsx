@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { LineIcon } from './Art'
 import { sameSite, upcoming } from './content'
 import { ORIGIN, PageBody, addressOf, pathOf } from './pages'
+import { LANGS } from './lang'
 import { LEGAL } from './legal'
 import { TEXTS } from './texts'
 import type { Lang, Route, SiteData } from './types'
@@ -12,6 +13,12 @@ export interface Assets {
 }
 
 const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'agenda', 'historia', 'visitanos', 'cuenta']
+const LANGUAGE_NAME: Record<Lang, string> = {
+  es: 'Español',
+  gl: 'Galego',
+  en: 'English',
+  pt: 'Português',
+}
 const HOUSE: Route[] = ['carta', 'agenda', 'historia', 'visitanos']
 const PRIVATE: Route[] = ['pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
 
@@ -82,7 +89,6 @@ function Page({
 }) {
   const texts = TEXTS[lang]
   const { venue } = data
-  const other: Lang = lang === 'es' ? 'gl' : 'es'
   return (
     <html lang={lang}>
       <head>
@@ -93,8 +99,14 @@ function Page({
         <meta name="description" content={texts.description[route]} />
         {PRIVATE.includes(route) && <meta name="robots" content="noindex" />}
         <link rel="canonical" href={`${ORIGIN}${pathOf(route, lang)}`} />
-        <link rel="alternate" hrefLang="es" href={`${ORIGIN}${pathOf(route, 'es')}`} />
-        <link rel="alternate" hrefLang="gl" href={`${ORIGIN}${pathOf(route, 'gl')}`} />
+        {LANGS.map((code) => (
+          <link
+            key={code}
+            rel="alternate"
+            hrefLang={code}
+            href={`${ORIGIN}${pathOf(route, code)}`}
+          />
+        ))}
         <link rel="alternate" hrefLang="x-default" href={`${ORIGIN}${pathOf(route, 'es')}`} />
         <link rel="icon" href="/p/brand/logo-praza.png" />
         <link
@@ -136,22 +148,17 @@ function Page({
               ))}
             </nav>
             <nav className="lang" aria-label={texts.languageLabel}>
-              <a
-                href={pathOf(route, 'es')}
-                lang="es"
-                className={lang === 'es' ? 'on' : ''}
-                aria-current={lang === 'es' ? 'true' : undefined}
-              >
-                ES
-              </a>
-              <a
-                href={pathOf(route, 'gl')}
-                lang="gl"
-                className={lang === 'gl' ? 'on' : ''}
-                aria-current={lang === 'gl' ? 'true' : undefined}
-              >
-                GL
-              </a>
+              {LANGS.map((code) => (
+                <a
+                  key={code}
+                  href={pathOf(route, code)}
+                  lang={code}
+                  className={code === lang ? 'on' : ''}
+                  aria-current={code === lang ? 'true' : undefined}
+                >
+                  {code.toUpperCase()}
+                </a>
+              ))}
             </nav>
             <a
               className="tbtn account-link"
@@ -201,9 +208,13 @@ function Page({
             </nav>
             <div className="foot-more">
               <span data-island="order-status" data-lang={lang} />
-              <a href={pathOf('inicio', other)} lang={other}>
-                {other === 'gl' ? 'Galego' : 'Español'}
-              </a>
+              <div className="lk">
+                {LANGS.filter((code) => code !== lang).map((code) => (
+                  <a key={code} href={pathOf('inicio', code)} lang={code}>
+                    {LANGUAGE_NAME[code]}
+                  </a>
+                ))}
+              </div>
               <span className="foot-prices">{texts.prices}</span>
             </div>
           </footer>

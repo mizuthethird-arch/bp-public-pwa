@@ -234,6 +234,25 @@
         "workdays": "Lun–Vie",
         "weekend": "Sáb–Dom",
         "days": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+      },
+      "traces": "trazas",
+      "tracesNote": "Puede contener trazas de {names}.",
+      "noInfo": "Sin información de alérgenos. Pregunta en la barra.",
+      "optionsNoInfo": "Las opciones no llevan información de alérgenos. Pregunta en la barra.",
+      "filter": {
+        "open": "Alérgenos: excluir",
+        "title": "Excluir alérgenos",
+        "help": "Ocultamos los platos que contienen lo que marques. Los que «pueden contener trazas» se muestran con aviso.",
+        "group": "Alérgenos a excluir",
+        "close": "Cerrar",
+        "clear": "Quitar filtros",
+        "show": "Ver {n} platos",
+        "count": "{shown} platos. Ocultamos {hidden}.",
+        "without": "Sin",
+        "remove": "Quitar filtro sin {name}",
+        "none": "Sin filtros",
+        "warning": "En la cocina trabajamos con todos estos alérgenos. Si tu alergia es grave, avísanos en barra o en la nota del pedido.",
+        "saveError": "No hemos podido guardar el filtro en tu cuenta. Sigue activo en este navegador."
       }
     },
     "hoy": {

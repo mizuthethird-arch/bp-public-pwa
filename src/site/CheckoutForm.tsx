@@ -22,6 +22,7 @@ import {
   type Slots,
 } from './checkout'
 import { formatPrice } from './format'
+import { apiLang, prefixOf } from './lang'
 import { privacyPath } from './legal'
 import { clearTable, readTable } from './table'
 import type { Lang } from './types'
@@ -170,8 +171,8 @@ export function CheckoutForm({
     event.preventDefault()
     setSending(true)
     const answer = atTable
-      ? await placeTableOrder(fetcher, table.token, key, lines, lang, details)
-      : await placeOrder(fetcher, key, lines, pickup, lang, details, mode)
+      ? await placeTableOrder(fetcher, table.token, key, lines, apiLang(lang), details)
+      : await placeOrder(fetcher, key, lines, pickup, apiLang(lang), details, mode)
     setSending(false)
     if (!answer.ok) {
       if (atTable && DEAD_QR.includes(answer.code)) {
@@ -190,7 +191,7 @@ export function CheckoutForm({
     if (!atTable) go(trackingUrl(answer.value.id, answer.value.tracking_token, lang))
   }
 
-  const carta = lang === 'es' ? '/carta' : '/gl/carta'
+  const carta = `${prefixOf(lang)}/carta`
 
   if (placed !== null) {
     return (

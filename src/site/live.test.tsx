@@ -91,6 +91,17 @@ describe('watchContent', () => {
     expect(document.querySelector('[lang="es"]')).toBeNull()
   })
 
+  it.each(['en', 'pt'] as const)('refreshes the Spanish texts on the %s pages', async (lang) => {
+    answers['/api/v1/pages/historia?locale=es'] = { body_md: '# Historia nueva' }
+    await open('historia', lang)
+    expect(document.querySelector('[lang="es"] h1')?.textContent).toBe('Historia nueva')
+    answers['/api/v1/announcements'] = {
+      items: [{ id: 'a', text_es: 'Cerrado', text_gl: 'Pechado' }],
+    }
+    await open('inicio', lang)
+    expect(document.querySelector('.banner[lang="es"]')?.textContent).toBe('Cerrado')
+  })
+
   it('says it when no language has a text any more', async () => {
     await open('historia')
     expect(text()).toContain('Todavía no hay texto')

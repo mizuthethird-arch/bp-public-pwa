@@ -1,4 +1,4 @@
-export type Lang = 'es' | 'gl'
+export type Lang = 'es' | 'gl' | 'en' | 'pt'
 
 export interface Allergen {
   code: string
@@ -24,6 +24,7 @@ export interface BundleOption extends Modifier {
   variant_id: string
   is_available: boolean
   allergens: Allergen[]
+  allergens_confirmed?: boolean
 }
 
 export interface Bundle {
@@ -50,6 +51,7 @@ export interface Dish {
   is_available: boolean
   sold_out_reason: string | null
   allergens: Allergen[]
+  allergens_confirmed?: boolean
   pairs_with: string[]
   modifier_groups?: ModifierGroup[]
 }
@@ -115,7 +117,7 @@ export interface SiteData {
   venue: Venue
   agenda: AgendaEvent[] | null
   announcements: Announcement[]
-  historia: Record<Lang, string | null>
+  historia: Record<'es' | 'gl', string | null>
   faqs: Faq[]
 }
 

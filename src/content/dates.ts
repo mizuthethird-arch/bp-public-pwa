@@ -1,7 +1,12 @@
 import type { Lang } from '../i18n'
 
 const ZONE = 'Europe/Madrid'
-const LOCALE: Record<Lang, string> = { es: 'es-ES', gl: 'gl-ES' }
+const LOCALE: Record<Lang, string> = {
+  es: 'es-ES',
+  gl: 'gl-ES',
+  en: 'en-GB',
+  pt: 'pt-PT',
+}
 
 function part(iso: string, lang: Lang, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(LOCALE[lang], { ...options, timeZone: ZONE })

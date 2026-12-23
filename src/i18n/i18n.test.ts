@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import en from './en.json'
 import es from './es.json'
 import gl from './gl.json'
+import pt from './pt.json'
 
 type Tree = { [key: string]: string | string[] | Tree | Tree[] }
 
@@ -19,26 +21,28 @@ function texts(tree: Tree | Tree[] | string[] | string): string[] {
 
 const placeholders = (text: string) => (text.match(/\{[a-z]+\}/g) ?? []).sort()
 
-describe('the Spanish and Galician copy', () => {
-  it('has the same keys in both languages', () => {
-    expect(keys(gl as Tree)).toEqual(keys(es as Tree))
+const LOCALES = { es, gl, en, pt }
+
+describe('the copy of the four languages', () => {
+  it.each(Object.entries(LOCALES))('has the keys of the Spanish copy in %s', (_lang, locale) => {
+    expect(keys(locale as Tree)).toEqual(keys(es as Tree))
   })
 
   it('has no empty text', () => {
-    for (const locale of [es, gl]) {
+    for (const locale of Object.values(LOCALES)) {
       for (const text of texts(locale as Tree)) expect(text.trim()).not.toBe('')
     }
   })
 
-  it('keeps the same placeholders in both languages', () => {
+  it.each(Object.entries(LOCALES))('keeps the same placeholders in %s', (_lang, locale) => {
     const spanish = Object.fromEntries(keys(es as Tree).map((key) => [key, get(es as Tree, key)]))
     for (const [key, text] of Object.entries(spanish)) {
-      expect(placeholders(get(gl as Tree, key))).toEqual(placeholders(text))
+      expect(placeholders(get(locale as Tree, key))).toEqual(placeholders(text))
     }
   })
 
   it('has a message for every state of the public flows', () => {
-    for (const locale of [es, gl]) {
+    for (const locale of Object.values(LOCALES)) {
       expect(locale.site.carta.empty).not.toBe('')
       expect(locale.site.carta.soldOut).not.toBe('')
       expect(locale.site.carta.banners.paused).toContain('{time}')
@@ -56,6 +60,24 @@ describe('the Spanish and Galician copy', () => {
       ]) {
         expect(Object.keys(locale.checkout.errors)).toContain(code)
       }
+    }
+  })
+
+  it('has the texts of the allergen filter with their placeholders', () => {
+    for (const locale of Object.values(LOCALES)) {
+      const { filter } = locale.site.carta
+      expect(filter.show).toContain('{n}')
+      expect(filter.count).toContain('{shown}')
+      expect(filter.count).toContain('{hidden}')
+      for (const text of [filter.open, filter.title, filter.clear, filter.saveError]) {
+        expect(text).not.toBe('')
+      }
+    }
+  })
+
+  it('names the same 14 allergens in every language, each with its own name', () => {
+    for (const locale of Object.values(LOCALES)) {
+      expect(new Set(Object.values(locale.account.allergenNames)).size).toBe(14)
     }
   })
 

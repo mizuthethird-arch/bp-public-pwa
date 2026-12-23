@@ -134,6 +134,18 @@ describe('the visit page', () => {
     expect(body('visitanos', { ...FIXTURE, faqs: [] }).querySelector('#faqs')).toBeNull()
   })
 
+  it.each(['en', 'pt'] as const)(
+    'shows the Spanish questions, marked as Spanish, in %s',
+    (lang) => {
+      const faqs = [...body('visitanos', FIXTURE, lang).querySelectorAll('.faq')]
+      expect(faqs.map((faq) => faq.getAttribute('lang'))).toEqual(['es'])
+      expect(faqs[0]?.textContent).toContain('¿Se puede reservar?')
+      expect(body('visitanos', FIXTURE, 'gl').querySelector('.faq')?.hasAttribute('lang')).toBe(
+        false,
+      )
+    },
+  )
+
   it('draws no map and no buttons without an address', () => {
     const root = body('visitanos', { ...FIXTURE, venue: EMPTY_VENUE })
     expect(root.querySelector('.mapbox, .btn, .amen')).toBeNull()

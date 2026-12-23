@@ -1,5 +1,7 @@
+import en from '../i18n/en.json'
 import es from '../i18n/es.json'
 import gl from '../i18n/gl.json'
+import pt from '../i18n/pt.json'
 import type { Lang } from '../site/types'
 
 export interface AccountTexts {
@@ -68,7 +70,12 @@ export interface AccountTexts {
   errors: Record<string, string> & { error: string }
 }
 
-export const ACCOUNT_TEXTS: Record<Lang, AccountTexts> = { es: es.account, gl: gl.account }
+export const ACCOUNT_TEXTS: Record<Lang, AccountTexts> = {
+  es: es.account,
+  gl: gl.account,
+  en: en.account,
+  pt: pt.account,
+}
 
 /** The message for an error code, or the general one for a code we do not know. */
 export function errorText(texts: AccountTexts, code: string): string {

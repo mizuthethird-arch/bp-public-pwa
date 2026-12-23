@@ -1,4 +1,4 @@
-import type { Dish, SiteData } from './types'
+import type { Dish, Lang, SiteData } from './types'
 
 export const FIXTURE: SiteData = {
   menu: {
@@ -21,7 +21,8 @@ export const FIXTURE: SiteData = {
             prices_cents: [1100, 1900],
             is_available: true,
             sold_out_reason: null,
-            allergens: [{ code: 'molluscs', name: 'Moluscos', may_contain: false }],
+            allergens: [{ code: 'moluscos', name: 'Moluscos', may_contain: false }],
+            allergens_confirmed: true,
             pairs_with: ['p-2'],
           },
           {
@@ -35,7 +36,8 @@ export const FIXTURE: SiteData = {
             prices_cents: [320],
             is_available: false,
             sold_out_reason: 'agotado',
-            allergens: [{ code: 'sulphites', name: 'Sulfitos', may_contain: false }],
+            allergens: [{ code: 'sulfitos', name: 'Sulfitos', may_contain: false }],
+            allergens_confirmed: true,
             pairs_with: [],
           },
         ],
@@ -110,6 +112,7 @@ export const CHOICES_FIXTURE: SiteData = (() => {
     is_available: true,
     sold_out_reason: null,
     allergens: [],
+    allergens_confirmed: true,
     pairs_with: [],
     modifier_groups: [
       {
@@ -159,7 +162,8 @@ export const CHOICES_FIXTURE: SiteData = (() => {
                   name: 'Caldo',
                   price_delta_cents: 0,
                   is_available: true,
-                  allergens: [{ code: 'celery', name: 'Apio', may_contain: false }],
+                  allergens: [{ code: 'apio', name: 'Apio', may_contain: false }],
+                  allergens_confirmed: true,
                 },
                 {
                   id: 'o-pulpo',
@@ -168,6 +172,7 @@ export const CHOICES_FIXTURE: SiteData = (() => {
                   price_delta_cents: 300,
                   is_available: false,
                   allergens: [],
+                  allergens_confirmed: true,
                 },
               ],
             },
@@ -181,6 +186,7 @@ export const CHOICES_FIXTURE: SiteData = (() => {
                   price_delta_cents: 0,
                   is_available: true,
                   allergens: [],
+                  allergens_confirmed: true,
                 },
               ],
             },
@@ -190,3 +196,11 @@ export const CHOICES_FIXTURE: SiteData = (() => {
     },
   }
 })()
+
+/** The same data for the four languages of the site. */
+export const inEveryLanguage = (data: SiteData): Record<Lang, SiteData> => ({
+  es: data,
+  gl: data,
+  en: data,
+  pt: data,
+})

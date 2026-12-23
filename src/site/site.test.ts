@@ -3,44 +3,54 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { FIXTURE } from './fixtures'
+import { FIXTURE, inEveryLanguage } from './fixtures'
+import { LANGS, prefixOf } from './lang'
 import { renderSite } from './render'
+import type { SiteData } from './types'
 
 const dir = mkdtempSync(join(tmpdir(), 'site-'))
 const assets = { script: '/p/assets/islands.js', style: '/p/assets/site.css' }
-const files = renderSite(FIXTURE, dir, assets, new Date('2026-12-14T10:00:00.000Z'))
+
+/** The fixture with every dish renamed, as the menu in another language. */
+const renamed = (name: string): SiteData => ({
+  ...FIXTURE,
+  menu: {
+    categories: FIXTURE.menu.categories.map((category) => ({
+      ...category,
+      items: category.items.map((dish) => ({ ...dish, name })),
+    })),
+  },
+})
+const data = {
+  ...inEveryLanguage(FIXTURE),
+  en: renamed('Galician octopus'),
+  pt: renamed('Polvo à galega'),
+}
+const files = renderSite(data, dir, assets, new Date('2026-12-14T10:00:00.000Z'))
 const read = (path: string) => readFileSync(join(dir, path), 'utf8')
 
-const PAGES = [
-  ['index.html', 'es', '/'],
-  ['carta/index.html', 'es', '/carta'],
-  ['hoy/index.html', 'es', '/hoy'],
-  ['visitanos/index.html', 'es', '/visitanos'],
-  ['agenda/index.html', 'es', '/agenda'],
-  ['historia/index.html', 'es', '/historia'],
-  ['pedir/index.html', 'es', '/pedir'],
-  ['pedido/index.html', 'es', '/pedido'],
-  ['cuenta/index.html', 'es', '/cuenta'],
-  ['entrar/index.html', 'es', '/entrar'],
-  ['restablecer/index.html', 'es', '/restablecer'],
-  ['privacidad/index.html', 'es', '/privacidad'],
-  ['aviso-legal/index.html', 'es', '/aviso-legal'],
-  ['cookies/index.html', 'es', '/cookies'],
-  ['gl/index.html', 'gl', '/gl/'],
-  ['gl/carta/index.html', 'gl', '/gl/carta'],
-  ['gl/hoy/index.html', 'gl', '/gl/hoy'],
-  ['gl/visitanos/index.html', 'gl', '/gl/visitanos'],
-  ['gl/agenda/index.html', 'gl', '/gl/agenda'],
-  ['gl/historia/index.html', 'gl', '/gl/historia'],
-  ['gl/pedir/index.html', 'gl', '/gl/pedir'],
-  ['gl/pedido/index.html', 'gl', '/gl/pedido'],
-  ['gl/cuenta/index.html', 'gl', '/gl/cuenta'],
-  ['gl/entrar/index.html', 'gl', '/gl/entrar'],
-  ['gl/restablecer/index.html', 'gl', '/gl/restablecer'],
-  ['gl/privacidad/index.html', 'gl', '/gl/privacidad'],
-  ['gl/aviso-legal/index.html', 'gl', '/gl/aviso-legal'],
-  ['gl/cookies/index.html', 'gl', '/gl/cookies'],
-] as const
+const PATHS = [
+  '',
+  'carta',
+  'hoy',
+  'visitanos',
+  'agenda',
+  'historia',
+  'pedir',
+  'pedido',
+  'cuenta',
+  'entrar',
+  'restablecer',
+  'privacidad',
+  'aviso-legal',
+  'cookies',
+]
+const PAGES = LANGS.flatMap((lang) =>
+  PATHS.map((path) => {
+    const url = `${prefixOf(lang)}/${path}`
+    return [join(url, 'index.html').replace(/\\/g, '/').slice(1), lang, url] as const
+  }),
+)
 
 describe('the checkout page', () => {
   it('holds the checkout island in its language, is kept out of search and the cart links to it', () => {
@@ -81,13 +91,14 @@ describe('the account pages', () => {
 })
 
 describe('the prerendered site', () => {
-  it('writes the nine pages in Spanish and in Galician', () => {
+  it('writes every page in the four languages', () => {
     for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
+    expect(PAGES).toHaveLength(56)
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })
 
   it.each(PAGES)(
-    '%s has a title, a description, a canonical link and both hreflang links',
+    '%s has a title, a description, a canonical link and the hreflang links',
     (file, lang, path) => {
       const html = read(file)
       expect(html).toContain(`<html lang="${lang}">`)
@@ -100,6 +111,15 @@ describe('the prerendered site', () => {
       expect(html).toMatch(
         /<link rel="alternate" hreflang="gl" href="https:\/\/public\.bp\.localhost\/gl[^"]*"\/>/,
       )
+      for (const code of ['en', 'pt']) {
+        expect(html).toMatch(
+          new RegExp(
+            `<link rel="alternate" hreflang="${code}" href="https://public\\.bp\\.localhost/${code}/[^"]*"/>`,
+          ),
+        )
+      }
+      expect(html.match(/<link rel="alternate" hreflang=/g)).toHaveLength(5)
+      expect(html).toContain('hreflang="x-default"')
       expect(html).toContain('<script type="application/ld+json">')
       expect(html).toContain('"@type":"Restaurant"')
     },
@@ -113,6 +133,38 @@ describe('the prerendered site', () => {
       'hreflang="es" href="https://public.bp.localhost/carta"',
     )
     expect(read('index.html')).toContain('hreflang="gl" href="https://public.bp.localhost/gl/"')
+  })
+
+  it('links the four languages of the page in the header and marks the current one', () => {
+    const page = new DOMParser().parseFromString(read('en/carta/index.html'), 'text/html')
+    const links = [...page.querySelectorAll<HTMLAnchorElement>('header nav.lang a')]
+    expect(
+      links.map((link) => [link.textContent, link.getAttribute('href'), link.getAttribute('lang')]),
+    ).toEqual([
+      ['ES', '/carta', 'es'],
+      ['GL', '/gl/carta', 'gl'],
+      ['EN', '/en/carta', 'en'],
+      ['PT', '/pt/carta', 'pt'],
+    ])
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
+      null,
+      null,
+      'true',
+      null,
+    ])
+  })
+
+  it('builds each language from its own menu', () => {
+    expect(read('en/carta/index.html')).toContain('Galician octopus')
+    expect(read('en/carta/index.html')).not.toContain('Pulpo á feira')
+    expect(read('pt/carta/index.html')).toContain('Polvo à galega')
+    expect(read('carta/index.html')).not.toContain('Galician octopus')
+  })
+
+  it('shows the Spanish Historia in English and Portuguese', () => {
+    for (const lang of ['en', 'pt']) {
+      expect(read(`${lang}/historia/index.html`)).toContain('Desde 1962')
+    }
   })
 
   it('shows the dishes with prices from cents and allergen names', () => {

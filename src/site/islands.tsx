@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
+import { AllergenFilter } from './AllergenFilter'
+import { applyLiveAllergens, type LiveAllergens } from './allergen-filter'
+import { refreshCards } from './cards'
 import { CartSummary } from './CartSummary'
 import { CheckoutForm } from './CheckoutForm'
 import {
@@ -15,12 +18,16 @@ import {
 import { TEXTS } from '../i18n'
 import { TrackingPage } from '../tracking/TrackingPage'
 import { Account, viewOf } from '../account/Account'
-import { createApi } from '../account/api'
+import { createApi, csrfToken } from '../account/api'
 import { ResetPassword } from '../account/ResetPassword'
 import { safeReturn } from '../account/session'
 import { SignIn } from '../account/SignIn'
+import { langOf, prefixOf } from './lang'
 import { keepFresh, watchContent } from './live'
 import { TableBanner } from './TableBanner'
+import type { Lang } from './types'
+
+export { normalize } from './cards'
 
 const MENU_URL = '/api/v1/menu'
 const CART_KEY = 'bp-cart'
@@ -51,7 +58,7 @@ export function CartButton({ label, count, href }: { label: string; count: numbe
   )
 }
 
-interface MenuAnswer {
+interface MenuAnswer extends LiveAllergens {
   categories: { items: { id: string; is_available: boolean }[] }[]
   bundles?: { id: string; courses: { options: { id: string; is_available: boolean }[] }[] }[]
 }
@@ -107,7 +114,10 @@ export function watchAvailability(
     fetcher(MENU_URL, { cache: 'no-store' })
       .then((response) => (response.ok ? (response.json() as Promise<MenuAnswer>) : null))
       .then((menu) => {
-        if (menu !== null) applyAvailability(doc, menu, label)
+        if (menu === null) return
+        applyAvailability(doc, menu, label)
+        applyLiveAllergens(doc, menu)
+        doc.dispatchEvent(new Event('bp-menu'))
       })
       .catch(() => undefined)
   }
@@ -121,7 +131,7 @@ export function OrderStatus({
   id,
   token,
 }: {
-  lang: 'es' | 'gl'
+  lang: Lang
   status: string
   id: string
   token: string
@@ -168,36 +178,12 @@ function CartIsland({ label, href, storage }: { label: string; href: string; sto
   return <CartButton label={label} count={count} href={href} />
 }
 
-/** Lower case without accents, so "polbo" finds "Pólbo" and "albarino" finds "Albariño". */
-export function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-}
-
 /** Filters the dishes of the carta as the person types, and hides the categories that end up empty. */
 export function attachSearch(doc: Document): void {
   const form = doc.querySelector<HTMLElement>('[data-island="search"]')
   const input = form?.querySelector('input')
   if (form === null || input === null || input === undefined) return
-  input.addEventListener('input', () => {
-    const wanted = normalize(input.value.trim())
-    for (const card of doc.querySelectorAll<HTMLElement>('[data-dish]')) {
-      card.hidden = wanted !== '' && !normalize(card.textContent).includes(wanted)
-    }
-    for (const category of doc.querySelectorAll<HTMLElement>('[data-category]')) {
-      category.hidden = category.querySelector('[data-dish]:not([hidden])') === null
-    }
-    doc.querySelector('[data-no-results]')?.remove()
-    if (doc.querySelector('[data-dish]:not([hidden])') === null) {
-      const none = doc.createElement('p')
-      none.className = 'muted'
-      none.setAttribute('data-no-results', '')
-      none.textContent = form.dataset['empty'] as string
-      form.after(none)
-    }
-  })
+  input.addEventListener('input', () => refreshCards(doc))
 }
 
 interface PublicStatus {
@@ -356,18 +342,14 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
         />,
       )
     } else if (island === 'cart-summary') {
-      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      const lang = langOf(element.dataset['lang'])
       createRoot(element).render(
-        <CartSummary
-          lang={lang}
-          href={lang === 'gl' ? '/gl/pedir' : '/pedir'}
-          storage={win.sessionStorage}
-        />,
+        <CartSummary lang={lang} href={`${prefixOf(lang)}/pedir`} storage={win.sessionStorage} />,
       )
     } else if (island === 'table') {
       createRoot(element).render(
         <TableBanner
-          lang={element.dataset['lang'] === 'gl' ? 'gl' : 'es'}
+          lang={langOf(element.dataset['lang'])}
           hash={win.location.hash}
           fetcher={win.fetch.bind(win)}
           session={win.sessionStorage}
@@ -379,7 +361,7 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
     } else if (island === 'checkout') {
       createRoot(element).render(
         <CheckoutForm
-          lang={element.dataset['lang'] === 'gl' ? 'gl' : 'es'}
+          lang={langOf(element.dataset['lang'])}
           fetcher={win.fetch.bind(win)}
           session={win.sessionStorage}
           local={win.localStorage}
@@ -387,7 +369,7 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
         />,
       )
     } else if (island === 'tracking') {
-      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      const lang = langOf(element.dataset['lang'])
       const id = new URLSearchParams(win.location.search).get('id') ?? ''
       createRoot(element).render(
         <TrackingPage
@@ -398,7 +380,7 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
         />,
       )
     } else if (island === 'account' || island === 'sign-in' || island === 'reset-password') {
-      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      const lang = langOf(element.dataset['lang'])
       const api = createApi(win.fetch.bind(win), doc)
       const query = new URLSearchParams(win.location.search)
       const go = (url: string) => win.location.assign(url)
@@ -422,6 +404,16 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
           />
         ),
       )
+    } else if (island === 'allergen-filter') {
+      createRoot(element).render(
+        <AllergenFilter
+          lang={langOf(element.dataset['lang'])}
+          doc={doc}
+          api={createApi(win.fetch.bind(win), doc)}
+          storage={win.localStorage}
+          signedIn={csrfToken(doc.cookie) !== ''}
+        />,
+      )
     } else if (island === 'venue-status') {
       watchVenueStatus(doc)
     } else if (island === 'search') {
@@ -429,7 +421,7 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
     } else if (island === 'availability') {
       watchAvailability(doc, element.dataset['soldOut'] as string)
     } else if (island === 'order-status') {
-      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      const lang = langOf(element.dataset['lang'])
       void readLastOrder(win.localStorage).then((order) => {
         if (order !== null)
           createRoot(element).render(

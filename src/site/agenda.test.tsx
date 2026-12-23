@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { agendaJson } from './document'
 import { FIXTURE } from './fixtures'
 import { PageBody, pathOf } from './pages'
-import type { AgendaEvent, SiteData } from './types'
+import type { AgendaEvent, Lang, SiteData } from './types'
 
 const NOW = new Date('2026-12-14T10:00:00.000Z')
 const AGENDA = FIXTURE.agenda as AgendaEvent[]
@@ -16,7 +16,7 @@ const withEvents = (changes: Partial<AgendaEvent>[]): SiteData => ({
   })),
 })
 
-const html = (route: 'inicio' | 'agenda' | 'historia', data: SiteData, lang: 'es' | 'gl' = 'es') =>
+const html = (route: 'inicio' | 'agenda' | 'historia', data: SiteData, lang: Lang = 'es') =>
   renderToStaticMarkup(<PageBody route={route} lang={lang} data={data} now={NOW} />)
 
 describe('paths', () => {
@@ -124,9 +124,11 @@ describe('the Historia page', () => {
     expect(page).toContain('&lt;script&gt;')
   })
 
-  it('falls back to the Spanish text when the Galician one is missing', () => {
-    expect(html('historia', FIXTURE, 'gl')).toContain('<div class="story" lang="es">')
-    expect(html('historia', FIXTURE, 'gl')).toContain('Desde 1962')
+  it('falls back to the Spanish text, marked as Spanish, when the language has none', () => {
+    for (const lang of ['gl', 'en', 'pt'] as const) {
+      expect(html('historia', FIXTURE, lang)).toContain('<div class="story" lang="es">')
+      expect(html('historia', FIXTURE, lang)).toContain('Desde 1962')
+    }
     expect(html('historia', FIXTURE)).not.toContain('<div class="story" lang="es">')
   })
 

@@ -33,6 +33,58 @@
   font-size: 14px;
   margin: 4px 0 0;
 }
+.pub .allergen-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pub .filter-chips {
+  gap: 8px;
+}
+.pub .chip-name {
+  text-transform: lowercase;
+}
+.pub .chip-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 40px;
+  margin-right: -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.pub [data-allergens] .err {
+  margin: 4px 0;
+}
+.pub .filter-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 390px;
+  max-height: calc(100dvh - 24px);
+  margin: 0 auto;
+  overflow-y: auto;
+  border: 0;
+  border-top: 2px solid #1c1a17;
+  box-shadow: 0 -8px 0 0 #1c1a17;
+  color: var(--ink);
+}
+.pub .filter-dialog:not([open]) {
+  display: none;
+}
+.pub .filter-dialog::backdrop {
+  background: rgba(28, 26, 23, 0.55);
+}
+.pub .filter-dialog .chip {
+  cursor: pointer;
+}
+.pub .filter-dialog .banner {
+  font-weight: 400;
+}
 .pub .is-sold-out .dish-name {
   text-decoration: line-through;
 }
@@ -185,6 +237,7 @@
   display: contents;
 }
 .pub [hidden],
+.pub .filter-title,
 .pub .account-link,
 .pub .order-cta,
 .pub .foot-brand,
@@ -377,6 +430,7 @@
   .pub .home-hero .eyebrow,
   .pub .carta .eyebrow,
   .pub .cat-tabs b,
+  .pub .carta .filter-title,
   .pub [data-island='cart-summary'],
   .pub .story > .waiter,
   .pub .co-lines > b {
@@ -388,7 +442,7 @@
   }
 
   .pub .ptop {
-    gap: 14px 20px;
+    gap: 14px;
     padding: 14px var(--side);
   }
   .pub .ptop .tile {
@@ -408,7 +462,7 @@
     background: none;
   }
   .pub .ptop .tabs a {
-    padding: 0 12px;
+    padding: 0 9px;
     border: 2px solid transparent;
     color: #e9e1d3;
     font-weight: 600;
@@ -589,6 +643,28 @@
     max-height: calc(100vh - 40px);
     overflow-y: auto;
     padding: 0 6px 6px 0;
+  }
+  .pub .carta .allergen-filter {
+    order: 1;
+    padding: 20px 22px;
+    border: 2px solid var(--line);
+    background: var(--paper-deep);
+  }
+  .pub .carta [data-island='cart-summary'] {
+    order: 2;
+  }
+  .pub .filter-dialog {
+    inset: 0;
+    width: 560px;
+    max-width: calc(100% - 32px);
+    height: fit-content;
+    margin: auto;
+    padding: 28px;
+    border: 2px solid #1c1a17;
+    box-shadow: var(--shadow-l);
+  }
+  .pub .filter-dialog .grab {
+    display: none;
   }
   .pub .carta .carta-list {
     grid-column: 2;

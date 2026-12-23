@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatPrice } from '../site/format'
 import { lineKey, readCart, saveCart } from '../site/checkout'
+import { prefixOf } from '../site/lang'
 import type { Lang } from '../site/types'
 import type { AccountApi, OrderSummary, Result } from './api'
 import { ACCOUNT_TEXTS, errorText } from './texts'
@@ -63,7 +64,7 @@ export function Orders({ lang, api, session, guard }: Props) {
         <p className="banner banner-info" role="status">
           {texts.repeated}
           {repeated.length > 0 && ` ${texts.dropped}${repeated.join(', ')}.`}{' '}
-          <a href={lang === 'gl' ? '/gl/pedir' : '/pedir'}>{texts.goToCart}</a>
+          <a href={`${prefixOf(lang)}/pedir`}>{texts.goToCart}</a>
         </p>
       )}
       {orders === null && error === null && <p className="muted">{texts.loading}</p>}

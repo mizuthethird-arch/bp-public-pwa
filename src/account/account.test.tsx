@@ -5,6 +5,8 @@ import { Account, viewOf } from './Account'
 import type { AccountApi, Result } from './api'
 import { ResetPassword } from './ResetPassword'
 import { SignIn } from './SignIn'
+import { ACCOUNT_TEXTS } from './texts'
+import type { Lang } from '../site/types'
 
 const ok = <T,>(value: T): Promise<Result<T>> => Promise.resolve({ ok: true, value })
 const fail = (status: number, code: string): Promise<Result<never>> =>
@@ -85,11 +87,7 @@ function fakeApi(changes: Partial<Record<keyof AccountApi, unknown>> = {}): Acco
   } as AccountApi
 }
 
-function showAccount(
-  view: Parameters<typeof viewOf>[0],
-  api = fakeApi(),
-  lang: 'es' | 'gl' = 'es',
-) {
+function showAccount(view: Parameters<typeof viewOf>[0], api = fakeApi(), lang: Lang = 'es') {
   const go = vi.fn()
   render(
     <Account
@@ -130,6 +128,19 @@ describe('SignIn', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos.')
     expect(go).not.toHaveBeenCalled()
+  })
+
+  it.each(['en', 'pt'] as const)('creates an account from the %s page in Spanish', async (lang) => {
+    const texts = ACCOUNT_TEXTS[lang]
+    const api = fakeApi()
+    render(<SignIn lang={lang} api={api} returnTo={`/${lang}/cuenta`} go={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: texts.toRegister }))
+    await userEvent.type(screen.getByLabelText(texts.name), 'Ana')
+    await userEvent.type(screen.getByLabelText(texts.email), 'ana@example.es')
+    await userEvent.type(screen.getByLabelText(texts.password), 'secret-pass-1')
+    await userEvent.click(screen.getAllByRole('checkbox')[0] as HTMLElement)
+    await userEvent.click(screen.getByRole('button', { name: texts.register }))
+    expect(api.register).toHaveBeenCalledWith('ana@example.es', 'secret-pass-1', 'Ana', false, 'es')
   })
 
   it('creates an account with the privacy box and the optional marketing choice, in Galician', async () => {
@@ -244,6 +255,32 @@ describe('Account', () => {
     expect(await screen.findAllByText('x@y.es')).toHaveLength(1)
     await userEvent.click(screen.getByRole('button', { name: 'Pechar sesión' }))
     expect(go).toHaveBeenCalledWith('/gl/')
+  })
+
+  it.each(['en', 'pt'] as const)('signs out to the %s home', async (lang) => {
+    const { go } = showAccount(null, fakeApi(), lang)
+    const name = ACCOUNT_TEXTS[lang].signOut
+    await userEvent.click(await screen.findByRole('button', { name }))
+    expect(go).toHaveBeenCalledWith(`/${lang}/`)
+  })
+
+  it.each(['en', 'pt'] as const)('links the %s cart after a repeat', async (lang) => {
+    const texts = ACCOUNT_TEXTS[lang]
+    showAccount('pedidos', fakeApi(), lang)
+    const [repeat] = await screen.findAllByRole('button', { name: texts.repeat })
+    await userEvent.click(repeat as HTMLElement)
+    expect(await screen.findByRole('link', { name: texts.goToCart })).toHaveAttribute(
+      'href',
+      `/${lang}/pedir`,
+    )
+  })
+
+  it('offers only Spanish and Galician as the language of the messages', async () => {
+    showAccount('datos', fakeApi(), 'en')
+    const select = await screen.findByLabelText(ACCOUNT_TEXTS.en.language)
+    const options = [...select.querySelectorAll('option')].map((option) => option.value)
+    expect(options).toEqual(['es', 'gl'])
+    expect(select).toHaveValue('es')
   })
 
   it('lists the orders and repeats one into the cart, naming what is gone', async () => {
