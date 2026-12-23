@@ -850,7 +850,7 @@
   .pub .visit .hours {
     padding: 20px 22px;
     border: 2px solid var(--line);
-    background: var(--paper-deep);
+    background: var(--paper);
     box-shadow: var(--shadow);
   }
   .pub .visit .hours .secband {
