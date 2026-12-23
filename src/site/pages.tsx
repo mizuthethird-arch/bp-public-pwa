@@ -573,12 +573,12 @@ function Agenda({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
 }
 
 function Historia({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
-  const text = data.historia[lang] ?? data.historia.es
-  if (text === null) return <p className="muted">{texts.historia.empty}</p>
+  const text = data.historia[lang] ?? data.historia.es ?? texts.historia.empty
+  const hasHeading = /^\s*# /m.test(text)
   return (
     <div className="story">
       <Waiter />
-      <Markdown text={text} />
+      <Markdown text={hasHeading ? text : `# ${texts.nav.historia}\n\n${text}`} />
     </div>
   )
 }
