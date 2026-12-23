@@ -1,5 +1,7 @@
+import en from '../i18n/en.json'
 import es from '../i18n/es.json'
 import gl from '../i18n/gl.json'
+import pt from '../i18n/pt.json'
 import type { Lang } from './types'
 
 export interface CheckoutTexts {
@@ -37,6 +39,16 @@ export interface CheckoutTexts {
   errors: Record<string, string>
 }
 
-export const CHECKOUT_TEXTS: Record<Lang, CheckoutTexts> = { es: es.checkout, gl: gl.checkout }
+export const CHECKOUT_TEXTS: Record<Lang, CheckoutTexts> = {
+  es: es.checkout,
+  gl: gl.checkout,
+  en: en.checkout,
+  pt: pt.checkout,
+}
 
-export const TABLE_TEXTS: Record<Lang, typeof es.table> = { es: es.table, gl: gl.table }
+export const TABLE_TEXTS: Record<Lang, typeof es.table> = {
+  es: es.table,
+  gl: gl.table,
+  en: en.table,
+  pt: pt.table,
+}

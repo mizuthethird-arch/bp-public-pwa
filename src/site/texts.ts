@@ -1,5 +1,7 @@
+import en from '../i18n/en.json'
 import es from '../i18n/es.json'
 import gl from '../i18n/gl.json'
+import pt from '../i18n/pt.json'
 import { LEGAL, type LegalPage } from './legal'
 import type { Lang, Route } from './types'
 
@@ -42,6 +44,25 @@ export interface SiteTexts {
     sheet: string
     pairs: string
     sizes: string
+    traces: string
+    tracesNote: string
+    noInfo: string
+    optionsNoInfo: string
+    filter: {
+      open: string
+      title: string
+      help: string
+      group: string
+      close: string
+      clear: string
+      show: string
+      count: string
+      without: string
+      remove: string
+      none: string
+      warning: string
+      saveError: string
+    }
     choices: {
       required: string
       optional: string
@@ -107,4 +128,6 @@ function withLegal(lang: Lang, texts: typeof es.site): SiteTexts {
 export const TEXTS: Record<Lang, SiteTexts> = {
   es: withLegal('es', es.site),
   gl: withLegal('gl', gl.site),
+  en: withLegal('en', en.site),
+  pt: withLegal('pt', pt.site),
 }

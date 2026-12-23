@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { TEXTS } from '../i18n'
 import { PushOptIn } from '../push/PushOptIn'
+import type { ApiLang } from '../site/lang'
 import type { Lang } from '../site/types'
 import type { AccountApi, Preferences, Profile as Me, Result } from './api'
 import { ACCOUNT_TEXTS, errorText } from './texts'
@@ -112,7 +113,7 @@ export function Profile({ lang, api, me, guard }: Props) {
               id="pr-lang"
               className="input"
               value={prefs.language}
-              onChange={(event) => setPrefs({ ...prefs, language: event.target.value as Lang })}
+              onChange={(event) => setPrefs({ ...prefs, language: event.target.value as ApiLang })}
             >
               <option value="es">Español</option>
               <option value="gl">Galego</option>

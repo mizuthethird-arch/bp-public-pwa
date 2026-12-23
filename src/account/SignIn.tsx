@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { apiLang } from '../site/lang'
 import { privacyPath } from '../site/legal'
 import type { Lang } from '../site/types'
 import type { AccountApi } from './api'
@@ -39,7 +40,7 @@ export function SignIn({ lang, api, returnTo, go }: Props) {
       mode === 'login'
         ? await api.login(email, password)
         : mode === 'register'
-          ? await api.register(email, password, name, marketing, lang)
+          ? await api.register(email, password, name, marketing, apiLang(lang))
           : await api.forgot(email)
     setBusy(false)
     if (!answer.ok) setError(answer.code)

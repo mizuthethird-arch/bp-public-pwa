@@ -1,3 +1,6 @@
+import { prefixOf, type ApiLang } from './lang'
+import type { Lang } from './types'
+
 const CART_KEY = 'bp-cart'
 const ORDER_KEY = 'bp-last-order'
 const MAX_QTY = 20
@@ -152,7 +155,7 @@ export function getQuote(
   return call(fetcher, '/api/v1/orders/quote', post({ items: items(lines), pickup }))
 }
 
-function orderBody(lines: CartLine[], locale: 'es' | 'gl', details: Details) {
+function orderBody(lines: CartLine[], locale: ApiLang, details: Details) {
   const optional = (name: string, value: string) =>
     value.trim() === '' ? {} : { [name]: value.trim() }
   return {
@@ -171,7 +174,7 @@ export function placeOrder(
   key: string,
   lines: CartLine[],
   pickup: string,
-  locale: 'es' | 'gl',
+  locale: ApiLang,
   details: Details,
   paymentMode: PaymentMode = 'at_pickup',
 ): Promise<Answer<Placed>> {
@@ -185,7 +188,7 @@ export function placeTableOrder(
   token: string,
   key: string,
   lines: CartLine[],
-  locale: 'es' | 'gl',
+  locale: ApiLang,
   details: Details,
 ): Promise<Answer<Placed>> {
   return call(
@@ -260,7 +263,6 @@ export function saveLastOrder(
 }
 
 /** The private tracking page of an order, in the language of the page that links to it. */
-export function trackingUrl(id: string, token: string, lang: 'es' | 'gl'): string {
-  const prefix = lang === 'gl' ? '/gl' : ''
-  return `${prefix}/pedido?id=${encodeURIComponent(id)}#${token}`
+export function trackingUrl(id: string, token: string, lang: Lang): string {
+  return `${prefixOf(lang)}/pedido?id=${encodeURIComponent(id)}#${token}`
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Texts } from '../i18n'
 import { getPaymentSession, saveCart, type PaymentSession } from '../site/checkout'
+import { prefixOf } from '../site/lang'
 import type { Lang } from '../site/types'
 
 const POLL_MS = 3000
@@ -58,7 +59,7 @@ export function PaymentNote({ orderId, texts, lang, fetcher, session }: Props) {
     return (
       <div className="banner banner-err" role="alert">
         <span>{texts.paymentFailed}</span>{' '}
-        <a href={lang === 'gl' ? '/gl/pedir' : '/pedir'}>{texts.payAtPickupInstead}</a>
+        <a href={`${prefixOf(lang)}/pedir`}>{texts.payAtPickupInstead}</a>
       </div>
     )
   }

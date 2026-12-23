@@ -15,6 +15,7 @@ import {
 } from './islands'
 import { render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { CHECKOUT_TEXTS } from './checkout-texts'
 import { CHOICES_FIXTURE } from './fixtures'
 import { PageBody } from './pages'
 import type { SiteData } from './types'
@@ -112,6 +113,85 @@ describe('watchAvailability', () => {
     document.dispatchEvent(new Event('visibilitychange'))
     expect((fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(before)
     stop()
+  })
+})
+
+describe('the live allergens', () => {
+  const answer = (ok: boolean) =>
+    vi.fn(() =>
+      Promise.resolve({
+        ok,
+        json: () =>
+          Promise.resolve({
+            categories: [
+              {
+                items: [
+                  {
+                    id: 'p-1',
+                    is_available: true,
+                    allergens: [{ code: 'gluten', name: 'Gluten', may_contain: false }],
+                    allergens_confirmed: true,
+                  },
+                ],
+              },
+            ],
+          }),
+      }),
+    ) as unknown as typeof fetch
+
+  /** What the card contained each time the page said the menu was read. */
+  async function seenOn(fetcher: typeof fetch) {
+    page()
+    const seen: (string | undefined)[] = []
+    const listen = () =>
+      seen.push(document.querySelector<HTMLElement>('[data-dish="p-1"]')?.dataset['allergens'])
+    document.addEventListener('bp-menu', listen)
+    const stop = watchAvailability(document, 'Agotado', fetcher)
+    await vi.advanceTimersByTimeAsync(0)
+    stop()
+    document.removeEventListener('bp-menu', listen)
+    return seen
+  }
+
+  it('are on the cards when the page hears that the menu was read', async () => {
+    expect(await seenOn(answer(true))).toEqual(['gluten'])
+  })
+
+  it('stay as they are when the menu cannot be read', async () => {
+    expect(await seenOn(answer(false))).toEqual([])
+  })
+})
+
+describe('the allergen filter island', () => {
+  async function open(cookie: string) {
+    document.cookie = cookie
+    const fetcher = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(new Response('{"allergen_filter":["gluten"]}', { status: 200 })),
+    )
+    vi.stubGlobal('fetch', fetcher)
+    document.body.innerHTML = `<div data-island="allergen-filter" data-lang="es"></div>
+      <article data-dish="p-1" data-allergens="gluten" data-traces="">Croquetas</article>`
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    return fetcher.mock.calls.map(([url]) => url)
+  }
+
+  afterEach(() => {
+    document.cookie = 'bp_csrf=; max-age=0'
+    vi.unstubAllGlobals()
+  })
+
+  it('asks nothing for a guest', async () => {
+    expect(await open('other=1')).toEqual([])
+    expect(document.querySelector('[data-island="allergen-filter"] button')).not.toBeNull()
+    expect(document.querySelector<HTMLElement>('[data-dish]')?.hidden).toBe(false)
+  })
+
+  it('applies the filter of a signed-in customer', async () => {
+    expect(await open('bp_csrf=t')).toEqual(['/api/v1/me/preferences'])
+    expect(document.querySelector<HTMLElement>('[data-dish]')?.hidden).toBe(true)
   })
 })
 
@@ -259,6 +339,22 @@ describe('mountIslands', () => {
       'O teu pedido está baleiro.',
     )
     expect(document.querySelector('[data-island="cart"] a')?.getAttribute('href')).toBe('/gl/pedir')
+    vi.unstubAllGlobals()
+  })
+
+  it.each(['en', 'pt'] as const)('starts the checkout in %s', async (lang) => {
+    document.body.innerHTML = `<div data-island="checkout" data-lang="${lang}"></div>`
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))),
+    )
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(document.querySelector('[data-island="checkout"]')?.textContent).toContain(
+      CHECKOUT_TEXTS[lang].empty,
+    )
     vi.unstubAllGlobals()
   })
 

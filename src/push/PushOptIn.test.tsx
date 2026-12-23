@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import es from '../i18n/es.json'
 import { PushOptIn } from './PushOptIn'
+import type { Lang } from '../site/types'
 import type { PushDeps, PushEnv } from './push'
 
 const texts = es.push
@@ -45,11 +46,11 @@ function deps(permission: NotificationPermission, subscribeStatus = 201): PushDe
   }
 }
 
-function view(overrides: { deps?: PushDeps; env?: PushEnv } = {}) {
+function view(overrides: { deps?: PushDeps; env?: PushEnv; lang?: Lang } = {}) {
   return render(
     <PushOptIn
       texts={texts}
-      lang="es"
+      lang={overrides.lang ?? 'es'}
       target={guest}
       label="optInOrder"
       scope="order-o-1"
@@ -78,6 +79,15 @@ describe('PushOptIn', () => {
     await userEvent.click(screen.getByRole('button', { name: texts.optInOrder }))
     expect(await screen.findByText(texts.on)).toBeInTheDocument()
     expect(localStorage.getItem('bp_push_order-o-1')).toBe('sub-1')
+  })
+
+  it.each(['en', 'pt'] as const)('asks for Spanish messages from the %s page', async (lang) => {
+    const d = deps('granted')
+    view({ deps: d, lang })
+    await userEvent.click(screen.getByRole('button', { name: texts.optInOrder }))
+    await screen.findByText(texts.on)
+    const bodies = vi.mocked(d.fetcher).mock.calls.flatMap(([, init]) => init?.body ?? [])
+    expect(JSON.parse(bodies[0] as string)).toMatchObject({ locale: 'es' })
   })
 
   it('shows the device label for the account and the staff label for the console', () => {

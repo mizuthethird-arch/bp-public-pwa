@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { prefixOf } from '../site/lang'
 import type { Lang } from '../site/types'
 import type { AccountApi, Profile as Me, Result } from './api'
 import { Orders } from './Orders'
@@ -51,7 +52,7 @@ export function Account({ lang, api, view, session, local, go }: Props) {
   async function signOut() {
     await api.logout()
     clearCustomerData(session, local)
-    go(lang === 'gl' ? '/gl/' : '/')
+    go(`${prefixOf(lang)}/`)
   }
 
   if (deleted) {

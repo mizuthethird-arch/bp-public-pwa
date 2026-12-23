@@ -1,3 +1,5 @@
+import type { ApiLang } from '../site/lang'
+
 export type Support = 'ready' | 'needs_install' | 'unsupported'
 
 export interface PushEnv {
@@ -104,7 +106,7 @@ async function sendToNotify(deps: PushDeps, body: string, retry: boolean): Promi
 export async function enablePush(
   deps: PushDeps,
   target: PushTarget,
-  locale: 'es' | 'gl',
+  locale: ApiLang,
 ): Promise<Outcome> {
   if ((await deps.requestPermission()) !== 'granted') return { ok: false, reason: 'denied' }
   try {

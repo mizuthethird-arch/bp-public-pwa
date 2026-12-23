@@ -6,6 +6,8 @@ import { BundleCard } from './BundleCard'
 import { Choices } from './Choices'
 import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
 import { formatPrices } from './format'
+import { codesOf } from './allergen-filter'
+import { apiLang, prefixOf } from './lang'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
 import type { Dish, Lang, Route, SiteData, Today, Venue } from './types'
@@ -29,10 +31,9 @@ const SLUG: Record<Route, string> = {
   cookies: 'cookies',
 }
 
-/** The path of a page: Spanish at the root, Galician under /gl. The home page ends in a slash only in Galician. */
+/** The path of a page: Spanish at the root, the other languages under their prefix. */
 export function pathOf(route: Route, lang: Lang): string {
-  if (lang === 'es') return route === 'inicio' ? '/' : `/${SLUG[route]}`
-  return route === 'inicio' ? '/gl/' : `/gl/${SLUG[route]}`
+  return `${prefixOf(lang)}/${SLUG[route]}`
 }
 
 /** The street, postal code and city of the bar in one line; empty when it has none. */
@@ -118,7 +119,12 @@ function DishCard({
 }) {
   const soldOut = !dish.is_available
   return (
-    <article className={`dish card${soldOut ? ' is-sold-out' : ''}`} data-dish={dish.id}>
+    <article
+      className={`dish card${soldOut ? ' is-sold-out' : ''}`}
+      data-dish={dish.id}
+      data-allergens={codesOf(dish.allergens, false)}
+      data-traces={codesOf(dish.allergens, true)}
+    >
       <div className="thumb">
         {dish.photo_thumb_url === null ? (
           <Plate />
@@ -132,11 +138,20 @@ function DishCard({
         <h3 className="dish-name">{dish.name}</h3>
         {dish.description !== null && <p className="muted">{dish.description}</p>}
         <p className="dish-price">{formatPrices(dish.variants)}</p>
-        <Allergens allergens={dish.allergens} texts={texts} />
+        <Allergens
+          allergens={dish.allergens}
+          isConfirmed={dish.allergens_confirmed}
+          texts={texts}
+        />
         <Sheet dish={dish} texts={texts} names={names} />
         {dish.modifier_groups?.map((group) => (
           <Choices key={group.id} group={group} texts={texts} />
         ))}
+        {(dish.modifier_groups ?? []).length > 0 && (
+          <p className="t-s muted" data-options-no-info>
+            {texts.carta.optionsNoInfo}
+          </p>
+        )}
         <p className="dish-add">
           {dish.variants.map((variant) => (
             <button
@@ -217,23 +232,30 @@ function Inicio({ data, texts, lang, now }: ContentProps) {
       </div>
       <StatusIsland texts={texts} />
       {dishes.length > 0 && (
-        <section aria-labelledby="hoy-inicio">
-          <h2 id="hoy-inicio" className="secband">
-            {text.todayTitle}
-            <small>{day}</small>
-          </h2>
-          <div className="dgrid">
-            {dishes.map(({ dish, kind }) => (
-              <DishCard key={dish.id} dish={dish} kind={kind} texts={texts} names={names} />
-            ))}
-          </div>
-        </section>
+        <>
+          <FilterIsland lang={lang} />
+          <section aria-labelledby="hoy-inicio" data-category>
+            <h2 id="hoy-inicio" className="secband">
+              {text.todayTitle}
+              <small>{day}</small>
+            </h2>
+            <div className="dgrid">
+              {dishes.map(({ dish, kind }) => (
+                <DishCard key={dish.id} dish={dish} kind={kind} texts={texts} names={names} />
+              ))}
+            </div>
+          </section>
+        </>
       )}
       <div data-island="next-events" data-lang={lang}>
         <NextEvents events={data.agenda} lang={lang} now={now} />
       </div>
     </>
   )
+}
+
+function FilterIsland({ lang }: { lang: Lang }) {
+  return <div data-island="allergen-filter" data-lang={lang} className="allergen-filter" />
 }
 
 function StatusIsland({ texts }: { texts: SiteTexts }) {
@@ -283,6 +305,7 @@ function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: 
         />
       </form>
       <div className="carta-side">
+        <FilterIsland lang={lang} />
         <nav className="cat-tabs" aria-label={texts.carta.categories}>
           <b className="t-sh">{texts.carta.categories}</b>
           {bundles.length > 0 && (
@@ -362,7 +385,7 @@ function DishGroup({
 }) {
   if (dishes.length === 0) return null
   return (
-    <section aria-label={title}>
+    <section aria-label={title} data-category>
       <h2 className="secband">{title}</h2>
       <div className="dgrid">
         {dishes.map((dish) => (
@@ -386,6 +409,7 @@ function Hoy({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: La
       <h1 className="h1p">{texts.hoy.heading}</h1>
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
       <StatusIsland texts={texts} />
+      <FilterIsland lang={lang} />
       {none && <p className="muted">{texts.hoy.empty}</p>}
       <DishGroup
         title={texts.hoy.dish}
@@ -408,7 +432,7 @@ const AMENITY_ICON: Record<string, ArtIcon> = {
 function Visitanos({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
   const { venue } = data
   const address = addressOf(venue)
-  const faqs = data.faqs.filter((faq) => faq.locale === lang)
+  const faqs = data.faqs.filter((faq) => faq.locale === apiLang(lang))
   const text = texts.visitanos
   return (
     <>
@@ -440,7 +464,11 @@ function Visitanos({ data, texts, lang }: { data: SiteData; texts: SiteTexts; la
                 {text.faqs}
               </h2>
               {faqs.map((faq) => (
-                <details key={faq.question} className="faq">
+                <details
+                  key={faq.question}
+                  className="faq"
+                  lang={faq.locale === lang ? undefined : faq.locale}
+                >
                   <summary className="q">{faq.question}</summary>
                   <p className="a">{faq.answer}</p>
                 </details>

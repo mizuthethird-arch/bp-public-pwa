@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { PushTexts } from '../i18n'
+import { apiLang } from '../site/lang'
 import type { Lang } from '../site/types'
 import {
   browserDeps,
@@ -34,7 +35,7 @@ export function PushOptIn({ texts, lang, target, label, scope, deps, env }: Prop
 
   async function turnOn() {
     setState('working')
-    const outcome = await enablePush(deps ?? browserDeps(), target, lang)
+    const outcome = await enablePush(deps ?? browserDeps(), target, apiLang(lang))
     if (outcome.ok) {
       localStorage.setItem(key, outcome.id)
       setStoredId(outcome.id)

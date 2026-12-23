@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n'
+import { apiLang } from '../site/lang'
 
 export type Category = 'football' | 'music' | 'special_menu' | 'party'
 
@@ -40,7 +41,8 @@ export async function fetchAgenda(category?: Category): Promise<AgendaEvent[]> {
 export const fetchEvent = (id: string) => read<AgendaEvent>(`/events/${encodeURIComponent(id)}`)
 
 /** The published text of a page in one language, or null when it has none yet. */
-export const fetchPage = (slug: string, lang: Lang) => read<Page>(`/pages/${slug}?locale=${lang}`)
+export const fetchPage = (slug: string, lang: Lang) =>
+  read<Page>(`/pages/${slug}?locale=${apiLang(lang)}`)
 
 /** Where the calendar file of an event is served. */
 export const icsUrl = (id: string) => `/api/v1/events/${encodeURIComponent(id)}.ics`

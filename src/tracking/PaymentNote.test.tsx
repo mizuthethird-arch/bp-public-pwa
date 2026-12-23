@@ -1,12 +1,13 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TEXTS } from '../i18n'
+import type { Lang } from '../site/types'
 import { PaymentNote } from './PaymentNote'
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 const session = (status: string) => json(200, { status, redirect_url: 'https://pay.test/s/1' })
 
-function show(fetcher: ReturnType<typeof vi.fn>, lang: 'es' | 'gl' = 'es') {
+function show(fetcher: ReturnType<typeof vi.fn>, lang: Lang = 'es') {
   return render(
     <PaymentNote
       orderId="o-1"
@@ -68,6 +69,15 @@ describe('the online payment on the tracking page', () => {
       '/gl/pedir',
     )
     expect(sessionStorage.getItem('bp-cart')).not.toBeNull()
+  })
+
+  it.each(['en', 'pt'] as const)('links to the %s cart', async (lang) => {
+    show(
+      vi.fn(() => Promise.resolve(session('failed'))),
+      lang,
+    )
+    const name = TEXTS[lang].payAtPickupInstead
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', `/${lang}/pedir`)
   })
 
   it('links to the Spanish cart in Spanish', async () => {

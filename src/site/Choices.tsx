@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Allergens } from './Allergens'
+import { codesOf } from './allergen-filter'
 import { formatPrice } from './format'
 import type { SiteTexts } from './texts'
 import type { BundleOption, Modifier } from './types'
@@ -32,7 +33,14 @@ export function Choices({ group, texts }: { group: Group; texts: SiteTexts }) {
         {name} · {min > 0 ? text.required : text.optional}
       </legend>
       {group.modifiers.map((option) => (
-        <div key={option.id}>
+        <div
+          key={option.id}
+          {...(option.allergens !== undefined && {
+            'data-option': option.id,
+            'data-allergens': codesOf(option.allergens, false),
+            'data-traces': codesOf(option.allergens, true),
+          })}
+        >
           <label className="check">
             <input
               type={min === 1 && max === 1 ? 'radio' : 'checkbox'}
@@ -50,7 +58,11 @@ export function Choices({ group, texts }: { group: Group; texts: SiteTexts }) {
             </span>
           </label>
           {option.allergens !== undefined && (
-            <Allergens allergens={option.allergens} texts={texts} />
+            <Allergens
+              allergens={option.allergens}
+              isConfirmed={option.allergens_confirmed}
+              texts={texts}
+            />
           )}
         </div>
       ))}

@@ -1,3 +1,4 @@
+import { LANGS, type ApiLang } from './lang'
 import type { AgendaEvent, Announcement, Dish, Faq, Lang, SiteData } from './types'
 
 async function read<T>(base: string, path: string): Promise<T> {
@@ -29,13 +30,13 @@ interface TodayFeature {
 }
 
 /** The dishes of today: the menu service answers each one with its note. */
-async function loadToday(base: string): Promise<SiteData['today']> {
+async function loadToday(base: string, lang: Lang): Promise<SiteData['today']> {
   const today = await read<{
     date: string
     plato_del_dia: TodayFeature | null
     temporada: TodayFeature[]
     de_la_casa: TodayFeature[]
-  }>(base, '/menu/today')
+  }>(base, `/menu/today?locale=${lang}`)
   return {
     date: today.date,
     plato_del_dia: today.plato_del_dia?.dish ?? null,
@@ -45,7 +46,7 @@ async function loadToday(base: string): Promise<SiteData['today']> {
 }
 
 /** The published Historia text of one language, or null when there is none or the service does not answer. */
-async function loadHistoria(base: string, lang: Lang): Promise<string | null> {
+async function loadHistoria(base: string, lang: ApiLang): Promise<string | null> {
   try {
     return (await read<{ body_md: string }>(base, `/pages/historia?locale=${lang}`)).body_md
   } catch {
@@ -62,11 +63,9 @@ async function loadFaqs(base: string): Promise<Faq[]> {
   }
 }
 
-/** The public data the pages are built from: the menu, today, the venue and the content, read through the gateway. */
-export async function loadSiteData(base: string): Promise<SiteData> {
-  const [menu, today, venue, agenda, announcements, es, gl, faqs] = await Promise.all([
-    read<SiteData['menu']>(base, '/menu'),
-    loadToday(base),
+/** The public data the pages are built from, read through the gateway: the menu and today in each language, the rest once. */
+export async function loadSiteData(base: string): Promise<Record<Lang, SiteData>> {
+  const [venue, agenda, announcements, es, gl, faqs] = await Promise.all([
     read<SiteData['venue']>(base, '/venue'),
     loadAgenda(base),
     loadAnnouncements(base),
@@ -74,5 +73,15 @@ export async function loadSiteData(base: string): Promise<SiteData> {
     loadHistoria(base, 'gl'),
     loadFaqs(base),
   ])
-  return { menu, today, venue, agenda, announcements, historia: { es, gl }, faqs }
+  const shared = { venue, agenda, announcements, historia: { es, gl }, faqs }
+  const pages = await Promise.all(
+    LANGS.map(async (lang) => {
+      const [menu, today] = await Promise.all([
+        read<SiteData['menu']>(base, `/menu?locale=${lang}`),
+        loadToday(base, lang),
+      ])
+      return [lang, { ...shared, menu, today }]
+    }),
+  )
+  return Object.fromEntries(pages) as Record<Lang, SiteData>
 }

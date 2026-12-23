@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { fetchAgenda, fetchAnnouncements, fetchPage } from '../content/api'
 import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
+import { langOf } from './lang'
 import type { Lang } from './types'
 
 const REFRESH_MS = 30_000
@@ -23,11 +24,8 @@ export function keepFresh(doc: Document, refresh: () => void): () => void {
 }
 
 async function readHistoria(lang: Lang): Promise<ReactNode> {
-  const [page, spanish] = await Promise.all([
-    fetchPage('historia', lang),
-    fetchPage('historia', 'es'),
-  ])
-  const historia = { es: spanish?.body_md ?? null, gl: null, [lang]: page?.body_md ?? null }
+  const [es, gl] = await Promise.all([fetchPage('historia', 'es'), fetchPage('historia', 'gl')])
+  const historia = { es: es?.body_md ?? null, gl: gl?.body_md ?? null }
   return <HistoriaText historia={historia} lang={lang} />
 }
 
@@ -50,7 +48,7 @@ function hidePast(element: HTMLElement): void {
 export function watchContent(element: HTMLElement): (() => void) | null {
   const read = PARTS[element.dataset['island'] ?? '']
   if (read === undefined) return null
-  const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+  const lang = langOf(element.dataset['lang'])
   let root: Root | null = null
   return keepFresh(element.ownerDocument, () => {
     read(lang)

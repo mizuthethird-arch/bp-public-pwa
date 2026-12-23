@@ -1,3 +1,4 @@
+import { prefixOf } from './lang'
 import type { Lang } from './types'
 
 export type LegalPage = 'privacidad' | 'aviso-legal' | 'cookies'
@@ -19,12 +20,19 @@ export const POLICY_VERSION = '2026-12'
 
 /** The privacy policy page in the given language. */
 export function privacyPath(lang: Lang): string {
-  return lang === 'es' ? '/privacidad' : '/gl/privacidad'
+  return `${prefixOf(lang)}/privacidad`
 }
 
 const IN_FORCE: Record<Lang, string> = {
   es: 'en vigor desde el 17 de diciembre de 2026',
   gl: 'en vigor desde o 17 de decembro de 2026',
+  en: 'in force since 17 December 2026',
+  pt: 'em vigor desde 17 de dezembro de 2026',
+}
+
+const PREVAILS = {
+  en: 'This is a translation. If there is any difference, the Spanish version prevails.',
+  pt: 'Este texto é uma tradução. Se houver diferenças, a versão em espanhol prevalece.',
 }
 
 /** The controller of the site. The client must supply the real values before launch. */
@@ -36,69 +44,99 @@ export const LEGAL_OWNER = {
   registry: '[Datos registrales pendientes]',
 }
 
-export const PROCESSORS: { service: string; es: string; gl: string }[] = [
+export const PROCESSORS: ({ service: string } & Record<Lang, string>)[] = [
   {
     service: 'identity',
     es: 'cuenta y acceso: correo, nombre, teléfono, contraseña cifrada y sesiones',
     gl: 'conta e acceso: correo, nome, teléfono, contrasinal cifrado e sesións',
+    en: 'account and sign-in: email, name, phone, encrypted password and sessions',
+    pt: 'conta e acesso: email, nome, telefone, palavra-passe cifrada e sessões',
   },
   {
     service: 'customers',
     es: 'ficha de cliente, preferencias y consentimientos; el teléfono se guarda cifrado con sus 3 últimas cifras',
     gl: 'ficha de cliente, preferencias e consentimentos; o teléfono gárdase cifrado coas súas 3 últimas cifras',
+    en: 'customer record, preferences and consents; the phone is stored encrypted with its last 3 digits',
+    pt: 'ficha de cliente, preferências e consentimentos; o telefone é guardado cifrado com os seus 3 últimos dígitos',
   },
   {
     service: 'ordering',
     es: 'pedidos: nombre, teléfono, hora de recogida, productos y notas',
     gl: 'pedidos: nome, teléfono, hora de recollida, produtos e notas',
+    en: 'orders: name, phone, pickup time, products and notes',
+    pt: 'pedidos: nome, telefone, hora de levantamento, produtos e notas',
   },
   {
     service: 'payments',
     es: 'cobros al recoger: importe y forma de pago, nunca datos de tarjeta',
     gl: 'cobros ao recoller: importe e forma de pagamento, nunca datos de tarxeta',
+    en: 'payments at pickup: amount and payment method, never card details',
+    pt: 'pagamentos ao levantar: valor e forma de pagamento, nunca dados do cartão',
   },
   {
     service: 'notify',
     es: 'avisos: correo y suscripción a notificaciones, con su registro de envíos',
     gl: 'avisos: correo e subscrición a notificacións, co seu rexistro de envíos',
+    en: 'messages: email and notification subscription, with a record of what was sent',
+    pt: 'avisos: email e subscrição de notificações, com o registo dos envios',
   },
   {
     service: 'ops',
     es: 'registro de seguridad: quién cambió qué y una huella cifrada de la IP',
     gl: 'rexistro de seguridade: quen cambiou que e unha pegada cifrada da IP',
+    en: 'security log: who changed what and an encrypted fingerprint of the IP address',
+    pt: 'registo de segurança: quem mudou o quê e uma impressão cifrada do IP',
   },
 ]
 
-export const STORAGE: { name: string; kind: string; es: string; gl: string }[] = [
+export const STORAGE: ({ name: string; kind: string } & Record<Lang, string>)[] = [
   {
     name: '__Host-bp_c_at',
     kind: 'cookie',
     es: 'mantiene tu sesión abierta (15 minutos)',
     gl: 'mantén a túa sesión aberta (15 minutos)',
+    en: 'keeps your session open (15 minutes)',
+    pt: 'mantém a tua sessão aberta (15 minutos)',
   },
   {
     name: 'bp_c_rt',
     kind: 'cookie',
     es: 'renueva la sesión sin volver a entrar (12 horas)',
     gl: 'renova a sesión sen volver entrar (12 horas)',
+    en: 'renews the session without signing in again (12 hours)',
+    pt: 'renova a sessão sem voltar a entrar (12 horas)',
   },
   {
     name: '__Host-bp_csrf',
     kind: 'cookie',
     es: 'protege los formularios contra envíos falsos (12 horas)',
     gl: 'protexe os formularios contra envíos falsos (12 horas)',
+    en: 'protects the forms against forged requests (12 hours)',
+    pt: 'protege os formulários contra envios falsos (12 horas)',
   },
   {
     name: 'bp-cart',
     kind: 'sessionStorage',
     es: 'guarda tu pedido mientras lo preparas; se borra al cerrar la pestaña',
     gl: 'garda o teu pedido mentres o preparas; bórrase ao pechar a lapela',
+    en: 'keeps your order while you prepare it; it is deleted when you close the tab',
+    pt: 'guarda o teu pedido enquanto o preparas; apaga-se ao fechar o separador',
   },
   {
     name: 'bp-last-order',
     kind: 'localStorage',
     es: 'te deja seguir tu último pedido hasta recogerlo',
     gl: 'permíteche seguir o teu último pedido ata recollelo',
+    en: 'lets you track your last order until you collect it',
+    pt: 'deixa-te acompanhar o teu último pedido até o levantares',
+  },
+  {
+    name: 'bp-allergens',
+    kind: 'localStorage',
+    es: 'recuerda los alérgenos que excluyes en la carta; se borra al cerrar la sesión o desde tu navegador',
+    gl: 'lembra os alérxenos que exclúes na carta; bórrase ao pechar a sesión ou desde o teu navegador',
+    en: 'remembers the allergens you exclude from the menu; it is deleted when you sign out or from your browser',
+    pt: 'lembra os alergénios que excluis na ementa; apaga-se ao terminar a sessão ou a partir do teu navegador',
   },
 ]
 
@@ -304,4 +342,201 @@ const gl: Record<LegalPage, LegalText> = {
   },
 }
 
-export const LEGAL: Record<Lang, Record<LegalPage, LegalText>> = { es, gl }
+const en: Record<LegalPage, LegalText> = {
+  privacidad: {
+    title: 'Privacy policy',
+    description:
+      'What data Bar Praza processes when you order or have an account, why, and what your rights are.',
+    sections: [
+      { heading: 'Who processes your data', paragraphs: [owner] },
+      {
+        heading: 'Why and on what legal basis',
+        paragraphs: [],
+        list: [
+          'To prepare and hand over your pickup order: performance of the contract (art. 6.1.b GDPR).',
+          'Your account, your past orders and your preferences: performance of the contract (art. 6.1.b GDPR).',
+          'Order ready notifications and messages from the bar: your consent, which you can withdraw at any time (art. 6.1.a GDPR).',
+          'Security of the service and prevention of abuse: legitimate interest (art. 6.1.f GDPR).',
+          'Accounting and tax duties: legal obligation (art. 6.1.c GDPR).',
+        ],
+      },
+      {
+        heading: 'How long we keep it',
+        paragraphs: [],
+        list: [
+          'Account and preferences: until you delete the account.',
+          'Orders: 6 years because of accounting rules, with the phone reduced to its last 3 digits.',
+          'Security logs and sign-in attempts: 12 months.',
+          'Sessions: deleted 30 days after they expire.',
+        ],
+      },
+      {
+        heading: 'Where your data is',
+        paragraphs: ['Each part of the system keeps only the data it needs, in its own database:'],
+      },
+      {
+        heading: 'Providers',
+        paragraphs: [
+          'The hosting and email providers act as data processors under a signed contract. They will be named here before the service opens. There are no transfers outside the European Economic Area.',
+        ],
+      },
+      {
+        heading: 'Your rights',
+        paragraphs: [
+          'You can access, correct and delete your data, object to its use, restrict it, take it with you and withdraw your consent. In Account › My data and privacy you can download it or delete the account; you can also write to the email above. We answer within one month at most.',
+          'If you do not agree with the answer, you can complain to the Spanish Data Protection Agency (aepd.es).',
+        ],
+      },
+      {
+        heading: 'Version',
+        paragraphs: [`Version ${POLICY_VERSION}, ${IN_FORCE.en}.`, PREVAILS.en],
+      },
+    ],
+  },
+  'aviso-legal': {
+    title: 'Legal notice',
+    description: 'Owner of the Bar Praza site and terms of use.',
+    sections: [
+      {
+        heading: 'Owner',
+        paragraphs: [
+          `${LEGAL_OWNER.name}. NIF (tax number): ${LEGAL_OWNER.nif}. Registered address: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}.`,
+          'Details given under article 10 of the Spanish Law 34/2002 on information society services (LSSI).',
+        ],
+      },
+      {
+        heading: 'Use of the site',
+        paragraphs: [
+          'This site is for reading the menu and placing orders to pick up at the bar. Prices include VAT and are paid at pickup. Do not use the site for unlawful purposes or to harm the service.',
+        ],
+      },
+      {
+        heading: 'Content',
+        paragraphs: [
+          'The texts, photos and brand of Bar Praza belong to their owner. They may not be copied or used without permission.',
+        ],
+      },
+      { heading: 'Applicable law', paragraphs: ['Spanish law applies.', PREVAILS.en] },
+    ],
+  },
+  cookies: {
+    title: 'Cookies',
+    description: 'The Bar Praza site only uses the technical cookies it needs.',
+    sections: [
+      {
+        heading: 'Only what is needed',
+        paragraphs: [
+          'This site uses no advertising or analytics cookies. It only stores what is strictly necessary for it to work, so we do not ask for your permission (art. 22.2 LSSI).',
+        ],
+      },
+      { heading: 'What we store', paragraphs: [] },
+      {
+        heading: 'How to delete it',
+        paragraphs: [
+          'You can delete it in the settings of your browser. If you do, you will be signed out and your current order will be emptied.',
+          PREVAILS.en,
+        ],
+      },
+    ],
+  },
+}
+
+const pt: Record<LegalPage, LegalText> = {
+  privacidad: {
+    title: 'Política de privacidade',
+    description:
+      'Que dados trata o Bar Praza quando pedes ou tens conta, para quê e quais são os teus direitos.',
+    sections: [
+      { heading: 'Quem trata os teus dados', paragraphs: [owner] },
+      {
+        heading: 'Para quê e com que base',
+        paragraphs: [],
+        list: [
+          'Preparar e entregar-te o pedido para levantar: execução do contrato (art. 6.1.b RGPD).',
+          'A tua conta, os teus pedidos anteriores e as tuas preferências: execução do contrato (art. 6.1.b RGPD).',
+          'Avisos de pedido pronto e comunicações do bar: o teu consentimento, que podes retirar quando quiseres (art. 6.1.a RGPD).',
+          'Segurança do serviço e prevenção de abusos: interesse legítimo (art. 6.1.f RGPD).',
+          'Contabilidade e obrigações fiscais: obrigação legal (art. 6.1.c RGPD).',
+        ],
+      },
+      {
+        heading: 'Quanto tempo os guardamos',
+        paragraphs: [],
+        list: [
+          'Conta e preferências: até apagares a conta.',
+          'Pedidos: 6 anos por obrigação contabilística, com o telefone reduzido aos seus 3 últimos dígitos.',
+          'Registos de segurança e tentativas de acesso: 12 meses.',
+          'Sessões: são eliminadas 30 dias depois de expirarem.',
+        ],
+      },
+      {
+        heading: 'Onde estão os teus dados',
+        paragraphs: [
+          'Cada parte do sistema guarda só os dados de que precisa, na sua própria base de dados:',
+        ],
+      },
+      {
+        heading: 'Fornecedores',
+        paragraphs: [
+          'Os fornecedores de alojamento e de email atuam como subcontratantes com contrato assinado. Serão indicados aqui antes de o serviço abrir. Não há transferências para fora do Espaço Económico Europeu.',
+        ],
+      },
+      {
+        heading: 'Os teus direitos',
+        paragraphs: [
+          'Podes aceder aos teus dados, corrigi-los, apagá-los, opor-te, limitar o seu uso, levá-los contigo e retirar o teu consentimento. Em Conta › Os meus dados e privacidade podes descarregá-los ou apagar a conta; também podes escrever para o email acima. Respondemos no prazo máximo de um mês.',
+          'Se não concordares com a resposta, podes reclamar junto da Agência Espanhola de Proteção de Dados (aepd.es).',
+        ],
+      },
+      { heading: 'Versão', paragraphs: [`Versão ${POLICY_VERSION}, ${IN_FORCE.pt}.`, PREVAILS.pt] },
+    ],
+  },
+  'aviso-legal': {
+    title: 'Aviso legal',
+    description: 'Titular do site do Bar Praza e condições de utilização.',
+    sections: [
+      {
+        heading: 'Titular',
+        paragraphs: [
+          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Morada: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}.`,
+          'Dados prestados nos termos do artigo 10 da Lei espanhola 34/2002 dos serviços da sociedade da informação (LSSI).',
+        ],
+      },
+      {
+        heading: 'Utilização do site',
+        paragraphs: [
+          'Este site serve para consultar a ementa e fazer pedidos para levantar no bar. Os preços incluem IVA e pagam-se ao levantar. Não uses o site para fins ilícitos nem para prejudicar o serviço.',
+        ],
+      },
+      {
+        heading: 'Conteúdos',
+        paragraphs: [
+          'Os textos, as fotos e a marca do Bar Praza pertencem ao seu titular. Não podem ser copiados nem usados sem autorização.',
+        ],
+      },
+      { heading: 'Lei aplicável', paragraphs: ['Aplica-se a lei espanhola.', PREVAILS.pt] },
+    ],
+  },
+  cookies: {
+    title: 'Cookies',
+    description: 'O site do Bar Praza só usa cookies técnicos necessários.',
+    sections: [
+      {
+        heading: 'Só o necessário',
+        paragraphs: [
+          'Este site não usa cookies de publicidade nem de análise. Só guarda o estritamente necessário para funcionar, por isso não te pedimos autorização (art. 22.2 LSSI).',
+        ],
+      },
+      { heading: 'O que guardamos', paragraphs: [] },
+      {
+        heading: 'Como apagar',
+        paragraphs: [
+          'Podes apagar tudo nas definições do teu navegador. Se o fizeres, a tua sessão termina e o pedido em curso fica vazio.',
+          PREVAILS.pt,
+        ],
+      },
+    ],
+  },
+}
+
+export const LEGAL: Record<Lang, Record<LegalPage, LegalText>> = { es, gl, en, pt }
