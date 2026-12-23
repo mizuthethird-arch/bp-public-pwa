@@ -318,6 +318,13 @@
   height: 100%;
   object-fit: cover;
 }
+.pub .dish .sheet {
+  display: block;
+  margin-top: 10px;
+  padding: 10px 0;
+  border-top: 1.5px solid var(--line);
+  background: none;
+}
 .pub .dish .sheet,
 .pub .dish .choices,
 .pub .dish .dish-add {
@@ -740,13 +747,6 @@
   }
   .pub .dish:has(.sheet[open]) {
     grid-column: 1 / -1;
-  }
-  .pub .dish .sheet {
-    display: block;
-    margin-top: 10px;
-    padding: 10px 0;
-    border-top: 1.5px solid var(--line);
-    background: none;
   }
   .pub .sheet[open] .sheet-body {
     display: flex;
