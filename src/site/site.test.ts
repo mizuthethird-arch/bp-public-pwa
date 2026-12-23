@@ -8,7 +8,7 @@ import { renderSite } from './render'
 
 const dir = mkdtempSync(join(tmpdir(), 'site-'))
 const assets = { script: '/p/assets/islands.js', style: '/p/assets/site.css' }
-const files = renderSite(FIXTURE, dir, assets)
+const files = renderSite(FIXTURE, dir, assets, new Date('2026-12-14T10:00:00.000Z'))
 const read = (path: string) => readFileSync(join(dir, path), 'utf8')
 
 const PAGES = [

@@ -267,7 +267,9 @@
         "music": "Música",
         "special_menu": "Menú especial",
         "party": "Fiesta"
-      }
+      },
+      "capacity": "Aforo",
+      "addToCalendar": "Añadir al calendario"
     },
     "historia": {
       "empty": "Todavía no hay texto."

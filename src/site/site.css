@@ -216,6 +216,18 @@
 .pub .evt .tag {
   align-self: flex-start;
 }
+.pub .agenda .btn {
+  align-self: flex-start;
+}
+.pub .secband + .agenda {
+  margin-bottom: 20px;
+}
+.pub .story-photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
 .pub .evt-when {
   font-weight: 600;
 }

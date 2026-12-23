@@ -79,6 +79,8 @@ export interface SiteTexts {
     heading: string
     empty: string
     unavailable: string
+    capacity: string
+    addToCalendar: string
     categories: Record<string, string>
   }
   historia: { empty: string }

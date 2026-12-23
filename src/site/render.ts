@@ -56,12 +56,17 @@ export function policy(hashes: string[]): string {
 }
 
 /** Writes every page in both languages under outDir, and csp.conf for nginx. Answers the files it wrote. */
-export function renderSite(data: SiteData, outDir: string, assets: Assets): string[] {
+export function renderSite(
+  data: SiteData,
+  outDir: string,
+  assets: Assets,
+  now = new Date(),
+): string[] {
   const written: string[] = []
   const hashes = new Set<string>()
   for (const lang of LANGS) {
     for (const route of ROUTES) {
-      const { html, ld } = renderPage(route, lang, data, assets)
+      const { html, ld } = renderPage(route, lang, data, assets, now)
       hashes.add(createHash('sha256').update(ld).digest('base64'))
       const file = join(lang === 'es' ? '' : 'gl', DIRECTORY[route], 'index.html').replace(
         /\\/g,

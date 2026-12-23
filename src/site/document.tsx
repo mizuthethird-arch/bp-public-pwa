@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { LineIcon } from './Art'
-import { ORIGIN, PageBody, addressOf, pathOf, soonestFirst } from './pages'
+import { sameSite, upcoming } from './content'
+import { ORIGIN, PageBody, addressOf, pathOf } from './pages'
 import { LEGAL } from './legal'
 import { TEXTS } from './texts'
 import type { Lang, Route, SiteData } from './types'
@@ -41,16 +42,25 @@ export function restaurantJson(data: SiteData, lang: Lang): string {
 }
 
 /** The bar and every event of the agenda as JSON-LD that cannot close its own script tag. */
-export function agendaJson(data: SiteData, lang: Lang): string {
-  const bar = JSON.parse(restaurantJson(data, lang)) as object
-  const events = soonestFirst(data).map((event) => ({
+export function agendaJson(data: SiteData, lang: Lang, now: Date): string {
+  const bar = JSON.parse(restaurantJson(data, lang)) as { address: object }
+  const events = upcoming(data.agenda ?? [], now).map((event) => ({
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: event.title,
     description: event.description,
     startDate: event.starts_at,
     ...(event.ends_at === null ? {} : { endDate: event.ends_at }),
-    location: { '@type': 'Place', name: event.location ?? data.venue.name },
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    url: `${ORIGIN}${pathOf('agenda', lang)}#evento-${event.id}`,
+    ...(event.image_url !== null && sameSite(event.image_url)
+      ? { image: `${ORIGIN}${event.image_url}` }
+      : {}),
+    location: {
+      '@type': 'Place',
+      name: event.location ?? data.venue.name,
+      address: bar.address,
+    },
   }))
   return JSON.stringify([bar, ...events]).replace(/</g, '\\u003c')
 }
@@ -61,12 +71,14 @@ function Page({
   data,
   assets,
   ld,
+  now,
 }: {
   route: Route
   lang: Lang
   data: SiteData
   assets: Assets
   ld: string
+  now: Date
 }) {
   const texts = TEXTS[lang]
   const { venue } = data
@@ -160,7 +172,7 @@ function Page({
           </header>
           <div data-island="table" data-lang={lang} />
           <main className="pbody">
-            <PageBody route={route} lang={lang} data={data} />
+            <PageBody route={route} lang={lang} data={data} now={now} />
           </main>
           <footer className="pfoot">
             <div className="foot-brand">
@@ -208,10 +220,11 @@ export function renderPage(
   lang: Lang,
   data: SiteData,
   assets: Assets,
+  now: Date,
 ): { html: string; ld: string } {
-  const ld = route === 'agenda' ? agendaJson(data, lang) : restaurantJson(data, lang)
+  const ld = route === 'agenda' ? agendaJson(data, lang, now) : restaurantJson(data, lang)
   const markup = renderToStaticMarkup(
-    <Page route={route} lang={lang} data={data} assets={assets} ld={ld} />,
+    <Page route={route} lang={lang} data={data} assets={assets} ld={ld} now={now} />,
   )
   return {
     html: `<!doctype html>${markup

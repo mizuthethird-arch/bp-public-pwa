@@ -1,14 +1,14 @@
 import { Fragment, type ReactNode } from 'react'
-import { Markdown } from '../content/Markdown'
-import { clockTime, dateTile } from '../content/dates'
+import { dateTile } from '../content/dates'
 import { Allergens } from './Allergens'
 import { LineIcon, Plate, StreetPlan, Waiter, type ArtIcon } from './Art'
 import { BundleCard } from './BundleCard'
 import { Choices } from './Choices'
+import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
 import { formatPrices } from './format'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
-import type { AgendaEvent, Dish, Lang, Route, SiteData, Today, Venue } from './types'
+import type { Dish, Lang, Route, SiteData, Today, Venue } from './types'
 
 export const ORIGIN = 'https://public.bp.localhost'
 
@@ -163,49 +163,23 @@ function namesOf(data: SiteData): Map<string, string> {
   )
 }
 
-function EventCard({
-  event,
-  texts,
-  lang,
-  heading: Heading,
-}: {
-  event: AgendaEvent
+interface ContentProps {
+  data: SiteData
   texts: SiteTexts
   lang: Lang
-  heading: 'h2' | 'h3'
-}) {
-  const tile = dateTile(event.starts_at, lang)
-  return (
-    <li className="evt">
-      <span className="date">
-        {tile.weekday} <b>{tile.day}</b> {tile.month}
-      </span>
-      <div className="eb">
-        {event.image_url !== null && sameSite(event.image_url) && (
-          <img src={event.image_url} alt="" loading="lazy" />
-        )}
-        <span className="tag">{texts.agenda.categories[event.category]}</span>
-        <Heading className="t-sh">{event.title}</Heading>
-        <p className="t-s muted">{event.description}</p>
-        <p className="t-s evt-when">
-          {clockTime(event.starts_at)}
-          {event.location !== null && ` · ${event.location}`}
-        </p>
-      </div>
-    </li>
-  )
+  now: Date
 }
 
-const HOME_EVENTS = 4
-
-function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
+function Inicio({ data, texts, lang, now }: ContentProps) {
   const names = namesOf(data)
   const dishes = todayDishes(data.today)
-  const events = soonestFirst(data).slice(0, HOME_EVENTS)
   const day = dayText(data.today.date, lang)
   const text = texts.inicio
   return (
     <>
+      <div data-island="announcements" data-lang={lang}>
+        <Announcements items={data.announcements} lang={lang} />
+      </div>
       <section className="home-hero">
         <div className="home-hero-text">
           <p className="eyebrow">{[day, addressOf(data.venue)].filter(Boolean).join(' · ')}</p>
@@ -255,19 +229,9 @@ function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
           </div>
         </section>
       )}
-      {events.length > 0 && (
-        <section aria-labelledby="agenda-inicio">
-          <div className="secband">
-            <h2 id="agenda-inicio">{text.eventsTitle}</h2>
-            <a href={pathOf('agenda', lang)}>{text.allEvents}</a>
-          </div>
-          <ul className="agenda dgrid">
-            {events.map((event) => (
-              <EventCard key={event.id} event={event} texts={texts} lang={lang} heading="h3" />
-            ))}
-          </ul>
-        </section>
-      )}
+      <div data-island="next-events" data-lang={lang}>
+        <NextEvents events={data.agenda} lang={lang} now={now} />
+      </div>
     </>
   )
 }
@@ -550,36 +514,14 @@ function Legal({ page, lang }: { page: LegalPage; lang: Lang }) {
   )
 }
 
-const sameSite = (url: string) => url.startsWith('/') && !url.startsWith('//')
-
-/** The events of the agenda, soonest first. */
-export const soonestFirst = (data: SiteData) =>
-  [...(data.agenda ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-
-function Agenda({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
-  const events = soonestFirst(data)
+function Agenda({ data, texts, lang, now }: ContentProps) {
   return (
     <>
       <h1 className="h1p">{texts.agenda.heading}</h1>
-      {data.agenda === null && <p className="muted">{texts.agenda.unavailable}</p>}
-      {data.agenda?.length === 0 && <p className="muted">{texts.agenda.empty}</p>}
-      <ul className="agenda dgrid">
-        {events.map((event) => (
-          <EventCard key={event.id} event={event} texts={texts} lang={lang} heading="h2" />
-        ))}
-      </ul>
+      <div data-island="agenda" data-lang={lang}>
+        <AgendaList events={data.agenda} lang={lang} now={now} />
+      </div>
     </>
-  )
-}
-
-function Historia({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
-  const text = data.historia[lang] ?? data.historia.es ?? texts.historia.empty
-  const hasHeading = /^\s*# /m.test(text)
-  return (
-    <div className="story">
-      <Waiter />
-      <Markdown text={hasHeading ? text : `# ${texts.nav.historia}\n\n${text}`} />
-    </div>
   )
 }
 
@@ -588,17 +530,24 @@ export function PageBody({
   route,
   lang,
   data,
+  now = new Date(),
 }: {
   route: Route
   lang: Lang
   data: SiteData
+  now?: Date
 }): ReactNode {
   const texts = TEXTS[lang]
   if (route === 'carta') return <Carta data={data} texts={texts} lang={lang} />
   if (route === 'hoy') return <Hoy data={data} texts={texts} lang={lang} />
   if (route === 'visitanos') return <Visitanos data={data} texts={texts} lang={lang} />
-  if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} />
-  if (route === 'historia') return <Historia data={data} texts={texts} lang={lang} />
+  if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} now={now} />
+  if (route === 'historia')
+    return (
+      <div data-island="historia" data-lang={lang}>
+        <HistoriaText historia={data.historia} lang={lang} />
+      </div>
+    )
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
   if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />
   if (route === 'cuenta') return <div data-island="account" data-lang={lang} />
@@ -606,5 +555,5 @@ export function PageBody({
   if (route === 'restablecer') return <div data-island="reset-password" data-lang={lang} />
   if (route === 'privacidad' || route === 'aviso-legal' || route === 'cookies')
     return <Legal page={route} lang={lang} />
-  return <Inicio data={data} texts={texts} lang={lang} />
+  return <Inicio data={data} texts={texts} lang={lang} now={now} />
 }

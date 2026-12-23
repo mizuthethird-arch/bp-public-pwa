@@ -18,6 +18,21 @@ export function dateTile(iso: string, lang: Lang) {
   }
 }
 
+/** The calendar day of an instant at the venue: "2026-12-18". */
+export function dayKey(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date(iso))
+}
+
+/** The day of an instant in words: "viernes, 18 de diciembre". */
+export function dayTitle(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(LOCALE[lang], {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: ZONE,
+  }).format(new Date(iso))
+}
+
 /** The venue clock time of an instant: "21:00". */
 export function clockTime(iso: string): string {
   return new Intl.DateTimeFormat('es-ES', {

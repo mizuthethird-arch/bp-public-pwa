@@ -9,6 +9,7 @@ import { PageBody, addressOf } from './pages'
 import type { Lang, Route, SiteData } from './types'
 
 const ASSETS = { style: '/p/site.css', script: '/p/site.js' }
+const NOW = new Date('2026-12-14T10:00:00.000Z')
 const EMPTY_VENUE = {
   ...FIXTURE.venue,
   address_line: null,
@@ -21,12 +22,17 @@ const EMPTY_VENUE = {
 
 function body(route: Route, data: SiteData = FIXTURE, lang: Lang = 'es'): HTMLElement {
   const root = document.createElement('div')
-  root.innerHTML = renderToStaticMarkup(<PageBody route={route} lang={lang} data={data} />)
+  root.innerHTML = renderToStaticMarkup(
+    <PageBody route={route} lang={lang} data={data} now={NOW} />,
+  )
   return root
 }
 
 function shell(data: SiteData = FIXTURE, lang: Lang = 'es'): Document {
-  return new DOMParser().parseFromString(renderPage('carta', lang, data, ASSETS).html, 'text/html')
+  return new DOMParser().parseFromString(
+    renderPage('carta', lang, data, ASSETS, NOW).html,
+    'text/html',
+  )
 }
 
 const line = { variant_id: 'v-1', name: 'Pulpo', price_cents: 1900, qty: 1 }

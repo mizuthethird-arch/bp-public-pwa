@@ -19,10 +19,10 @@ import { createApi } from '../account/api'
 import { ResetPassword } from '../account/ResetPassword'
 import { safeReturn } from '../account/session'
 import { SignIn } from '../account/SignIn'
+import { keepFresh, watchContent } from './live'
 import { TableBanner } from './TableBanner'
 
 const MENU_URL = '/api/v1/menu'
-const REFRESH_MS = 30_000
 const CART_KEY = 'bp-cart'
 const ORDER_KEY = 'bp-last-order'
 const STATUS_URL = '/api/v1/venue/public-status'
@@ -111,18 +111,7 @@ export function watchAvailability(
       })
       .catch(() => undefined)
   }
-  const timer = setInterval(refresh, REFRESH_MS)
-  const onFocus = (): void => {
-    if (doc.visibilityState !== 'hidden') refresh()
-  }
-  doc.defaultView?.addEventListener('focus', onFocus)
-  doc.addEventListener('visibilitychange', onFocus)
-  refresh()
-  return () => {
-    clearInterval(timer)
-    doc.defaultView?.removeEventListener('focus', onFocus)
-    doc.removeEventListener('visibilitychange', onFocus)
-  }
+  return keepFresh(doc, refresh)
 }
 
 /** The state of the last order of this visit, with a link to follow it. Nothing when there is no order. */
@@ -291,18 +280,7 @@ export function watchVenueStatus(doc: Document, fetcher: typeof fetch = fetch): 
       })
       .catch(() => undefined)
   }
-  const timer = setInterval(refresh, REFRESH_MS)
-  const onFocus = (): void => {
-    if (doc.visibilityState !== 'hidden') refresh()
-  }
-  doc.defaultView?.addEventListener('focus', onFocus)
-  doc.addEventListener('visibilitychange', onFocus)
-  refresh()
-  return () => {
-    clearInterval(timer)
-    doc.defaultView?.removeEventListener('focus', onFocus)
-    doc.removeEventListener('visibilitychange', onFocus)
-  }
+  return keepFresh(doc, refresh)
 }
 
 /** The options ticked in a card, or the message of the first group that breaks its rule. */
@@ -458,6 +436,8 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
             <OrderStatus lang={lang} id={order.id} token={order.token} status={order.status} />,
           )
       })
+    } else {
+      watchContent(element)
     }
   }
 }
