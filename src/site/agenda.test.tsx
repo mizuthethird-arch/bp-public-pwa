@@ -134,6 +134,13 @@ describe('the Historia page', () => {
     const empty = { ...FIXTURE, historia: { es: null, gl: null } }
     expect(html('historia', empty)).toContain('Todavía no hay texto')
     expect(html('historia', empty, 'gl')).toContain('Aínda non hai texto')
+    expect(html('historia', empty)).toContain('<h1 class="h1p">Historia</h1>')
+  })
+
+  it('has one main heading, also when the text brings none', () => {
+    const plain = { ...FIXTURE, historia: { es: 'Desde 1962.', gl: null } }
+    expect(html('historia', plain)).toContain('<h1 class="h1p">Historia</h1>')
+    expect(html('historia', FIXTURE).match(/<h1/g)).toHaveLength(1)
   })
 })
 

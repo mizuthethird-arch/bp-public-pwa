@@ -143,18 +143,13 @@ export function Announcements({ items, lang }: { items: Announcement[]; lang: La
 
 /** The Historia text in the language asked for, or the Spanish one, marked as Spanish, when it is missing. */
 export function HistoriaText({ historia, lang }: { historia: SiteData['historia']; lang: Lang }) {
-  const text = historia[lang] ?? historia.es
-  if (text === null)
-    return (
-      <>
-        <h1 className="h1p">{TEXTS[lang].nav.historia}</h1>
-        <p className="muted">{TEXTS[lang].historia.empty}</p>
-      </>
-    )
+  const text = historia[lang] ?? historia.es ?? TEXTS[lang].historia.empty
+  const hasHeading = /^\s*# /m.test(text)
+  const inSpanish = historia[lang] === null && historia.es !== null
   return (
-    <div className="story" lang={historia[lang] === null ? 'es' : undefined}>
+    <div className="story" lang={inSpanish ? 'es' : undefined}>
       <Waiter />
-      <Markdown text={text} />
+      <Markdown text={hasHeading ? text : `# ${TEXTS[lang].nav.historia}\n\n${text}`} />
     </div>
   )
 }
