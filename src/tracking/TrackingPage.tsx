@@ -39,7 +39,11 @@ function readOrder(id: string, token: string): Promise<Order | null> {
 export function TrackingRoute({ texts, lang }: { texts: Texts; lang: Lang }) {
   const id = String(useParams()['id'])
   const token = useLocation().hash.slice(1)
-  return <TrackingPage texts={texts} lang={lang} id={id} token={token} />
+  return (
+    <main>
+      <TrackingPage texts={texts} lang={lang} id={id} token={token} />
+    </main>
+  )
 }
 
 /** Follows one order from its private link or from the account: its number, its steps live, and its lines. */
@@ -112,15 +116,15 @@ export function TrackingPage({
   if (!valid) return <NotFound texts={pageTexts} />
   if (load.kind === 'loading') {
     return (
-      <main className="pbody" aria-busy="true">
+      <div className="pbody track" aria-busy="true">
         <p className="t-s muted">{pageTexts.loading}</p>
-      </main>
+      </div>
     )
   }
   if (load.kind === 'notFound') return <NotFound texts={pageTexts} />
   if (load.kind === 'error') {
     return (
-      <main className="pbody">
+      <div className="pbody track">
         <div className="banner banner-err" role="alert">
           {pageTexts.loadError}
         </div>
@@ -134,7 +138,7 @@ export function TrackingPage({
         >
           {pageTexts.retry}
         </button>
-      </main>
+      </div>
     )
   }
 
@@ -156,46 +160,50 @@ export function TrackingPage({
   return (
     <>
       {order.status === 'ready' ? <ReadyHero order={order} texts={texts} /> : null}
-      <main className="pbody">
-        {order.status === 'ready' ? null : (
-          <Ticket order={order} texts={texts} live={connected === true} />
-        )}
-        {payment}
-        {token !== '' && RATEABLE.includes(order.status) ? (
-          <RateOrder
-            orderId={order.id}
-            token={token}
-            texts={texts.rating}
-            fetcher={browserFetch}
-            storage={localStorage}
-          />
-        ) : null}
-        <div className="row t-s muted" style={{ gap: 6 }}>
-          <Icon name="lock" small />
-          <span>{texts.privateLink}</span>
+      <div className="pbody track">
+        <div className="track-main">
+          {order.status === 'ready' ? null : (
+            <Ticket order={order} texts={texts} live={connected === true} />
+          )}
+          {payment}
+          {token !== '' && RATEABLE.includes(order.status) ? (
+            <RateOrder
+              orderId={order.id}
+              token={token}
+              texts={texts.rating}
+              fetcher={browserFetch}
+              storage={localStorage}
+            />
+          ) : null}
+          <Steps status={order.status} times={times} texts={texts} />
+          {connected === false ? (
+            <div className="banner banner-info t-s" role="status">
+              <Icon name="wifi-off" />
+              <span style={{ fontWeight: 400 }}>{texts.reconnecting}</span>
+            </div>
+          ) : null}
         </div>
-        <Steps status={order.status} times={times} texts={texts} />
-        {WAITING.includes(order.status) ? (
-          <PushOptIn
-            texts={texts.push}
-            lang={lang}
-            target={
-              token === ''
-                ? { kind: 'customer' }
-                : { kind: 'guest', order_id: order.id, tracking_token: token }
-            }
-            label="optInOrder"
-            scope={`order-${order.id}`}
-          />
-        ) : null}
-        {connected === false ? (
-          <div className="banner banner-info t-s" role="status">
-            <Icon name="wifi-off" />
-            <span style={{ fontWeight: 400 }}>{texts.reconnecting}</span>
+        <div className="track-side">
+          <Lines order={order} texts={texts} />
+          {WAITING.includes(order.status) ? (
+            <PushOptIn
+              texts={texts.push}
+              lang={lang}
+              target={
+                token === ''
+                  ? { kind: 'customer' }
+                  : { kind: 'guest', order_id: order.id, tracking_token: token }
+              }
+              label="optInOrder"
+              scope={`order-${order.id}`}
+            />
+          ) : null}
+          <div className="row t-s muted track-link" style={{ gap: 6 }}>
+            <Icon name="lock" small />
+            <span>{texts.privateLink}</span>
           </div>
-        ) : null}
-        <Lines order={order} texts={texts} />
-      </main>
+        </div>
+      </div>
     </>
   )
 }
@@ -204,7 +212,7 @@ function Ticket({ order, texts, live }: { order: Order; texts: Texts; live: bool
   return (
     <section className="ticket" aria-label={texts.ticketLabel}>
       <div className="row between">
-        <span className="eyebrow">{texts.forPickup}</span>
+        <h1 className="eyebrow">{texts.forPickup}</h1>
         {live ? (
           <span className="live">
             <i></i>
@@ -344,7 +352,7 @@ function Cancelled({
 }) {
   const cancelled = times['cancelled']
   return (
-    <main className="pbody">
+    <div className="pbody track">
       <div className="banner banner-err" role="alert">
         <Icon name="x" />
         <span>
@@ -382,15 +390,15 @@ function Cancelled({
         </li>
       </ol>
       <Lines order={order} texts={texts} />
-    </main>
+    </div>
   )
 }
 
 function NotFound({ texts }: { texts: Texts }) {
   return (
-    <main className="pbody">
+    <div className="pbody track">
       <h1 className="h1p">{texts.notFoundTitle}</h1>
       <p className="t-b muted">{texts.notFoundHint}</p>
-    </main>
+    </div>
   )
 }

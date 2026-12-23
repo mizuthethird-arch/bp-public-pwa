@@ -4,6 +4,7 @@ import type { Lang } from './types'
 
 export interface CheckoutTexts {
   heading: string
+  summary: string
   empty: string
   backToCarta: string
   more: string

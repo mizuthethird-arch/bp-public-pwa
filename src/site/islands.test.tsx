@@ -295,7 +295,7 @@ describe('mountIslands', () => {
       await vi.advanceTimersByTimeAsync(0)
     })
     expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe(
-      'Ver pedido (2)',
+      'Ver pedido: 2',
     )
     expect(document.querySelector('[data-dish="p-1"]')?.classList.contains('is-sold-out')).toBe(
       true,
@@ -474,7 +474,7 @@ describe('T154 search, add to cart and the status of the venue', () => {
       window.dispatchEvent(new Event('bp-cart'))
     })
     expect(document.querySelector('[data-island="cart"] a')?.getAttribute('aria-label')).toBe(
-      'Ver pedido (3)',
+      'Ver pedido: 3',
     )
   })
 

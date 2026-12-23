@@ -2,12 +2,13 @@ import { Fragment, type ReactNode } from 'react'
 import { Markdown } from '../content/Markdown'
 import { clockTime, dateTile } from '../content/dates'
 import { Allergens } from './Allergens'
+import { LineIcon, Plate, StreetPlan, Waiter, type ArtIcon } from './Art'
 import { BundleCard } from './BundleCard'
 import { Choices } from './Choices'
 import { formatPrices } from './format'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
-import type { Dish, Lang, Route, SiteData } from './types'
+import type { AgendaEvent, Dish, Lang, Route, SiteData, Today, Venue } from './types'
 
 export const ORIGIN = 'https://public.bp.localhost'
 
@@ -34,6 +35,31 @@ export function pathOf(route: Route, lang: Lang): string {
   return route === 'inicio' ? '/gl/' : `/gl/${SLUG[route]}`
 }
 
+/** The street, postal code and city of the bar in one line; empty when it has none. */
+export const addressOf = (venue: Venue): string =>
+  [venue.address_line, [venue.postal_code, venue.city].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ')
+
+/** A day of the menu as "vie 21 nov". */
+function dayText(date: string, lang: Lang): string {
+  const { weekday, day, month } = dateTile(`${date}T12:00:00Z`, lang)
+  return `${weekday} ${day} ${month}`
+}
+
+type Kind = 'dish' | 'season' | 'house'
+
+const KIND_CLASS: Record<Kind, string> = { dish: 'b-dia', season: 'b-temp', house: 'b-casa' }
+
+/** The dishes of today with the reason why each one is there. */
+function todayDishes(today: Today): { dish: Dish; kind: Kind }[] {
+  return [
+    ...(today.plato_del_dia === null ? [] : [{ dish: today.plato_del_dia, kind: 'dish' as const }]),
+    ...today.temporada.map((dish) => ({ dish, kind: 'season' as const })),
+    ...today.de_la_casa.map((dish) => ({ dish, kind: 'house' as const })),
+  ]
+}
+
 function Sheet({
   dish,
   texts,
@@ -49,46 +75,60 @@ function Sheet({
   return (
     <details className="sheet">
       <summary>{texts.carta.sheet}</summary>
-      {dish.photo_url !== null && dish.photo_thumb_url !== null && (
-        <img
-          src={dish.photo_thumb_url}
-          srcSet={`${dish.photo_thumb_url} 480w, ${dish.photo_url} 1200w`}
-          sizes="(max-width: 600px) 100vw, 480px"
-          alt={dish.name}
-          width="480"
-          height="360"
-          loading="lazy"
-        />
-      )}
-      <h4>{texts.carta.sizes}</h4>
-      <ul>
-        {dish.variants.map((variant) => (
-          <li key={variant.id}>{formatPrices([variant])}</li>
-        ))}
-      </ul>
-      {pairs.length > 0 && (
-        <p>
-          {texts.carta.pairs}: {pairs.join(' · ')}
-        </p>
-      )}
+      <div className="sheet-body">
+        {dish.photo_url !== null && dish.photo_thumb_url !== null && (
+          <img
+            src={dish.photo_thumb_url}
+            srcSet={`${dish.photo_thumb_url} 480w, ${dish.photo_url} 1200w`}
+            sizes="(max-width: 600px) 100vw, 480px"
+            alt={dish.name}
+            width="480"
+            height="360"
+            loading="lazy"
+          />
+        )}
+        <div>
+          <h4>{texts.carta.sizes}</h4>
+          <ul>
+            {dish.variants.map((variant) => (
+              <li key={variant.id}>{formatPrices([variant])}</li>
+            ))}
+          </ul>
+          {pairs.length > 0 && (
+            <p>
+              {texts.carta.pairs}: {pairs.join(' · ')}
+            </p>
+          )}
+        </div>
+      </div>
     </details>
   )
 }
 
 function DishCard({
   dish,
+  kind,
   texts,
   names,
 }: {
   dish: Dish
+  kind?: Kind | undefined
   texts: SiteTexts
   names: Map<string, string>
 }) {
   const soldOut = !dish.is_available
   return (
     <article className={`dish card${soldOut ? ' is-sold-out' : ''}`} data-dish={dish.id}>
+      <div className="thumb">
+        {dish.photo_thumb_url === null ? (
+          <Plate />
+        ) : (
+          <img src={dish.photo_thumb_url} alt="" loading="lazy" />
+        )}
+      </div>
       <div className="dish-body">
         {soldOut && <span className="tag tag-out">{texts.carta.soldOut}</span>}
+        {kind !== undefined && <span className={`tag ${KIND_CLASS[kind]}`}>{texts.hoy[kind]}</span>}
         <h3 className="dish-name">{dish.name}</h3>
         {dish.description !== null && <p className="muted">{dish.description}</p>}
         <p className="dish-price">{formatPrices(dish.variants)}</p>
@@ -123,29 +163,111 @@ function namesOf(data: SiteData): Map<string, string> {
   )
 }
 
+function EventCard({
+  event,
+  texts,
+  lang,
+  heading: Heading,
+}: {
+  event: AgendaEvent
+  texts: SiteTexts
+  lang: Lang
+  heading: 'h2' | 'h3'
+}) {
+  const tile = dateTile(event.starts_at, lang)
+  return (
+    <li className="evt">
+      <span className="date">
+        {tile.weekday} <b>{tile.day}</b> {tile.month}
+      </span>
+      <div className="eb">
+        {event.image_url !== null && sameSite(event.image_url) && (
+          <img src={event.image_url} alt="" loading="lazy" />
+        )}
+        <span className="tag">{texts.agenda.categories[event.category]}</span>
+        <Heading className="t-sh">{event.title}</Heading>
+        <p className="t-s muted">{event.description}</p>
+        <p className="t-s evt-when">
+          {clockTime(event.starts_at)}
+          {event.location !== null && ` · ${event.location}`}
+        </p>
+      </div>
+    </li>
+  )
+}
+
+const HOME_EVENTS = 4
+
 function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
   const names = namesOf(data)
-  const dish = data.today.plato_del_dia
+  const dishes = todayDishes(data.today)
+  const events = soonestFirst(data).slice(0, HOME_EVENTS)
+  const day = dayText(data.today.date, lang)
+  const text = texts.inicio
   return (
     <>
-      <h1 className="h1p">{texts.siteName}</h1>
-      <p className="lead">{texts.inicio.tagline}</p>
-      {dish !== null && (
+      <section className="home-hero">
+        <div className="home-hero-text">
+          <p className="eyebrow">{[day, addressOf(data.venue)].filter(Boolean).join(' · ')}</p>
+          <h1 className="h1p">
+            <span>Bar</span> Praza
+          </h1>
+          <p className="lead">{text.tagline}</p>
+          <p className="row actions">
+            <a className="btn btn-primary" href={pathOf('carta', lang)}>
+              {text.cartaButton}
+            </a>
+            <a className="btn" href={pathOf('hoy', lang)}>
+              {text.hoyButton}
+            </a>
+          </p>
+        </div>
+        <div className="home-hero-art">
+          <Waiter />
+        </div>
+      </section>
+      <div
+        className="status"
+        data-venue-line
+        data-open={text.open}
+        data-closed={text.closed}
+        data-orders-on={text.ordersOn}
+        data-orders-off={text.ordersOff}
+        hidden
+      >
+        <span className="tag" />
+        <b />
+        <a className="lnk" href={pathOf('visitanos', lang)}>
+          {text.visit}
+        </a>
+      </div>
+      <StatusIsland texts={texts} />
+      {dishes.length > 0 && (
         <section aria-labelledby="hoy-inicio">
           <h2 id="hoy-inicio" className="secband">
-            {texts.inicio.todayTitle}
+            {text.todayTitle}
+            <small>{day}</small>
           </h2>
-          <DishCard dish={dish} texts={texts} names={names} />
+          <div className="dgrid">
+            {dishes.map(({ dish, kind }) => (
+              <DishCard key={dish.id} dish={dish} kind={kind} texts={texts} names={names} />
+            ))}
+          </div>
         </section>
       )}
-      <p className="row actions">
-        <a className="btn btn-primary" href={pathOf('carta', lang)}>
-          {texts.inicio.cartaButton}
-        </a>
-        <a className="btn" href={pathOf('hoy', lang)}>
-          {texts.inicio.hoyButton}
-        </a>
-      </p>
+      {events.length > 0 && (
+        <section aria-labelledby="agenda-inicio">
+          <div className="secband">
+            <h2 id="agenda-inicio">{text.eventsTitle}</h2>
+            <a href={pathOf('agenda', lang)}>{text.allEvents}</a>
+          </div>
+          <ul className="agenda dgrid">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} texts={texts} lang={lang} heading="h3" />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   )
 }
@@ -166,18 +288,18 @@ function StatusIsland({ texts }: { texts: SiteTexts }) {
   )
 }
 
-function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
+function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
   const names = namesOf(data)
   const bundles = data.menu.bundles ?? []
   const empty = data.menu.categories.every((category) => category.items.length === 0)
-  const today = [
-    data.today.plato_del_dia,
-    ...data.today.temporada,
-    ...data.today.de_la_casa,
-  ].filter((dish): dish is Dish => dish !== null)
+  const today = todayDishes(data.today)
+  const kinds = new Map(today.map(({ dish, kind }) => [dish.id, kind]))
   return (
-    <>
-      <h1 className="h1p">{texts.carta.heading}</h1>
+    <div className="carta">
+      <div className="carta-title">
+        <p className="eyebrow">{`${texts.nav.carta} · ${dayText(data.today.date, lang)}`}</p>
+        <h1 className="h1p">{texts.carta.heading}</h1>
+      </div>
       <StatusIsland texts={texts} />
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
       <form
@@ -196,46 +318,70 @@ function Carta({ data, texts }: { data: SiteData; texts: SiteTexts }) {
           autoComplete="off"
         />
       </form>
-      <nav className="cat-tabs" aria-label={texts.carta.categories}>
-        {bundles.length > 0 && <a href="#carta-menus">{texts.carta.bundles.heading}</a>}
+      <div className="carta-side">
+        <nav className="cat-tabs" aria-label={texts.carta.categories}>
+          <b className="t-sh">{texts.carta.categories}</b>
+          {bundles.length > 0 && (
+            <a href="#carta-menus">
+              {texts.carta.bundles.heading}
+              <small>{bundles.length}</small>
+            </a>
+          )}
+          {data.menu.categories.map((category) => (
+            <a key={category.slug} href={`#cat-${category.slug}`}>
+              {category.name}
+              <small>{category.items.length}</small>
+            </a>
+          ))}
+        </nav>
+        <div data-island="cart-summary" data-lang={lang} />
+      </div>
+      <div className="carta-list">
+        {today.length > 0 && (
+          <section aria-labelledby="carta-hoy" data-category>
+            <h2 id="carta-hoy" className="secband">
+              {texts.inicio.todayTitle}
+            </h2>
+            <div className="dgrid">
+              {today.map(({ dish, kind }) => (
+                <DishCard key={dish.id} dish={dish} kind={kind} texts={texts} names={names} />
+              ))}
+            </div>
+          </section>
+        )}
+        {bundles.length > 0 && (
+          <section aria-labelledby="carta-menus" data-category>
+            <h2 id="carta-menus" className="secband">
+              {texts.carta.bundles.heading}
+            </h2>
+            <div className="dgrid">
+              {bundles.map((bundle) => (
+                <BundleCard key={bundle.id} bundle={bundle} texts={texts} />
+              ))}
+            </div>
+          </section>
+        )}
+        {empty && <p className="muted">{texts.carta.empty}</p>}
         {data.menu.categories.map((category) => (
-          <a key={category.slug} href={`#cat-${category.slug}`}>
-            {category.name}
-          </a>
+          <section key={category.slug} aria-labelledby={`cat-${category.slug}`} data-category>
+            <h2 id={`cat-${category.slug}`} className="secband">
+              {category.name}
+            </h2>
+            <div className="dgrid">
+              {category.items.map((dish) => (
+                <DishCard
+                  key={dish.id}
+                  dish={dish}
+                  kind={kinds.get(dish.id)}
+                  texts={texts}
+                  names={names}
+                />
+              ))}
+            </div>
+          </section>
         ))}
-      </nav>
-      {today.length > 0 && (
-        <section aria-labelledby="carta-hoy">
-          <h2 id="carta-hoy" className="secband">
-            {texts.inicio.todayTitle}
-          </h2>
-          {today.map((dish) => (
-            <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
-          ))}
-        </section>
-      )}
-      {bundles.length > 0 && (
-        <section aria-labelledby="carta-menus" data-category>
-          <h2 id="carta-menus" className="secband">
-            {texts.carta.bundles.heading}
-          </h2>
-          {bundles.map((bundle) => (
-            <BundleCard key={bundle.id} bundle={bundle} texts={texts} />
-          ))}
-        </section>
-      )}
-      {empty && <p className="muted">{texts.carta.empty}</p>}
-      {data.menu.categories.map((category) => (
-        <section key={category.slug} aria-labelledby={`cat-${category.slug}`} data-category>
-          <h2 id={`cat-${category.slug}`} className="secband">
-            {category.name}
-          </h2>
-          {category.items.map((dish) => (
-            <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
-          ))}
-        </section>
-      ))}
-    </>
+      </div>
+    </div>
   )
 }
 
@@ -254,23 +400,24 @@ function DishGroup({
   return (
     <section aria-label={title}>
       <h2 className="secband">{title}</h2>
-      {dishes.map((dish) => (
-        <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
-      ))}
+      <div className="dgrid">
+        {dishes.map((dish) => (
+          <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
+        ))}
+      </div>
     </section>
   )
 }
 
-function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
+function Hoy({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
   const names = namesOf(data)
   const { today } = data
-  const day = Number(today.date.slice(8, 10))
   const none =
     today.plato_del_dia === null && today.temporada.length === 0 && today.de_la_casa.length === 0
   return (
     <>
       <p className="eyebrow">
-        <time dateTime={today.date}>{day}</time>
+        <time dateTime={today.date}>{dayText(today.date, lang)}</time>
       </p>
       <h1 className="h1p">{texts.hoy.heading}</h1>
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
@@ -288,37 +435,71 @@ function Hoy({ data, texts }: { data: SiteData; texts: SiteTexts }) {
   )
 }
 
-function Visitanos({ data, texts }: { data: SiteData; texts: SiteTexts }) {
+const AMENITY_ICON: Record<string, ArtIcon> = {
+  terrace: 'terrace',
+  wifi: 'wifi',
+  accessible: 'accessible',
+}
+
+function Visitanos({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
   const { venue } = data
-  const address = [venue.address_line, [venue.postal_code, venue.city].filter(Boolean).join(' ')]
-    .filter(Boolean)
-    .join(', ')
+  const address = addressOf(venue)
+  const faqs = data.faqs.filter((faq) => faq.locale === lang)
+  const text = texts.visitanos
   return (
     <>
-      <h1 className="h1p">{texts.visitanos.heading}</h1>
-      <dl className="facts">
-        <dt>{texts.visitanos.address}</dt>
-        <dd>{address === '' ? texts.visitanos.noAddress : address}</dd>
-        {venue.phone_e164 !== null && (
-          <>
-            <dt>{texts.visitanos.phone}</dt>
-            <dd>
-              <a href={`tel:${venue.phone_e164}`}>{venue.phone_e164}</a>
-            </dd>
-          </>
-        )}
+      <h1 className="h1p">{text.heading}</h1>
+      <div className="visit">
+        <div className="visit-main">
+          {address !== '' && <StreetPlan />}
+          <div className="visit-where">
+            <dl className="facts">
+              <dt>{text.address}</dt>
+              <dd>{address === '' ? text.noAddress : address}</dd>
+            </dl>
+            {venue.maps_url !== null && (
+              <a className="btn btn-primary" href={venue.maps_url}>
+                <LineIcon name="external" />
+                {text.map}
+              </a>
+            )}
+            {venue.phone_e164 !== null && (
+              <a className="btn" href={`tel:${venue.phone_e164}`}>
+                <LineIcon name="phone" />
+                {venue.phone_e164}
+              </a>
+            )}
+          </div>
+          {faqs.length > 0 && (
+            <section aria-labelledby="faqs">
+              <h2 id="faqs" className="secband">
+                {text.faqs}
+              </h2>
+              {faqs.map((faq) => (
+                <details key={faq.question} className="faq">
+                  <summary className="q">{faq.question}</summary>
+                  <p className="a">{faq.answer}</p>
+                </details>
+              ))}
+            </section>
+          )}
+        </div>
         {venue.amenities.length > 0 && (
-          <>
-            <dt>{texts.visitanos.amenities}</dt>
-            <dd>{venue.amenities.map((code) => texts.amenity[code] ?? code).join(' · ')}</dd>
-          </>
+          <section className="visit-side" aria-labelledby="amenities">
+            <h2 id="amenities" className="t-sh">
+              {text.amenities}
+            </h2>
+            <div className="amen">
+              {venue.amenities.map((code) => (
+                <div key={code}>
+                  <LineIcon name={AMENITY_ICON[code] ?? 'check'} />
+                  {texts.amenity[code] ?? code}
+                </div>
+              ))}
+            </div>
+          </section>
         )}
-      </dl>
-      {venue.maps_url !== null && (
-        <a className="btn btn-primary" href={venue.maps_url}>
-          {texts.visitanos.map}
-        </a>
-      )}
+      </div>
     </>
   )
 }
@@ -382,24 +563,10 @@ function Agenda({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
       <h1 className="h1p">{texts.agenda.heading}</h1>
       {data.agenda === null && <p className="muted">{texts.agenda.unavailable}</p>}
       {data.agenda?.length === 0 && <p className="muted">{texts.agenda.empty}</p>}
-      <ul className="agenda col">
-        {events.map((event) => {
-          const tile = dateTile(event.starts_at, lang)
-          return (
-            <li key={event.id} className="card">
-              {event.image_url !== null && sameSite(event.image_url) && (
-                <img src={event.image_url} alt="" loading="lazy" />
-              )}
-              <span className="eyebrow">{texts.agenda.categories[event.category]}</span>
-              <h2>{event.title}</h2>
-              <p className="t-s">
-                {`${tile.weekday} ${tile.day} ${tile.month} · ${clockTime(event.starts_at)}`}
-                {event.location !== null && ` · ${event.location}`}
-              </p>
-              <p>{event.description}</p>
-            </li>
-          )
-        })}
+      <ul className="agenda dgrid">
+        {events.map((event) => (
+          <EventCard key={event.id} event={event} texts={texts} lang={lang} heading="h2" />
+        ))}
       </ul>
     </>
   )
@@ -408,7 +575,12 @@ function Agenda({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
 function Historia({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
   const text = data.historia[lang] ?? data.historia.es
   if (text === null) return <p className="muted">{texts.historia.empty}</p>
-  return <Markdown text={text} />
+  return (
+    <div className="story">
+      <Waiter />
+      <Markdown text={text} />
+    </div>
+  )
 }
 
 /** The body of one page of the public site. */
@@ -422,9 +594,9 @@ export function PageBody({
   data: SiteData
 }): ReactNode {
   const texts = TEXTS[lang]
-  if (route === 'carta') return <Carta data={data} texts={texts} />
-  if (route === 'hoy') return <Hoy data={data} texts={texts} />
-  if (route === 'visitanos') return <Visitanos data={data} texts={texts} />
+  if (route === 'carta') return <Carta data={data} texts={texts} lang={lang} />
+  if (route === 'hoy') return <Hoy data={data} texts={texts} lang={lang} />
+  if (route === 'visitanos') return <Visitanos data={data} texts={texts} lang={lang} />
   if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} />
   if (route === 'historia') return <Historia data={data} texts={texts} lang={lang} />
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />

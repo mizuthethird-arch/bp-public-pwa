@@ -17,11 +17,13 @@ describe('loadSiteData', () => {
                 ? FIXTURE.today
                 : url.endsWith('/events')
                   ? { items: FIXTURE.agenda }
-                  : url.includes('locale=es')
-                    ? { body_md: FIXTURE.historia.es }
-                    : url.includes('locale=gl')
-                      ? { body_md: 'Historia en galego' }
-                      : FIXTURE.venue,
+                  : url.endsWith('/faqs')
+                    ? { faqs: FIXTURE.faqs }
+                    : url.includes('locale=es')
+                      ? { body_md: FIXTURE.historia.es }
+                      : url.includes('locale=gl')
+                        ? { body_md: 'Historia en galego' }
+                        : FIXTURE.venue,
           ),
       }),
     )
@@ -37,12 +39,13 @@ describe('loadSiteData', () => {
       'http://gateway/api/v1/pages/historia?locale=es',
       'http://gateway/api/v1/pages/historia?locale=gl',
       'http://gateway/api/v1/venue',
+      'http://gateway/api/v1/venue/faqs',
     ])
   })
 
   it('still builds the site when the content service does not answer', async () => {
     vi.stubGlobal('fetch', (url: string) =>
-      url.includes('/events') || url.includes('/pages/')
+      url.includes('/events') || url.includes('/pages/') || url.includes('/faqs')
         ? Promise.resolve({ ok: false, status: 503, json: () => Promise.resolve({}) })
         : Promise.resolve({
             ok: true,
@@ -57,6 +60,7 @@ describe('loadSiteData', () => {
           }),
     )
     const data = await loadSiteData('http://gateway/api/v1')
+    expect(data.faqs).toEqual([])
     expect(data.agenda).toBeNull()
     expect(data.historia).toEqual({ es: null, gl: null })
   })
