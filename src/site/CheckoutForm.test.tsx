@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CheckoutForm } from './CheckoutForm'
 import { CHECKOUT_TEXTS } from './checkout-texts'
+import type { Lang } from './types'
 
 const SLOT_A = '2026-12-17T12:00:00.000Z'
 const SLOT_B = '2026-12-17T12:15:00.000Z'
@@ -68,7 +69,7 @@ let keys = 0
 const newKey = () => `key-${String((keys += 1))}`
 const go = vi.fn()
 
-function show(fetcher: ReturnType<typeof server>, lang: 'es' | 'gl' = 'es') {
+function show(fetcher: ReturnType<typeof server>, lang: Lang = 'es') {
   return render(
     <CheckoutForm
       lang={lang}
@@ -110,6 +111,38 @@ describe('the checkout', () => {
     expect(screen.getByRole('link', { name: 'política de privacidade' })).toHaveAttribute(
       'href',
       '/gl/privacidad',
+    )
+  })
+
+  it.each(['en', 'pt'] as const)('places an order from the %s page in Spanish', async (lang) => {
+    const texts = CHECKOUT_TEXTS[lang]
+    const place = vi.fn(() =>
+      json(201, {
+        id: 'o-1',
+        number: '7',
+        pickup_at: SLOT_A,
+        total_cents: 3800,
+        tracking_token: 'tok',
+      }),
+    )
+    show(server({ place }), lang)
+    await screen.findByText('30,00 €')
+    expect(screen.getByRole('link', { name: texts.privacyLink })).toHaveAttribute(
+      'href',
+      `/${lang}/privacidad`,
+    )
+    await userEvent.type(screen.getByLabelText(texts.name), 'Ana')
+    await userEvent.click(screen.getByRole('button', { name: texts.place }))
+    await waitFor(() => expect(go).toHaveBeenCalledWith(`/${lang}/pedido?id=o-1#tok`))
+    expect(place).toHaveBeenCalledWith(expect.objectContaining({ locale: 'es' }), 'key-1')
+  })
+
+  it.each(['en', 'pt'] as const)('links an empty cart to the %s carta', (lang) => {
+    sessionStorage.clear()
+    show(server(), lang)
+    expect(screen.getByRole('link', { name: CHECKOUT_TEXTS[lang].backToCarta })).toHaveAttribute(
+      'href',
+      `/${lang}/carta`,
     )
   })
 

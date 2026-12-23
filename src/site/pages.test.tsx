@@ -3,24 +3,26 @@ import { describe, expect, it } from 'vitest'
 import { CHOICES_FIXTURE, FIXTURE } from './fixtures'
 import { restaurantJson } from './document'
 import { PageBody, pathOf } from './pages'
-import type { Dish, SiteData } from './types'
+import { ACCOUNT_TEXTS } from '../account/texts'
+import { ALLERGENS, PROFILE_CODES } from './allergen-filter'
+import { LANGS } from './lang'
+import type { Dish, Lang, SiteData } from './types'
 
 const dish = (extra: Partial<Dish> = {}): Dish => ({
   ...(FIXTURE.menu.categories[0]?.items[0] as Dish),
   ...extra,
 })
-const html = (
-  route: 'inicio' | 'carta' | 'hoy' | 'visitanos',
-  data: SiteData,
-  lang: 'es' | 'gl' = 'es',
-) => renderToStaticMarkup(<PageBody route={route} lang={lang} data={data} />)
+const html = (route: 'inicio' | 'carta' | 'hoy' | 'visitanos', data: SiteData, lang: Lang = 'es') =>
+  renderToStaticMarkup(<PageBody route={route} lang={lang} data={data} />)
 
 describe('paths', () => {
-  it('puts Spanish at the root and Galician under /gl', () => {
+  it('puts Spanish at the root and the other languages under their prefix', () => {
     expect(pathOf('inicio', 'es')).toBe('/')
     expect(pathOf('carta', 'es')).toBe('/carta')
     expect(pathOf('inicio', 'gl')).toBe('/gl/')
     expect(pathOf('visitanos', 'gl')).toBe('/gl/visitanos')
+    expect(pathOf('inicio', 'en')).toBe('/en/')
+    expect(pathOf('carta', 'pt')).toBe('/pt/carta')
   })
 })
 
@@ -43,7 +45,7 @@ describe('the carta', () => {
     const traces = dish({
       allergens: [
         { code: 'gluten', name: 'Gluten', may_contain: true },
-        { code: 'milk', name: 'Lácteos', may_contain: false },
+        { code: 'leche', name: 'Lácteos', may_contain: false },
       ],
     })
     const none = dish({ id: 'p-2', allergens: [], description: null })
@@ -337,5 +339,137 @@ describe('the choices of a dish', () => {
     expect(card.classList.contains('is-sold-out')).toBe(true)
     expect(card.textContent).toContain('Agotado')
     expect(card.querySelector<HTMLButtonElement>('button[data-add]')?.disabled).toBe(true)
+  })
+})
+
+describe('the allergens of a card', () => {
+  const NONE = 'Sin alérgenos declarados'
+  const gluten = { code: 'gluten', name: 'Gluten', may_contain: false }
+  const milk = { code: 'leche', name: 'Lácteos', may_contain: true }
+
+  function cardOf(extra: Partial<Dish>, lang: Lang = 'es'): HTMLElement {
+    const items = [dish({ id: 'p-9', ...extra })]
+    const box = document.createElement('div')
+    const menu = { categories: [{ slug: 'x', name: 'X', items }] }
+    box.innerHTML = html('carta', { ...FIXTURE, menu }, lang)
+    return box.querySelector('[data-dish="p-9"]') as HTMLElement
+  }
+  const isHidden = (card: Element, selector: string) =>
+    (card.querySelector(selector) as HTMLElement).hidden
+
+  it('keeps what a dish contains apart from its traces', () => {
+    const card = cardOf({ allergens: [gluten, { ...gluten, code: 'huevo' }, milk] })
+    expect(card.dataset['allergens']).toBe('gluten huevo')
+    expect(card.dataset['traces']).toBe('leche')
+    expect(isHidden(card, '[data-no-info]')).toBe(true)
+  })
+
+  it('starts with the traces note hidden and its text ready', () => {
+    const note = cardOf({ allergens: [milk] }).querySelector('[data-traces-note]') as HTMLElement
+    expect(note.hidden).toBe(true)
+    expect(note.dataset['template']).toContain('{names}')
+  })
+
+  it.each([false, undefined])('warns when allergens_confirmed is %s', (confirmed) => {
+    const card = cardOf({ allergens: [], allergens_confirmed: confirmed as boolean })
+    expect(isHidden(card, '[data-no-info]')).toBe(false)
+    expect(card.querySelector('[data-no-info]')?.textContent).toMatch(/sin información/i)
+    expect(card.textContent).not.toContain(NONE)
+  })
+
+  it('still names the known allergens of an unconfirmed dish', () => {
+    const card = cardOf({ allergens: [gluten], allergens_confirmed: false })
+    expect(card.dataset['allergens']).toBe('gluten')
+    expect(card.textContent).toContain('Gluten')
+    expect(isHidden(card, '[data-no-info]')).toBe(false)
+  })
+
+  it('says that the choices of a dish carry no allergen information', () => {
+    const [group] = CHOICES_FIXTURE.menu.categories.at(-1)?.items[0]?.modifier_groups ?? []
+    const card = cardOf({ modifier_groups: group === undefined ? [] : [group] })
+    expect(isHidden(card, '[data-options-no-info]')).toBe(false)
+    expect(cardOf({ modifier_groups: [] }).querySelector('[data-options-no-info]')).toBeNull()
+  })
+
+  it('marks each option of a combo in the same way', () => {
+    const { menu } = CHOICES_FIXTURE
+    const bundles = menu.bundles?.map((bundle) => ({
+      ...bundle,
+      courses: bundle.courses.map((course) => ({
+        ...course,
+        options: course.options.map((option) => ({
+          ...option,
+          allergens: [gluten, milk],
+          allergens_confirmed: option.id !== 'o-raxo',
+        })),
+      })),
+    }))
+    const box = document.createElement('div')
+    box.innerHTML = html('carta', { ...CHOICES_FIXTURE, menu: { ...menu, bundles } })
+    const options = [...box.querySelectorAll<HTMLElement>('[data-bundle] [data-option]')]
+    expect(options.map((option) => option.dataset['option'])).toEqual([
+      'o-caldo',
+      'o-pulpo',
+      'o-raxo',
+    ])
+    for (const option of options) {
+      expect(option.dataset['allergens']).toBe('gluten')
+      expect(option.dataset['traces']).toBe('leche')
+      expect(option.querySelector('input')?.value).toBe(option.dataset['option'])
+      expect(isHidden(option, '[data-traces-note]')).toBe(true)
+    }
+    expect(options.map((option) => isHidden(option, '[data-no-info]'))).toEqual([true, true, false])
+  })
+
+  it.each([
+    ['es', 'trazas'],
+    ['gl', 'trazas'],
+    ['en', 'traces'],
+    ['pt', 'vestígios'],
+  ] as const)('writes the traces in %s as %s', (lang, word) => {
+    expect(cardOf({ allergens: [milk] }, lang).textContent).toContain(`Lácteos (${word})`)
+  })
+
+  it.each(LANGS)('shows the names of the 14 allergens in %s', (lang) => {
+    const names: Record<string, string> = ACCOUNT_TEXTS[lang].allergenNames
+    const allergens = ALLERGENS.map((code) => ({
+      code,
+      name: names[PROFILE_CODES[code]] as string,
+      may_contain: false,
+    }))
+    const card = cardOf({ allergens }, lang)
+    expect(card.querySelectorAll('.allergen')).toHaveLength(14)
+    for (const { name } of allergens) {
+      expect(name).toBeTruthy()
+      expect(card.textContent).toContain(name)
+    }
+  })
+
+  it('writes names and codes with HTML as text', () => {
+    const evil = '"><img src=x onerror=alert(1)>'
+    const card = cardOf({ allergens: [{ code: evil, name: evil, may_contain: false }] })
+    expect(card.querySelector('.dish-allergens img')).toBeNull()
+    expect(card.textContent).toContain(evil)
+    expect(card.dataset['allergens']).toContain('onerror')
+  })
+})
+
+describe('the place of the allergen filter', () => {
+  const ISLAND = 'data-island="allergen-filter"'
+  const today = { ...FIXTURE.today, plato_del_dia: dish() }
+
+  it.each(LANGS)('is on the carta and on Hoy, in %s', (lang) => {
+    for (const route of ['carta', 'hoy'] as const) {
+      const box = document.createElement('div')
+      box.innerHTML = html(route, FIXTURE, lang)
+      const island = box.querySelector<HTMLElement>(`[${ISLAND}]`)
+      expect(island?.dataset['lang']).toBe(lang)
+    }
+  })
+
+  it('is on Inicio only with a dish of the day', () => {
+    expect(html('inicio', { ...FIXTURE, today })).toContain(ISLAND)
+    expect(html('inicio', FIXTURE)).not.toContain(ISLAND)
+    expect(html('visitanos', FIXTURE)).not.toContain(ISLAND)
   })
 })
