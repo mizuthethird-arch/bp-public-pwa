@@ -191,8 +191,13 @@
       "todayTitle": "Hoy en la barra",
       "cartaButton": "Ver la carta",
       "hoyButton": "Ver lo de hoy",
-      "nextTitle": "Próximo en la praza",
-      "allEvents": "Toda la agenda"
+      "eventsTitle": "Próximo en la praza",
+      "allEvents": "Toda la agenda",
+      "open": "Abierto",
+      "closed": "Cerrado",
+      "ordersOn": "Pedidos online activos",
+      "ordersOff": "Ahora no hay pedidos online",
+      "visit": "Dónde estamos"
     },
     "carta": {
       "heading": "La carta",
@@ -244,7 +249,8 @@
       "phone": "Teléfono",
       "map": "Cómo llegar",
       "amenities": "En el bar",
-      "noAddress": "Pronto pondremos aquí la dirección."
+      "noAddress": "Pronto pondremos aquí la dirección.",
+      "faqs": "Preguntas frecuentes"
     },
     "amenity": {
       "wifi": "Wifi gratis",
@@ -262,13 +268,15 @@
         "special_menu": "Menú especial",
         "party": "Fiesta"
       },
-      "detail": "Ver detalle",
       "capacity": "Aforo",
       "addToCalendar": "Añadir al calendario"
     },
     "historia": {
       "empty": "Todavía no hay texto."
-    }
+    },
+    "orderCta": "Pedir para recoger",
+    "house": "La casa",
+    "prices": "Precios con IVA incluido"
   },
   "checkout": {
     "heading": "Tu pedido",
@@ -318,7 +326,8 @@
     },
     "payNow": "Pagar ahora con tarjeta, Bizum o wallet",
     "payNowHelp": "Pagas en la página segura del banco. Nunca vemos tu tarjeta.",
-    "opening": "Abriendo el pago…"
+    "opening": "Abriendo el pago…",
+    "summary": "Resumen"
   },
   "account": {
     "signInTitle": "Entra con tu contraseña",

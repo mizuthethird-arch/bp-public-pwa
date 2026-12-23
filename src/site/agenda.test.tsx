@@ -99,20 +99,20 @@ describe('the agenda page', () => {
 })
 
 describe('the home page', () => {
-  it('shows the announcements and the next three events, each linking to its place in the agenda', () => {
+  it('shows the announcements and the next four events, each linking to its place in the agenda', () => {
     const page = html('inicio', FIXTURE)
     expect(page).toContain('Hoy cerramos a las 23:00')
     expect(page).toContain('Próximo en la praza')
     expect(page).toContain('href="/agenda#evento-e-1"')
-    const many = html('inicio', withEvents([{}, {}, {}, {}]), 'gl')
-    expect(many.match(/#evento-/g)).toHaveLength(3)
+    const many = html('inicio', withEvents([{}, {}, {}, {}, {}]), 'gl')
+    expect(many.match(/#evento-/g)).toHaveLength(4)
     expect(many).toContain('href="/gl/agenda#evento-x-0"')
     expect(many).toContain('Hoxe pechamos ás 23:00')
   })
 
-  it('says it when there is nothing next or the content service did not answer', () => {
-    expect(html('inicio', { ...FIXTURE, agenda: [] })).toContain('No hay eventos próximos')
-    expect(html('inicio', { ...FIXTURE, agenda: null })).toContain('no está disponible')
+  it('leaves the next events out when there are none or the content service did not answer', () => {
+    expect(html('inicio', { ...FIXTURE, agenda: [] })).not.toContain('Próximo en la')
+    expect(html('inicio', { ...FIXTURE, agenda: null })).not.toContain('Próximo en la')
   })
 })
 
@@ -125,9 +125,9 @@ describe('the Historia page', () => {
   })
 
   it('falls back to the Spanish text when the Galician one is missing', () => {
-    expect(html('historia', FIXTURE, 'gl')).toContain('<div lang="es">')
+    expect(html('historia', FIXTURE, 'gl')).toContain('<div class="story" lang="es">')
     expect(html('historia', FIXTURE, 'gl')).toContain('Desde 1962')
-    expect(html('historia', FIXTURE)).not.toContain('<div lang="es">')
+    expect(html('historia', FIXTURE)).not.toContain('<div class="story" lang="es">')
   })
 
   it('shows a neutral message when no language has a text', () => {
