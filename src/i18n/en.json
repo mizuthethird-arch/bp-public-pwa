@@ -33,10 +33,22 @@
       "cancelled": "Cancelled"
     },
     "steps": [
-      { "title": "Received", "hint": "The bar has your order" },
-      { "title": "In the kitchen", "hint": "Preparing your dishes" },
-      { "title": "Ready", "hint": "Come to the bar with your number" },
-      { "title": "Collected", "hint": "Enjoy your meal!" }
+      {
+        "title": "Received",
+        "hint": "The bar has your order"
+      },
+      {
+        "title": "In the kitchen",
+        "hint": "Preparing your dishes"
+      },
+      {
+        "title": "Ready",
+        "hint": "Come to the bar with your number"
+      },
+      {
+        "title": "Collected",
+        "hint": "Enjoy your meal!"
+      }
     ],
     "rating": {
       "title": "How was it?",
@@ -97,10 +109,22 @@
       "forPickup": "Order for the table",
       "readyHint": "We will bring it to your table",
       "steps": [
-        { "title": "Received", "hint": "The bar has your order" },
-        { "title": "In the kitchen", "hint": "Preparing your dishes" },
-        { "title": "Ready", "hint": "We will bring it to your table" },
-        { "title": "Served", "hint": "Enjoy your meal!" }
+        {
+          "title": "Received",
+          "hint": "The bar has your order"
+        },
+        {
+          "title": "In the kitchen",
+          "hint": "Preparing your dishes"
+        },
+        {
+          "title": "Ready",
+          "hint": "We will bring it to your table"
+        },
+        {
+          "title": "Served",
+          "hint": "Enjoy your meal!"
+        }
       ]
     }
   },
@@ -267,11 +291,43 @@
       "addToCalendar": "Add to calendar"
     },
     "historia": {
-      "empty": "There is no text yet."
+      "empty": "There is no text yet.",
+      "quote": "“The waiter is the house.”",
+      "quoteNote": "That is where our logo comes from: moustache, bow tie and a glass of wine.",
+      "valuesTitle": "What matters to us",
+      "visit": "Come and see us",
+      "values": [
+        {
+          "title": "Local produce.",
+          "detail": "Good produce from Galicia."
+        },
+        {
+          "title": "Wines from Galicia.",
+          "detail": "Albariño, Ribeiro and whatever comes along."
+        },
+        {
+          "title": "The square.",
+          "detail": "Football, magosto and vermouth: everyone meets here."
+        }
+      ]
     },
     "orderCta": "Order for pickup",
     "house": "The house",
-    "prices": "Prices include VAT"
+    "prices": "Prices include VAT",
+    "dish": {
+      "quantity": "Quantity",
+      "less": "Remove one",
+      "more": "Add one",
+      "added": "Added to your order",
+      "seeOrder": "See order",
+      "allergensNote": "Information under Regulation (EU) 1169/2011. Ask at the bar if in doubt."
+    },
+    "hours": {
+      "heading": "Opening hours",
+      "closed": "Closed",
+      "today": "today",
+      "closures": "Special days"
+    }
   },
   "checkout": {
     "heading": "Your order",
@@ -317,12 +373,24 @@
       "booking_unavailable": "We could not check the table. Try again in a moment.",
       "modifier_unavailable": "An option in your order is no longer available. Remove that dish and add it again.",
       "modifier_choices": "The options of a dish have changed. Remove it and add it again.",
-      "bundle_not_served": "That set menu is not served at that time. Choose another time or remove it to continue."
+      "bundle_not_served": "That set menu is not served at that time. Choose another time or remove it to continue.",
+      "promo_invalid": "This code does not exist.",
+      "promo_expired": "This code has expired or has not started yet.",
+      "promo_used_up": "This code has already been used as many times as allowed.",
+      "promo_min_basket": "Your order is below the minimum for this code.",
+      "promo_unavailable": "We cannot check codes right now. Try again in a moment."
     },
     "payNow": "Pay now by card, Bizum or wallet",
     "payNowHelp": "You pay on the bank's secure page. We never see your card.",
     "opening": "Opening the payment…",
-    "summary": "Summary"
+    "summary": "Summary",
+    "promo": {
+      "label": "Promo code",
+      "apply": "Apply",
+      "remove": "Remove",
+      "applied": "{code} applied: −{amount}",
+      "discount": "Discount"
+    }
   },
   "account": {
     "signInTitle": "Sign in with your password",

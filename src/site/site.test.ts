@@ -44,6 +44,8 @@ const PATHS = [
   'privacidad',
   'aviso-legal',
   'cookies',
+  'carta/p-1',
+  'carta/p-2',
 ]
 const PAGES = LANGS.flatMap((lang) =>
   PATHS.map((path) => {
@@ -93,7 +95,7 @@ describe('the account pages', () => {
 describe('the prerendered site', () => {
   it('writes every page in the four languages', () => {
     for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
-    expect(PAGES).toHaveLength(56)
+    expect(PAGES).toHaveLength(64)
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })
 
@@ -124,6 +126,12 @@ describe('the prerendered site', () => {
       expect(html).toContain('"@type":"Restaurant"')
     },
   )
+
+  it('names each dish page after its dish, in the language of the page', () => {
+    expect(read('carta/p-1/index.html')).toContain('<title>Pulpo á feira · Bar Praza</title>')
+    expect(read('en/carta/p-1/index.html')).toContain('<title>Galician octopus · Bar Praza</title>')
+    expect(read('carta/p-1/index.html')).toContain('content="Pimentón, aceite y sal gorda."')
+  })
 
   it('names the Spanish and the Galician page of each route as alternates of each other', () => {
     expect(read('carta/index.html')).toContain(

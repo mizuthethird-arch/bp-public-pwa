@@ -30,6 +30,15 @@ import type { Lang } from './types'
 const DEAD_QR = ['not_found', 'qr_rotated']
 const NO_DETAILS: Details = { name: '', phone: '', email: '', notes: '' }
 
+const PROMO_ERRORS = [
+  'promo_invalid',
+  'promo_expired',
+  'promo_used_up',
+  'promo_min_basket',
+  'promo_unavailable',
+]
+const REQUOTE_MS = 60_000
+
 const madridTime = (iso: string): string =>
   new Intl.DateTimeFormat('es-ES', {
     hour: '2-digit',
@@ -78,8 +87,22 @@ export function CheckoutForm({
   const [online, setOnline] = useState(false)
   const [mode, setMode] = useState<PaymentMode>('at_pickup')
   const [opening, setOpening] = useState(false)
+  const [promoText, setPromoText] = useState('')
+  const [promoError, setPromoError] = useState<string | null>(null)
+  const [quoteAt, setQuoteAt] = useState(0)
 
   const when = atTable ? 'table' : pickup
+  const { promoCode = '' } = details
+
+  const refuse = useCallback(
+    (code: string): void => {
+      if (!PROMO_ERRORS.includes(code)) return setError(code)
+      setPromoError(code)
+      setDetails((current) => ({ ...current, promoCode: '' }))
+      setKey(newKey())
+    },
+    [newKey],
+  )
 
   const loadSlots = useCallback((): void => {
     void getSlots(fetcher).then((answer) => {
@@ -108,22 +131,27 @@ export function CheckoutForm({
   }, [fetcher])
   useEffect(() => {
     void readProfile(fetcher).then((profile) => {
-      if (profile !== null) setDetails(profile)
+      if (profile !== null) setDetails(({ promoCode = '' }) => ({ ...profile, promoCode }))
     })
   }, [fetcher])
 
   useEffect(() => {
     if (lines.length === 0 || when === '') return
     let current = true
-    void getQuote(fetcher, lines, when).then((answer) => {
+    void getQuote(fetcher, lines, when, promoCode).then((answer) => {
       if (!current) return
-      if (answer.ok) setQuote(answer.value)
-      else setError(answer.code)
+      if (!answer.ok) return refuse(answer.code)
+      if (answer.value.warnings.includes('PROMO_UNAVAILABLE')) return refuse('promo_unavailable')
+      setQuote(answer.value)
     })
     return () => {
       current = false
     }
-  }, [fetcher, lines, when])
+  }, [fetcher, lines, when, promoCode, quoteAt, refuse])
+  useEffect(() => {
+    const timer = setInterval(() => setQuoteAt(Date.now()), REQUOTE_MS)
+    return () => clearInterval(timer)
+  }, [])
 
   const change = (key: string, delta: 1 | -1): void => {
     const next = changeQty(lines, key, delta)
@@ -144,6 +172,15 @@ export function CheckoutForm({
 
   const write = (field: keyof Details, value: string): void => {
     setDetails({ ...details, [field]: value })
+    setError(null)
+    setKey(newKey())
+  }
+
+  const applyPromo = (code: string): void => {
+    setDetails({ ...details, promoCode: code })
+    setPromoText(code)
+    setPromoError(null)
+    setQuote(null)
     setError(null)
     setKey(newKey())
   }
@@ -179,7 +216,7 @@ export function CheckoutForm({
         clearTable(session)
         window.dispatchEvent(new Event('bp-table'))
       }
-      setError(answer.code === 'network' ? 'not_confirmed' : answer.code)
+      refuse(answer.code === 'network' ? 'not_confirmed' : answer.code)
       if (answer.code === 'slot_full') loadSlots()
       return
     }
@@ -235,6 +272,8 @@ export function CheckoutForm({
   }
 
   const message = error === null ? null : (texts.errors[error] ?? texts.errors['other'])
+  const discount = quote?.discount_cents ?? 0
+  const isPromoOn = promoCode !== '' && quote !== null
   const closed = !atTable && slots !== null && pickup === ''
 
   return (
@@ -243,7 +282,7 @@ export function CheckoutForm({
       <div className="co-lines">
         <b className="t-sh">{texts.summary}</b>
         <ul className="list">
-          {lines.map((line) => (
+          {lines.map((line, index) => (
             <li key={lineKey(line)} className="line">
               <span className="grow">
                 {line.name}
@@ -270,7 +309,9 @@ export function CheckoutForm({
                   +
                 </button>
               </span>
-              <span className="price">{formatPrice(line.price_cents * line.qty)}</span>
+              <span className="price">
+                {formatPrice(quote?.items[index]?.line_cents ?? line.price_cents * line.qty)}
+              </span>
             </li>
           ))}
         </ul>
@@ -404,6 +445,47 @@ export function CheckoutForm({
               </span>
             </div>
           )}
+          <div className="field">
+            <label htmlFor="co-promo">{texts.promo.label}</label>
+            <div className="row">
+              <input
+                id="co-promo"
+                className={`input grow${isPromoOn ? ' is-ok' : ''}${promoError === null ? '' : ' is-error'}`}
+                autoComplete="off"
+                maxLength={40}
+                readOnly={promoCode !== ''}
+                aria-invalid={promoError !== null}
+                aria-describedby="co-promo-note"
+                value={promoText}
+                onChange={(event) => setPromoText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  applyPromo(promoText.trim())
+                }}
+              />
+              <button
+                type="button"
+                className="btn"
+                disabled={promoText.trim() === ''}
+                onClick={() => applyPromo(promoCode === '' ? promoText.trim() : '')}
+              >
+                {promoCode === '' ? texts.promo.apply : texts.promo.remove}
+              </button>
+            </div>
+            <span
+              id="co-promo-note"
+              className={promoError === null ? 'promo-ok' : 'err'}
+              role="status"
+            >
+              {promoError !== null
+                ? texts.errors[promoError]
+                : isPromoOn &&
+                  texts.promo.applied
+                    .replace('{code}', () => promoCode)
+                    .replace('{amount}', () => formatPrice(discount))}
+            </span>
+          </div>
 
           <p className="help">
             {texts.privacyNote} <a href={privacyPath(lang)}>{texts.privacyLink}</a>
@@ -415,6 +497,12 @@ export function CheckoutForm({
         {message !== null && (
           <p className="banner banner-err" role="alert">
             {message}
+          </p>
+        )}
+        {discount > 0 && (
+          <p className="sum">
+            <span>{texts.promo.discount}</span>
+            <span>−{formatPrice(discount)}</span>
           </p>
         )}
         <p className="sum tot">

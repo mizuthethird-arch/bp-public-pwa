@@ -5,12 +5,14 @@ import { LineIcon, Plate, StreetPlan, Waiter, type ArtIcon } from './Art'
 import { BundleCard } from './BundleCard'
 import { Choices } from './Choices'
 import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
-import { formatPrices } from './format'
+import { HouseCards } from './HouseCards'
+import { HoursCard } from './Hours'
+import { Price, Prices } from './Prices'
 import { codesOf } from './allergen-filter'
 import { apiLang, prefixOf } from './lang'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
-import type { Dish, Lang, Route, SiteData, Today, Venue } from './types'
+import type { Dish, Lang, Route, SiteData, Size, Today, Venue } from './types'
 
 export const ORIGIN = 'https://public.bp.localhost'
 
@@ -36,6 +38,16 @@ export function pathOf(route: Route, lang: Lang): string {
   return `${prefixOf(lang)}/${SLUG[route]}`
 }
 
+/** The path of the page of one dish. */
+export const dishPath = (id: string, lang: Lang): string => `${pathOf('carta', lang)}/${id}`
+
+export const dishesOf = (data: SiteData): Dish[] =>
+  data.menu.categories.flatMap((category) => category.items)
+
+/** What the cart calls a size: the dish, with the size when there are several. */
+export const lineName = (dish: Dish, size: Size): string =>
+  dish.variants.length > 1 ? `${dish.name} · ${size.name}` : dish.name
+
 /** The street, postal code and city of the bar in one line; empty when it has none. */
 export const addressOf = (venue: Venue): string =>
   [venue.address_line, [venue.postal_code, venue.city].filter(Boolean).join(' ')]
@@ -50,10 +62,10 @@ function dayText(date: string, lang: Lang): string {
 
 type Kind = 'dish' | 'season' | 'house'
 
-const KIND_CLASS: Record<Kind, string> = { dish: 'b-dia', season: 'b-temp', house: 'b-casa' }
+export const KIND_CLASS: Record<Kind, string> = { dish: 'b-dia', season: 'b-temp', house: 'b-casa' }
 
 /** The dishes of today with the reason why each one is there. */
-function todayDishes(today: Today): { dish: Dish; kind: Kind }[] {
+export function todayDishes(today: Today): { dish: Dish; kind: Kind }[] {
   return [
     ...(today.plato_del_dia === null ? [] : [{ dish: today.plato_del_dia, kind: 'dish' as const }]),
     ...today.temporada.map((dish) => ({ dish, kind: 'season' as const })),
@@ -92,7 +104,10 @@ function Sheet({
           <h4>{texts.carta.sizes}</h4>
           <ul>
             {dish.variants.map((variant) => (
-              <li key={variant.id}>{formatPrices([variant])}</li>
+              <li key={variant.id}>
+                {dish.variants.length > 1 && `${variant.name} `}
+                <Price size={variant} />
+              </li>
             ))}
           </ul>
           {pairs.length > 0 && (
@@ -109,11 +124,13 @@ function Sheet({
 function DishCard({
   dish,
   kind,
+  lang,
   texts,
   names,
 }: {
   dish: Dish
   kind?: Kind | undefined
+  lang: Lang
   texts: SiteTexts
   names: Map<string, string>
 }) {
@@ -135,9 +152,13 @@ function DishCard({
       <div className="dish-body">
         {soldOut && <span className="tag tag-out">{texts.carta.soldOut}</span>}
         {kind !== undefined && <span className={`tag ${KIND_CLASS[kind]}`}>{texts.hoy[kind]}</span>}
-        <h3 className="dish-name">{dish.name}</h3>
+        <h3 className="dish-name">
+          {names.has(dish.id) ? <a href={dishPath(dish.id, lang)}>{dish.name}</a> : dish.name}
+        </h3>
         {dish.description !== null && <p className="muted">{dish.description}</p>}
-        <p className="dish-price">{formatPrices(dish.variants)}</p>
+        <p className="dish-price">
+          <Prices sizes={dish.variants} />
+        </p>
         <Allergens
           allergens={dish.allergens}
           isConfirmed={dish.allergens_confirmed}
@@ -158,7 +179,7 @@ function DishCard({
               key={variant.id}
               type="button"
               data-add={variant.id}
-              data-name={dish.name}
+              data-name={lineName(dish, variant)}
               data-price={variant.price_cents}
               className="btn btn-sm"
               disabled={soldOut}
@@ -173,9 +194,7 @@ function DishCard({
 }
 
 function namesOf(data: SiteData): Map<string, string> {
-  return new Map(
-    data.menu.categories.flatMap((category) => category.items).map((dish) => [dish.id, dish.name]),
-  )
+  return new Map(dishesOf(data).map((dish) => [dish.id, dish.name]))
 }
 
 interface ContentProps {
@@ -233,6 +252,7 @@ function Inicio({ data, texts, lang, now }: ContentProps) {
       <StatusIsland texts={texts} />
       {dishes.length > 0 && (
         <>
+          <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
           <FilterIsland lang={lang} />
           <section aria-labelledby="hoy-inicio" data-category>
             <h2 id="hoy-inicio" className="secband">
@@ -241,7 +261,14 @@ function Inicio({ data, texts, lang, now }: ContentProps) {
             </h2>
             <div className="dgrid">
               {dishes.map(({ dish, kind }) => (
-                <DishCard key={dish.id} dish={dish} kind={kind} texts={texts} names={names} />
+                <DishCard
+                  key={dish.id}
+                  dish={dish}
+                  kind={kind}
+                  lang={lang}
+                  texts={texts}
+                  names={names}
+                />
               ))}
             </div>
           </section>
@@ -258,7 +285,7 @@ function FilterIsland({ lang }: { lang: Lang }) {
   return <div data-island="allergen-filter" data-lang={lang} className="allergen-filter" />
 }
 
-function StatusIsland({ texts }: { texts: SiteTexts }) {
+export function StatusIsland({ texts }: { texts: SiteTexts }) {
   const b = texts.carta.banners
   return (
     <div
@@ -331,7 +358,14 @@ function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: 
             </h2>
             <div className="dgrid">
               {today.map(({ dish, kind }) => (
-                <DishCard key={dish.id} dish={dish} kind={kind} texts={texts} names={names} />
+                <DishCard
+                  key={dish.id}
+                  dish={dish}
+                  kind={kind}
+                  lang={lang}
+                  texts={texts}
+                  names={names}
+                />
               ))}
             </div>
           </section>
@@ -360,6 +394,7 @@ function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: 
                   key={dish.id}
                   dish={dish}
                   kind={kinds.get(dish.id)}
+                  lang={lang}
                   texts={texts}
                   names={names}
                 />
@@ -375,11 +410,13 @@ function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: 
 function DishGroup({
   title,
   dishes,
+  lang,
   texts,
   names,
 }: {
   title: string
   dishes: Dish[]
+  lang: Lang
   texts: SiteTexts
   names: Map<string, string>
 }) {
@@ -389,7 +426,7 @@ function DishGroup({
       <h2 className="secband">{title}</h2>
       <div className="dgrid">
         {dishes.map((dish) => (
-          <DishCard key={dish.id} dish={dish} texts={texts} names={names} />
+          <DishCard key={dish.id} dish={dish} lang={lang} texts={texts} names={names} />
         ))}
       </div>
     </section>
@@ -414,11 +451,24 @@ function Hoy({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: La
       <DishGroup
         title={texts.hoy.dish}
         dishes={today.plato_del_dia === null ? [] : [today.plato_del_dia]}
+        lang={lang}
         texts={texts}
         names={names}
       />
-      <DishGroup title={texts.hoy.season} dishes={today.temporada} texts={texts} names={names} />
-      <DishGroup title={texts.hoy.house} dishes={today.de_la_casa} texts={texts} names={names} />
+      <DishGroup
+        title={texts.hoy.season}
+        dishes={today.temporada}
+        lang={lang}
+        texts={texts}
+        names={names}
+      />
+      <DishGroup
+        title={texts.hoy.house}
+        dishes={today.de_la_casa}
+        lang={lang}
+        texts={texts}
+        names={names}
+      />
     </>
   )
 }
@@ -429,7 +479,7 @@ const AMENITY_ICON: Record<string, ArtIcon> = {
   accessible: 'accessible',
 }
 
-function Visitanos({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
+function Visitanos({ data, texts, lang, now }: ContentProps) {
   const { venue } = data
   const address = addressOf(venue)
   const faqs = data.faqs.filter((faq) => faq.locale === apiLang(lang))
@@ -476,21 +526,26 @@ function Visitanos({ data, texts, lang }: { data: SiteData; texts: SiteTexts; la
             </section>
           )}
         </div>
-        {venue.amenities.length > 0 && (
-          <section className="visit-side" aria-labelledby="amenities">
-            <h2 id="amenities" className="t-sh">
-              {text.amenities}
-            </h2>
-            <div className="amen">
-              {venue.amenities.map((code) => (
-                <div key={code}>
-                  <LineIcon name={AMENITY_ICON[code] ?? 'check'} />
-                  {texts.amenity[code] ?? code}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <div className="visit-side">
+          <div data-island="hours" data-lang={lang}>
+            <HoursCard hours={data.hours} lang={lang} now={now} />
+          </div>
+          {venue.amenities.length > 0 && (
+            <section aria-labelledby="amenities">
+              <h2 id="amenities" className="t-sh">
+                {text.amenities}
+              </h2>
+              <div className="amen">
+                {venue.amenities.map(({ key, value_text }) => (
+                  <div key={key}>
+                    <LineIcon name={AMENITY_ICON[key] ?? 'check'} />
+                    {texts.amenity[key] ?? value_text ?? key}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
     </>
   )
@@ -568,13 +623,16 @@ export function PageBody({
   const texts = TEXTS[lang]
   if (route === 'carta') return <Carta data={data} texts={texts} lang={lang} />
   if (route === 'hoy') return <Hoy data={data} texts={texts} lang={lang} />
-  if (route === 'visitanos') return <Visitanos data={data} texts={texts} lang={lang} />
+  if (route === 'visitanos') return <Visitanos data={data} texts={texts} lang={lang} now={now} />
   if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} now={now} />
   if (route === 'historia')
     return (
-      <div data-island="historia" data-lang={lang}>
-        <HistoriaText historia={data.historia} lang={lang} />
-      </div>
+      <>
+        <div data-island="historia" data-lang={lang}>
+          <HistoriaText historia={data.historia} lang={lang} />
+        </div>
+        <HouseCards lang={lang} />
+      </>
     )
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
   if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />

@@ -107,7 +107,7 @@ describe('Visítanos', () => {
       city: null,
       phone_e164: null,
       maps_url: null,
-      amenities: ['jukebox'],
+      amenities: [{ key: 'jukebox', value_text: null }],
     }
     const page = html('visitanos', { ...FIXTURE, venue })
     expect(page).toContain('Pronto')
@@ -158,7 +158,7 @@ describe('T154 the carta', () => {
 
   it('opens the sheet of a dish with its sizes, its pairings and a photo that has a srcset', () => {
     expect(carta).toContain('<details class="sheet"')
-    expect(carta).toContain('Media 11,00 €')
+    expect(carta).toContain('<li>Media <span data-price-of="v-1">11,00 €</span></li>')
     expect(carta).toContain('Va bien con')
     expect(carta).toContain('Albariño, copa')
     expect(carta).toContain(
@@ -473,5 +473,20 @@ describe('the place of the allergen filter', () => {
     expect(html('inicio', { ...FIXTURE, today })).toContain(ISLAND)
     expect(html('inicio', FIXTURE)).not.toContain(ISLAND)
     expect(html('visitanos', FIXTURE)).not.toContain(ISLAND)
+  })
+})
+
+describe('Historia', () => {
+  it.each([
+    ['es', 'El camarero es la casa.', '/visitanos'],
+    ['gl', 'O camareiro é a casa.', '/gl/visitanos'],
+    ['en', 'The waiter is the house.', '/en/visitanos'],
+    ['pt', 'O empregado é a casa.', '/pt/visitanos'],
+  ] as const)('ends with the quote, the values and the way to visit in %s', (lang, quote, href) => {
+    const root = document.createElement('div')
+    root.innerHTML = renderToStaticMarkup(<PageBody route="historia" lang={lang} data={FIXTURE} />)
+    expect(root.querySelector('blockquote')?.textContent).toContain(quote)
+    expect(root.querySelectorAll('.house .card-flat')).toHaveLength(3)
+    expect(root.querySelector('.house a')?.getAttribute('href')).toBe(href)
   })
 })

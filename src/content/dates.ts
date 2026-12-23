@@ -38,6 +38,20 @@ export function dayTitle(iso: string, lang: Lang): string {
   }).format(new Date(iso))
 }
 
+/** The name of an ISO weekday, 1 is Monday: "Lunes" or "Lun". */
+export function weekdayName(weekday: number, lang: Lang, style: 'long' | 'short'): string {
+  const name = part(new Date(Date.UTC(2024, 0, weekday, 12)).toISOString(), lang, {
+    weekday: style,
+  })
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** The ISO weekday and the clock time of an instant at the venue. */
+export function businessNow(now: Date): { weekday: number; time: string } {
+  const iso = now.toISOString()
+  return { weekday: new Date(dayKey(iso)).getUTCDay() || 7, time: clockTime(iso) }
+}
+
 /** The venue clock time of an instant: "21:00". */
 export function clockTime(iso: string): string {
   return new Intl.DateTimeFormat('es-ES', {

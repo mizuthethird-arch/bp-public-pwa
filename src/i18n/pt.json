@@ -33,10 +33,22 @@
       "cancelled": "Cancelado"
     },
     "steps": [
-      { "title": "Recebido", "hint": "O balcão tem o teu pedido" },
-      { "title": "Na cozinha", "hint": "A preparar os teus pratos" },
-      { "title": "Pronto", "hint": "Passa pelo balcão com o teu número" },
-      { "title": "Levantado", "hint": "Bom proveito!" }
+      {
+        "title": "Recebido",
+        "hint": "O balcão tem o teu pedido"
+      },
+      {
+        "title": "Na cozinha",
+        "hint": "A preparar os teus pratos"
+      },
+      {
+        "title": "Pronto",
+        "hint": "Passa pelo balcão com o teu número"
+      },
+      {
+        "title": "Levantado",
+        "hint": "Bom proveito!"
+      }
     ],
     "rating": {
       "title": "Que tal estava?",
@@ -97,10 +109,22 @@
       "forPickup": "Pedido para a mesa",
       "readyHint": "Levamos à tua mesa",
       "steps": [
-        { "title": "Recebido", "hint": "O balcão tem o teu pedido" },
-        { "title": "Na cozinha", "hint": "A preparar os teus pratos" },
-        { "title": "Pronto", "hint": "Levamos à tua mesa" },
-        { "title": "Servido", "hint": "Bom proveito!" }
+        {
+          "title": "Recebido",
+          "hint": "O balcão tem o teu pedido"
+        },
+        {
+          "title": "Na cozinha",
+          "hint": "A preparar os teus pratos"
+        },
+        {
+          "title": "Pronto",
+          "hint": "Levamos à tua mesa"
+        },
+        {
+          "title": "Servido",
+          "hint": "Bom proveito!"
+        }
       ]
     }
   },
@@ -267,11 +291,43 @@
       "addToCalendar": "Adicionar ao calendário"
     },
     "historia": {
-      "empty": "Ainda não há texto."
+      "empty": "Ainda não há texto.",
+      "quote": "«O empregado é a casa.»",
+      "quoteNote": "Daí vem o nosso logótipo: bigode, laço e um copo de vinho.",
+      "valuesTitle": "O que nos importa",
+      "visit": "Venha ver-nos",
+      "values": [
+        {
+          "title": "Produto de cá.",
+          "detail": "Bom produto galego."
+        },
+        {
+          "title": "Vinhos da Galiza.",
+          "detail": "Albariño, Ribeiro e o que for aparecendo."
+        },
+        {
+          "title": "A praça.",
+          "detail": "Futebol, magosto e vermute: aqui juntam-se todos."
+        }
+      ]
     },
     "orderCta": "Pedir para levantar",
     "house": "A casa",
-    "prices": "Preços com IVA incluído"
+    "prices": "Preços com IVA incluído",
+    "dish": {
+      "quantity": "Quantidade",
+      "less": "Tirar um",
+      "more": "Adicionar um",
+      "added": "Adicionado ao pedido",
+      "seeOrder": "Ver pedido",
+      "allergensNote": "Informação segundo o Regulamento (UE) 1169/2011. Pergunte ao balcão em caso de dúvida."
+    },
+    "hours": {
+      "heading": "Horário",
+      "closed": "Fechado",
+      "today": "hoje",
+      "closures": "Dias especiais"
+    }
   },
   "checkout": {
     "heading": "O teu pedido",
@@ -317,12 +373,24 @@
       "booking_unavailable": "Não conseguimos verificar a mesa. Tenta de novo daqui a pouco.",
       "modifier_unavailable": "Uma opção do teu pedido já não está disponível. Retira esse prato e adiciona-o de novo.",
       "modifier_choices": "As opções de um prato mudaram. Retira-o e adiciona-o de novo.",
-      "bundle_not_served": "Esse menu não é servido a essa hora. Escolhe outra hora ou retira-o para continuar."
+      "bundle_not_served": "Esse menu não é servido a essa hora. Escolhe outra hora ou retira-o para continuar.",
+      "promo_invalid": "Este código não existe.",
+      "promo_expired": "Este código expirou ou ainda não começou.",
+      "promo_used_up": "Este código já foi usado o número máximo de vezes.",
+      "promo_min_basket": "O seu pedido não chega ao mínimo deste código.",
+      "promo_unavailable": "Agora não conseguimos verificar códigos. Tente de novo daqui a pouco."
     },
     "payNow": "Pagar agora com cartão, Bizum ou wallet",
     "payNowHelp": "Pagas na página segura do banco. Nunca vemos o teu cartão.",
     "opening": "A abrir o pagamento…",
-    "summary": "Resumo"
+    "summary": "Resumo",
+    "promo": {
+      "label": "Código promocional",
+      "apply": "Aplicar",
+      "remove": "Remover",
+      "applied": "{code} aplicado: −{amount}",
+      "discount": "Desconto"
+    }
   },
   "account": {
     "signInTitle": "Entra com a tua palavra-passe",

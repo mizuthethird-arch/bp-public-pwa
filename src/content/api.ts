@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n'
+import type { Hours } from '../site/types'
 import { apiLang } from '../site/lang'
 
 export type Category = 'football' | 'music' | 'special_menu' | 'party'
@@ -43,6 +44,15 @@ export const fetchEvent = (id: string) => read<AgendaEvent>(`/events/${encodeURI
 /** The published text of a page in one language, or null when it has none yet. */
 export const fetchPage = (slug: string, lang: Lang) =>
   read<Page>(`/pages/${slug}?locale=${apiLang(lang)}`)
+
+/** The opening hours of the week and the special days that come. */
+export const fetchHours = () => read<Hours>('/venue/public-hours')
+
+/** If the bar is open now, or undefined when nobody can say. */
+export async function fetchIsOpen(): Promise<boolean | undefined> {
+  const status = await read<{ open_now: boolean }>('/venue/public-status').catch(() => null)
+  return status?.open_now
+}
 
 /** Where the calendar file of an event is served. */
 export const icsUrl = (id: string) => `/api/v1/events/${encodeURIComponent(id)}.ics`

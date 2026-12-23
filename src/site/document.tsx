@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { LineIcon } from './Art'
+import { DishPage } from './DishPage'
+import { FooterHours } from './Hours'
 import { sameSite, upcoming } from './content'
-import { ORIGIN, PageBody, addressOf, pathOf } from './pages'
+import { ORIGIN, PageBody, addressOf, dishPath, pathOf } from './pages'
 import { LANGS } from './lang'
 import { LEGAL } from './legal'
 import { TEXTS } from './texts'
-import type { Lang, Route, SiteData } from './types'
+import type { Dish, Lang, Route, SiteData } from './types'
 
 export interface Assets {
   script: string
@@ -74,6 +76,7 @@ export function agendaJson(data: SiteData, lang: Lang, now: Date): string {
 
 function Page({
   route,
+  dish,
   lang,
   data,
   assets,
@@ -81,6 +84,7 @@ function Page({
   now,
 }: {
   route: Route
+  dish: Dish | undefined
   lang: Lang
   data: SiteData
   assets: Assets
@@ -89,25 +93,22 @@ function Page({
 }) {
   const texts = TEXTS[lang]
   const { venue } = data
+  const urlIn = (code: Lang): string =>
+    `${ORIGIN}${dish === undefined ? pathOf(route, code) : dishPath(dish.id, code)}`
   return (
     <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#1C1A17" />
-        <title>{texts.title[route]}</title>
-        <meta name="description" content={texts.description[route]} />
+        <title>{dish === undefined ? texts.title[route] : `${dish.name} · Bar Praza`}</title>
+        <meta name="description" content={dish?.description ?? texts.description[route]} />
         {PRIVATE.includes(route) && <meta name="robots" content="noindex" />}
-        <link rel="canonical" href={`${ORIGIN}${pathOf(route, lang)}`} />
+        <link rel="canonical" href={urlIn(lang)} />
         {LANGS.map((code) => (
-          <link
-            key={code}
-            rel="alternate"
-            hrefLang={code}
-            href={`${ORIGIN}${pathOf(route, code)}`}
-          />
+          <link key={code} rel="alternate" hrefLang={code} href={urlIn(code)} />
         ))}
-        <link rel="alternate" hrefLang="x-default" href={`${ORIGIN}${pathOf(route, 'es')}`} />
+        <link rel="alternate" hrefLang="x-default" href={urlIn('es')} />
         <link rel="icon" href="/p/brand/logo-praza.png" />
         <link
           rel="preload"
@@ -179,7 +180,11 @@ function Page({
           </header>
           <div data-island="table" data-lang={lang} />
           <main className="pbody">
-            <PageBody route={route} lang={lang} data={data} now={now} />
+            {dish === undefined ? (
+              <PageBody route={route} lang={lang} data={data} now={now} />
+            ) : (
+              <DishPage dish={dish} lang={lang} data={data} />
+            )}
           </main>
           <footer className="pfoot">
             <div className="foot-brand">
@@ -191,6 +196,9 @@ function Page({
                   <a href={`tel:${venue.phone_e164}`}>{venue.phone_e164}</a>
                 )}
               </p>
+            </div>
+            <div className="foot-hours" data-island="footer-hours" data-lang={lang}>
+              <FooterHours hours={data.hours} lang={lang} />
             </div>
             <nav className="foot-house" aria-label={texts.house}>
               <b>{texts.house}</b>
@@ -225,17 +233,18 @@ function Page({
   )
 }
 
-/** One full HTML page, and the JSON-LD it carries so the build can put its hash in the CSP. */
+/** One full HTML page, or the page of one dish of the carta, and the JSON-LD it carries so the build can put its hash in the CSP. */
 export function renderPage(
   route: Route,
   lang: Lang,
   data: SiteData,
   assets: Assets,
   now: Date,
+  dish?: Dish,
 ): { html: string; ld: string } {
   const ld = route === 'agenda' ? agendaJson(data, lang, now) : restaurantJson(data, lang)
   const markup = renderToStaticMarkup(
-    <Page route={route} lang={lang} data={data} assets={assets} ld={ld} now={now} />,
+    <Page route={route} dish={dish} lang={lang} data={data} assets={assets} ld={ld} now={now} />,
   )
   return {
     html: `<!doctype html>${markup

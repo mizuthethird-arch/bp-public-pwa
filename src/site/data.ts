@@ -1,5 +1,5 @@
 import { LANGS, type ApiLang } from './lang'
-import type { AgendaEvent, Announcement, Dish, Faq, Lang, SiteData } from './types'
+import type { AgendaEvent, Announcement, Dish, Faq, Hours, Lang, SiteData } from './types'
 
 async function read<T>(base: string, path: string): Promise<T> {
   const response = await fetch(`${base}${path}`)
@@ -63,17 +63,27 @@ async function loadFaqs(base: string): Promise<Faq[]> {
   }
 }
 
+/** The opening hours, or null when they cannot be read. */
+async function loadHours(base: string): Promise<Hours | null> {
+  try {
+    return await read<Hours>(base, '/venue/public-hours')
+  } catch {
+    return null
+  }
+}
+
 /** The public data the pages are built from, read through the gateway: the menu and today in each language, the rest once. */
 export async function loadSiteData(base: string): Promise<Record<Lang, SiteData>> {
-  const [venue, agenda, announcements, es, gl, faqs] = await Promise.all([
+  const [venue, agenda, announcements, es, gl, faqs, hours] = await Promise.all([
     read<SiteData['venue']>(base, '/venue'),
     loadAgenda(base),
     loadAnnouncements(base),
     loadHistoria(base, 'es'),
     loadHistoria(base, 'gl'),
     loadFaqs(base),
+    loadHours(base),
   ])
-  const shared = { venue, agenda, announcements, historia: { es, gl }, faqs }
+  const shared = { venue, agenda, announcements, historia: { es, gl }, faqs, hours }
   const pages = await Promise.all(
     LANGS.map(async (lang) => {
       const [menu, today] = await Promise.all([

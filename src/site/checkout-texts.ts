@@ -36,6 +36,7 @@ export interface CheckoutTexts {
   follow: string
   privacyNote: string
   privacyLink: string
+  promo: { label: string; apply: string; remove: string; applied: string; discount: string }
   errors: Record<string, string>
 }
 

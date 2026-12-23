@@ -151,10 +151,21 @@ describe('the visit page', () => {
     expect(root.querySelector('.mapbox, .btn, .amen')).toBeNull()
   })
 
-  it('shows an amenity it does not know with its code', () => {
-    const venue = { ...FIXTURE.venue, amenities: ['terrace', 'piano'] }
+  it('shows an amenity it does not know with its text or its code', () => {
+    const venue = {
+      ...FIXTURE.venue,
+      amenities: [
+        { key: 'terrace', value_text: null },
+        { key: 'piano', value_text: null },
+        { key: 'pets', value_text: 'Perros en la terraza' },
+      ],
+    }
     const cells = body('visitanos', { ...FIXTURE, venue }).querySelectorAll('.amen div')
-    expect([...cells].map((cell) => cell.textContent)).toEqual(['Terraza', 'piano'])
+    expect([...cells].map((cell) => cell.textContent)).toEqual([
+      'Terraza',
+      'piano',
+      'Perros en la terraza',
+    ])
     expect(cells[1]?.querySelector('svg')).not.toBeNull()
   })
 })
