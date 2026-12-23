@@ -260,3 +260,10 @@ describe('the table of a scanned QR', () => {
     expect(island.compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 })
+
+describe('the style sheet', () => {
+  it('never shows an element marked as hidden, whatever its own display is', () => {
+    const css = readFileSync('src/site/site.css', 'utf8')
+    expect(css).toMatch(/\.pub \[hidden\] \{\s*display: none !important;\s*\}/)
+  })
+})
