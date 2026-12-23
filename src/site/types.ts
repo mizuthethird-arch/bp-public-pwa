@@ -39,6 +39,23 @@ export interface Bundle {
   courses: { name: string; options: BundleOption[] }[]
 }
 
+/** A lower price in Madrid time: the start is included and the end is not. */
+export interface PriceOffer {
+  price_cents: number
+  /** ISO weekdays: 1 is Monday. */
+  days: number[]
+  starts_at: string
+  ends_at: string
+  channels: string[]
+}
+
+export interface Size {
+  id: string
+  name: string
+  price_cents: number
+  offers?: PriceOffer[]
+}
+
 export interface Dish {
   id: string
   name: string
@@ -46,7 +63,7 @@ export interface Dish {
   badge: string | null
   photo_url: string | null
   photo_thumb_url: string | null
-  variants: { id: string; name: string; price_cents: number }[]
+  variants: Size[]
   prices_cents: number[]
   is_available: boolean
   sold_out_reason: string | null
@@ -82,7 +99,7 @@ export interface Venue {
   facebook_url: string | null
   default_locale: string
   timezone: string
-  amenities: string[]
+  amenities: { key: string; value_text: string | null }[]
 }
 
 export type AgendaCategory = 'football' | 'music' | 'special_menu' | 'party'
@@ -111,10 +128,30 @@ export interface Faq {
   answer: string
 }
 
+export interface DayHours {
+  weekday: number
+  is_open: boolean
+  opens_at: string | null
+  closes_at: string | null
+  second_opens_at: string | null
+  second_closes_at: string | null
+}
+
+export interface Hours {
+  weekly: DayHours[]
+  closures: {
+    date: string
+    closed_all_day: boolean
+    opens_at: string | null
+    closes_at: string | null
+  }[]
+}
+
 export interface SiteData {
   menu: Menu
   today: Today
   venue: Venue
+  hours: Hours | null
   agenda: AgendaEvent[] | null
   announcements: Announcement[]
   historia: Record<'es' | 'gl', string | null>

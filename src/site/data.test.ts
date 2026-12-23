@@ -24,6 +24,7 @@ function gateway(down: string[] = []) {
     '/events': { items: FIXTURE.agenda },
     '/announcements': { items: FIXTURE.announcements },
     '/venue/faqs': { faqs: FIXTURE.faqs },
+    '/venue/public-hours': FIXTURE.hours,
     '/pages/historia?locale=es': { body_md: FIXTURE.historia.es },
     '/pages/historia?locale=gl': { body_md: 'Historia en galego' },
   }
@@ -65,6 +66,7 @@ describe('loadSiteData', () => {
       '/pages/historia?locale=gl',
       '/venue',
       '/venue/faqs',
+      '/venue/public-hours',
     ])
   })
 
@@ -85,9 +87,15 @@ describe('loadSiteData', () => {
         agenda: FIXTURE.agenda,
         announcements: FIXTURE.announcements,
         faqs: FIXTURE.faqs,
+        hours: FIXTURE.hours,
         historia: { es: FIXTURE.historia.es, gl: 'Historia en galego' },
       })
     }
+  })
+
+  it('has no hours when they cannot be read', async () => {
+    gateway(['/venue/public-hours'])
+    expect((await loadSiteData(BASE)).es.hours).toBeNull()
   })
 
   it('keeps today without a dish of the day', async () => {

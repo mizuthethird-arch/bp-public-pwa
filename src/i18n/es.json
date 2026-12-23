@@ -291,11 +291,43 @@
       "addToCalendar": "Añadir al calendario"
     },
     "historia": {
-      "empty": "Todavía no hay texto."
+      "empty": "Todavía no hay texto.",
+      "quote": "«El camarero es la casa.»",
+      "quoteNote": "De ahí sale nuestro logotipo: bigote, pajarita y una copa de vino.",
+      "valuesTitle": "Lo que nos importa",
+      "visit": "Ven a vernos",
+      "values": [
+        {
+          "title": "Producto de aquí.",
+          "detail": "Buen producto gallego."
+        },
+        {
+          "title": "Vinos de Galicia.",
+          "detail": "Albariño, Ribeiro y lo que vaya saliendo."
+        },
+        {
+          "title": "La praza.",
+          "detail": "Fútbol, magosto y vermú: aquí se juntan todos."
+        }
+      ]
     },
     "orderCta": "Pedir para recoger",
     "house": "La casa",
-    "prices": "Precios con IVA incluido"
+    "prices": "Precios con IVA incluido",
+    "dish": {
+      "quantity": "Cantidad",
+      "less": "Quitar uno",
+      "more": "Añadir uno",
+      "added": "Añadido al pedido",
+      "seeOrder": "Ver pedido",
+      "allergensNote": "Información según el Reglamento (UE) 1169/2011. Pregunta en barra ante cualquier duda."
+    },
+    "hours": {
+      "heading": "Horario",
+      "closed": "Cerrado",
+      "today": "hoy",
+      "closures": "Cierres especiales"
+    }
   },
   "checkout": {
     "heading": "Tu pedido",
@@ -341,12 +373,24 @@
       "booking_unavailable": "No hemos podido comprobar la mesa. Vuelve a probar en un momento.",
       "modifier_unavailable": "Una opción de tu pedido ya no está disponible. Quita ese plato y añádelo de nuevo.",
       "modifier_choices": "Las opciones de un plato han cambiado. Quítalo y añádelo de nuevo.",
-      "bundle_not_served": "Ese menú no se sirve a esa hora. Elige otra hora o quítalo para seguir."
+      "bundle_not_served": "Ese menú no se sirve a esa hora. Elige otra hora o quítalo para seguir.",
+      "promo_invalid": "Este código no existe.",
+      "promo_expired": "Este código ha caducado o aún no ha empezado.",
+      "promo_used_up": "Este código ya se ha usado todas las veces posibles.",
+      "promo_min_basket": "Tu pedido no llega al mínimo de este código.",
+      "promo_unavailable": "Ahora no podemos comprobar códigos. Vuelve a probar en un momento."
     },
     "payNow": "Pagar ahora con tarjeta, Bizum o wallet",
     "payNowHelp": "Pagas en la página segura del banco. Nunca vemos tu tarjeta.",
     "opening": "Abriendo el pago…",
-    "summary": "Resumen"
+    "summary": "Resumen",
+    "promo": {
+      "label": "Código promocional",
+      "apply": "Aplicar",
+      "remove": "Quitar",
+      "applied": "{code} aplicado: −{amount}",
+      "discount": "Descuento"
+    }
   },
   "account": {
     "signInTitle": "Entra con tu contraseña",

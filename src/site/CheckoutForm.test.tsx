@@ -15,7 +15,11 @@ const cart = [
 
 interface Routes {
   slots?: () => Response
-  quote?: (body: { items: { qty: number }[]; pickup: string }) => Response
+  quote?: (body: {
+    items: { qty: number }[]
+    pickup: string
+    promo_code?: string
+  }) => Response | undefined
   place?: (body: Record<string, unknown>, key: string) => Response
   me?: () => Response
   status?: () => Response
@@ -31,6 +35,16 @@ const slotsBody = {
     { starts_at: SLOT_B, remaining: 1 },
   ],
 }
+
+const quoteOf = (cents: number, extra: object = {}) => ({
+  items: [],
+  subtotal_cents: cents,
+  discount_cents: 0,
+  total_cents: cents,
+  pickup_at: SLOT_A,
+  warnings: [],
+  ...extra,
+})
 
 function server(routes: Routes = {}) {
   return vi.fn((url: string, init?: RequestInit) => {
@@ -49,7 +63,7 @@ function server(routes: Routes = {}) {
         (sum, item) => sum + item.qty,
         0,
       )
-      return Promise.resolve(json(200, { total_cents: total * 1000, pickup_at: SLOT_A, items: [] }))
+      return Promise.resolve(json(200, quoteOf(total * 1000)))
     }
     const key = (init?.headers as Record<string, string>)['Idempotency-Key'] as string
     return Promise.resolve(
@@ -561,7 +575,7 @@ describe('ordering from a table', () => {
       slots: () => json(200, { asap: null, slots: [] }),
       quote: ({ pickup }) => {
         pickups.push(pickup)
-        return json(200, { total_cents: 3000, pickup_at: SLOT_A, items: [] })
+        return json(200, quoteOf(3000))
       },
     })
     await fill(fetcher)
@@ -781,5 +795,114 @@ describe('a cart with choices', () => {
     const { container } = show(server())
     expect(container.textContent).toContain(name)
     expect(container.querySelector('img')).toBeNull()
+  })
+})
+
+describe('the promo code', () => {
+  const promoServer = (place?: Routes['place']) =>
+    server({
+      quote: ({ promo_code: code }) => {
+        if (code === undefined) return json(200, quoteOf(3000))
+        if (code === 'PRAZA10')
+          return json(200, quoteOf(3000, { discount_cents: 300, total_cents: 2700 }))
+        if (code === 'CAIDO') return json(200, quoteOf(3000, { warnings: ['PROMO_UNAVAILABLE'] }))
+        return json(409, { error: { code } })
+      },
+      ...(place && { place }),
+    })
+  const field = () => screen.getByLabelText('Código promocional')
+
+  it.each(['the button', 'Enter'])(
+    'takes the discount off with %s and sends the code',
+    async (way) => {
+      const place = vi.fn(() =>
+        json(201, {
+          id: 'o-1',
+          number: '7',
+          pickup_at: SLOT_A,
+          total_cents: 2700,
+          tracking_token: 'tok',
+        }),
+      )
+      show(promoServer(place))
+      await screen.findByText('30,00 €')
+      expect(screen.getByRole('button', { name: 'Aplicar' })).toBeDisabled()
+      await userEvent.type(field(), ` PRAZA10${way === 'Enter' ? '{Enter}' : ''}`)
+      if (way !== 'Enter') await userEvent.click(screen.getByRole('button', { name: 'Aplicar' }))
+      expect(await screen.findByText('PRAZA10 aplicado: −3,00 €')).toBeInTheDocument()
+      expect(screen.getByText('27,00 €')).toBeInTheDocument()
+      expect(screen.getByText('Descuento')).toBeInTheDocument()
+      expect(place).not.toHaveBeenCalled()
+      await userEvent.type(screen.getByLabelText('Nombre'), 'Ana')
+      await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
+      await waitFor(() =>
+        expect(place).toHaveBeenCalledWith(
+          expect.objectContaining({ promo_code: 'PRAZA10' }),
+          expect.any(String),
+        ),
+      )
+    },
+  )
+
+  it('goes back to the full price when the code is removed', async () => {
+    show(promoServer())
+    await screen.findByText('30,00 €')
+    await userEvent.type(field(), 'PRAZA10{Enter}')
+    await screen.findByText('27,00 €')
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar' }))
+    expect(await screen.findByText('30,00 €')).toBeInTheDocument()
+    expect(field()).toHaveValue('')
+    expect(screen.queryByText('Descuento')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['promo_invalid', 'Este código no existe.'],
+    ['promo_expired', 'Este código ha caducado o aún no ha empezado.'],
+    ['promo_used_up', 'Este código ya se ha usado todas las veces posibles.'],
+    ['promo_min_basket', 'Tu pedido no llega al mínimo de este código.'],
+    ['CAIDO', 'Ahora no podemos comprobar códigos. Vuelve a probar en un momento.'],
+  ])('says why %s is refused and keeps the full price', async (code, message) => {
+    show(promoServer())
+    await screen.findByText('30,00 €')
+    await userEvent.type(field(), `${code}{Enter}`)
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(field()).toHaveAttribute('aria-invalid', 'true')
+    expect(await screen.findByText('30,00 €')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('drops a code that stops working when the order is sent', async () => {
+    show(promoServer(() => json(409, { error: { code: 'promo_used_up' } })))
+    await screen.findByText('30,00 €')
+    await userEvent.type(field(), 'PRAZA10{Enter}')
+    await screen.findByText('27,00 €')
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Ana')
+    await userEvent.click(screen.getByRole('button', { name: 'Hacer el pedido' }))
+    expect(
+      await screen.findByText('Este código ya se ha usado todas las veces posibles.'),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('30,00 €')).toBeInTheDocument()
+    expect(go).not.toHaveBeenCalled()
+  })
+})
+
+describe('the prices of the quote', () => {
+  it('shows what the server charges for each line, and asks again every minute', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    let line = 1200
+    const fetcher = server({
+      quote: () =>
+        json(
+          200,
+          quoteOf(line, { items: [{ variant_id: 'v-1', name: 'x', qty: 2, line_cents: line }] }),
+        ),
+    })
+    const { unmount } = show(fetcher)
+    expect(await screen.findAllByText('12,00 €')).toHaveLength(2)
+    line = 2900
+    act(() => void vi.advanceTimersByTime(60_000))
+    expect(await screen.findAllByText('29,00 €')).toHaveLength(2)
+    unmount()
+    vi.useRealTimers()
   })
 })

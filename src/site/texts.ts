@@ -104,7 +104,23 @@ export interface SiteTexts {
     addToCalendar: string
     categories: Record<string, string>
   }
-  historia: { empty: string }
+  historia: {
+    empty: string
+    quote: string
+    quoteNote: string
+    valuesTitle: string
+    values: { title: string; detail: string }[]
+    visit: string
+  }
+  dish: {
+    quantity: string
+    less: string
+    more: string
+    added: string
+    seeOrder: string
+    allergensNote: string
+  }
+  hours: { heading: string; closed: string; today: string; closures: string }
   amenity: Record<string, string>
   footer: string
 }

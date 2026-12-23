@@ -4,6 +4,9 @@ import { Icon } from '../icons/Icon'
 import { AllergenFilter } from './AllergenFilter'
 import { applyLiveAllergens, type LiveAllergens } from './allergen-filter'
 import { refreshCards } from './cards'
+import { attachDishOrder } from './dish-order'
+import { applyOffers } from './offers'
+import { readTable } from './table'
 import { CartSummary } from './CartSummary'
 import { CheckoutForm } from './CheckoutForm'
 import {
@@ -25,7 +28,7 @@ import { SignIn } from '../account/SignIn'
 import { langOf, prefixOf } from './lang'
 import { keepFresh, watchContent } from './live'
 import { TableBanner } from './TableBanner'
-import type { Lang } from './types'
+import type { Lang, Size } from './types'
 
 export { normalize } from './cards'
 
@@ -59,7 +62,7 @@ export function CartButton({ label, count, href }: { label: string; count: numbe
 }
 
 interface MenuAnswer extends LiveAllergens {
-  categories: { items: { id: string; is_available: boolean }[] }[]
+  categories: { items: { id: string; is_available: boolean; variants?: Size[] }[] }[]
   bundles?: { id: string; courses: { options: { id: string; is_available: boolean }[] }[] }[]
 }
 
@@ -117,6 +120,9 @@ export function watchAvailability(
         if (menu === null) return
         applyAvailability(doc, menu, label)
         applyLiveAllergens(doc, menu)
+        const dishes = menu.categories.flatMap((category) => category.items)
+        const sizes = dishes.flatMap((dish) => dish.variants ?? [])
+        applyOffers(doc, sizes, readTable(sessionStorage) === null ? 'app' : 'table')
         doc.dispatchEvent(new Event('bp-menu'))
       })
       .catch(() => undefined)
@@ -297,7 +303,7 @@ function newLine(button: HTMLButtonElement, chosen: HTMLInputElement[]): CartLin
     variant_id: button.dataset['add'] as string,
     name: button.dataset['name'] as string,
     price_cents: Number(button.dataset['price']) + extra,
-    qty: 1,
+    qty: Number(button.dataset['count'] ?? 1),
     ...(chosen.length > 0 && {
       modifiers: chosen.map((input) => ({
         id: input.value,
@@ -323,7 +329,10 @@ export function bindAdd(doc: Document, win: Window): void {
     const line = newLine(button, chosen)
     const lines = readCart(win.sessionStorage)
     const isInCart = lines.some((other) => lineKey(other) === lineKey(line))
-    saveCart(win.sessionStorage, isInCart ? changeQty(lines, lineKey(line), 1) : [...lines, line])
+    saveCart(
+      win.sessionStorage,
+      isInCart ? changeQty(lines, lineKey(line), line.qty) : [...lines, line],
+    )
     win.dispatchEvent(new Event('bp-cart'))
   })
 }
@@ -416,6 +425,8 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
       )
     } else if (island === 'venue-status') {
       watchVenueStatus(doc)
+    } else if (island === 'dish-order') {
+      attachDishOrder(element, win)
     } else if (island === 'search') {
       attachSearch(doc)
     } else if (island === 'availability') {

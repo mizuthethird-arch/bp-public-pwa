@@ -3,7 +3,7 @@ import type { Lang } from './types'
 
 const CART_KEY = 'bp-cart'
 const ORDER_KEY = 'bp-last-order'
-const MAX_QTY = 20
+export const MAX_QTY = 20
 
 export interface CartLine {
   variant_id: string
@@ -26,8 +26,11 @@ export interface Slots {
 
 export interface Quote {
   items: { variant_id: string; name: string; qty: number; line_cents: number }[]
+  subtotal_cents: number
+  discount_cents: number
   total_cents: number
   pickup_at: string
+  warnings: string[]
 }
 
 export interface Placed {
@@ -43,6 +46,7 @@ export interface Details {
   phone: string
   email: string
   notes: string
+  promoCode?: string
 }
 
 export type Answer<T> = { ok: true; value: T } | { ok: false; code: string }
@@ -103,8 +107,8 @@ export function lineLabel({ name, modifiers = [] }: CartLine): string {
     : `${name} (${modifiers.map((choice) => choice.name).join(', ')})`
 }
 
-/** Adds or takes away one of a line, at most 20; a line at 0 leaves the cart. */
-export function changeQty(lines: CartLine[], key: string, delta: 1 | -1): CartLine[] {
+/** Adds to a line or takes away from it, at most 20; a line at 0 leaves the cart. */
+export function changeQty(lines: CartLine[], key: string, delta: number): CartLine[] {
   return lines
     .map((line) =>
       lineKey(line) === key ? { ...line, qty: Math.min(MAX_QTY, line.qty + delta) } : line,
@@ -146,24 +150,28 @@ export function getSlots(fetcher: typeof fetch): Promise<Answer<Slots>> {
   return call(fetcher, '/api/v1/pickup-slots', { cache: 'no-store' })
 }
 
-/** The prices and the total the server will charge, for the cart and the pickup time chosen. */
+/** The prices and the total the server will charge, for the cart, the pickup time and the promo code. */
 export function getQuote(
   fetcher: typeof fetch,
   lines: CartLine[],
   pickup: string,
+  promoCode = '',
 ): Promise<Answer<Quote>> {
-  return call(fetcher, '/api/v1/orders/quote', post({ items: items(lines), pickup }))
+  const body = { items: items(lines), pickup, ...optional('promo_code', promoCode) }
+  return call(fetcher, '/api/v1/orders/quote', post(body))
 }
 
+const optional = (name: string, value: string) =>
+  value.trim() === '' ? {} : { [name]: value.trim() }
+
 function orderBody(lines: CartLine[], locale: ApiLang, details: Details) {
-  const optional = (name: string, value: string) =>
-    value.trim() === '' ? {} : { [name]: value.trim() }
   return {
     items: items(lines),
     customer_name: details.name.trim(),
     ...optional('customer_phone', details.phone),
     ...optional('customer_email', details.email),
     ...optional('notes', details.notes),
+    ...optional('promo_code', details.promoCode ?? ''),
     locale,
   }
 }

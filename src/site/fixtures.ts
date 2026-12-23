@@ -59,7 +59,21 @@ export const FIXTURE: SiteData = {
     facebook_url: null,
     default_locale: 'es',
     timezone: 'Europe/Madrid',
-    amenities: ['wifi'],
+    amenities: [{ key: 'wifi', value_text: null }],
+  },
+  hours: {
+    weekly: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+      weekday,
+      is_open: weekday !== 1,
+      opens_at: weekday === 1 ? null : '12:00',
+      closes_at: weekday === 1 ? null : '16:00',
+      second_opens_at: weekday === 5 || weekday === 6 ? '20:00' : null,
+      second_closes_at: weekday === 5 || weekday === 6 ? '01:00' : null,
+    })),
+    closures: [
+      { date: '2026-12-25', closed_all_day: true, opens_at: null, closes_at: null },
+      { date: '2026-12-31', closed_all_day: false, opens_at: '12:00', closes_at: '18:00' },
+    ],
   },
   agenda: [
     {
