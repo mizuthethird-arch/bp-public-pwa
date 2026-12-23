@@ -190,7 +190,9 @@
       "tagline": "Cocina gallega en la praza",
       "todayTitle": "Hoy en la barra",
       "cartaButton": "Ver la carta",
-      "hoyButton": "Ver lo de hoy"
+      "hoyButton": "Ver lo de hoy",
+      "nextTitle": "Próximo en la praza",
+      "allEvents": "Toda la agenda"
     },
     "carta": {
       "heading": "La carta",
@@ -259,7 +261,10 @@
         "music": "Música",
         "special_menu": "Menú especial",
         "party": "Fiesta"
-      }
+      },
+      "detail": "Ver detalle",
+      "capacity": "Aforo",
+      "addToCalendar": "Añadir al calendario"
     },
     "historia": {
       "empty": "Todavía no hay texto."

@@ -93,7 +93,14 @@ export interface AgendaEvent {
   starts_at: string
   ends_at: string | null
   location: string | null
+  capacity: number | null
   image_url: string | null
+}
+
+export interface Announcement {
+  id: string
+  text_es: string
+  text_gl: string
 }
 
 export interface SiteData {
@@ -101,6 +108,7 @@ export interface SiteData {
   today: Today
   venue: Venue
   agenda: AgendaEvent[] | null
+  announcements: Announcement[]
   historia: Record<Lang, string | null>
 }
 

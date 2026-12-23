@@ -22,7 +22,7 @@ export interface Page {
 }
 
 async function read<T>(path: string): Promise<T | null> {
-  const response = await fetch(`/api/v1${path}`)
+  const response = await fetch(`/api/v1${path}`, { cache: 'no-store' })
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`request failed: ${String(response.status)}`)
   return (await response.json()) as T

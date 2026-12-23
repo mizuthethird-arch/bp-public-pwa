@@ -1,4 +1,4 @@
-import type { AgendaEvent, Lang, SiteData } from './types'
+import type { AgendaEvent, Announcement, Dish, Lang, SiteData } from './types'
 
 async function read<T>(base: string, path: string): Promise<T> {
   const response = await fetch(`${base}${path}`)
@@ -15,6 +15,35 @@ async function loadAgenda(base: string): Promise<AgendaEvent[] | null> {
   }
 }
 
+/** The announcements switched on, or none when the content service does not answer. */
+async function loadAnnouncements(base: string): Promise<Announcement[]> {
+  try {
+    return (await read<{ items: Announcement[] }>(base, '/announcements')).items
+  } catch {
+    return []
+  }
+}
+
+interface TodayFeature {
+  dish: Dish
+}
+
+/** The dishes of today: the menu service answers each one with its note. */
+async function loadToday(base: string): Promise<SiteData['today']> {
+  const today = await read<{
+    date: string
+    plato_del_dia: TodayFeature | null
+    temporada: TodayFeature[]
+    de_la_casa: TodayFeature[]
+  }>(base, '/menu/today')
+  return {
+    date: today.date,
+    plato_del_dia: today.plato_del_dia?.dish ?? null,
+    temporada: today.temporada.map((feature) => feature.dish),
+    de_la_casa: today.de_la_casa.map((feature) => feature.dish),
+  }
+}
+
 /** The published Historia text of one language, or null when there is none or the service does not answer. */
 async function loadHistoria(base: string, lang: Lang): Promise<string | null> {
   try {
@@ -26,13 +55,14 @@ async function loadHistoria(base: string, lang: Lang): Promise<string | null> {
 
 /** The public data the pages are built from: the menu, today, the venue and the content, read through the gateway. */
 export async function loadSiteData(base: string): Promise<SiteData> {
-  const [menu, today, venue, agenda, es, gl] = await Promise.all([
+  const [menu, today, venue, agenda, announcements, es, gl] = await Promise.all([
     read<SiteData['menu']>(base, '/menu'),
-    read<SiteData['today']>(base, '/menu/today'),
+    loadToday(base),
     read<SiteData['venue']>(base, '/venue'),
     loadAgenda(base),
+    loadAnnouncements(base),
     loadHistoria(base, 'es'),
     loadHistoria(base, 'gl'),
   ])
-  return { menu, today, venue, agenda, historia: { es, gl } }
+  return { menu, today, venue, agenda, announcements, historia: { es, gl } }
 }

@@ -68,6 +68,7 @@ export const FIXTURE: SiteData = {
       starts_at: '2026-12-20T20:00:00.000Z',
       ends_at: null,
       location: null,
+      capacity: 40,
       image_url: '/media/uploads/e-2.webp',
     },
     {
@@ -78,8 +79,12 @@ export const FIXTURE: SiteData = {
       starts_at: '2026-12-18T19:00:00.000Z',
       ends_at: '2026-12-18T21:00:00.000Z',
       location: 'Terraza',
+      capacity: null,
       image_url: 'https://evil.example/x.png',
     },
+  ],
+  announcements: [
+    { id: 'a-1', text_es: 'Hoy cerramos a las 23:00', text_gl: 'Hoxe pechamos ás 23:00' },
   ],
   historia: {
     es: '# Historia\n\nDesde 1962 en la **Praza**. <script>alert(1)</script>',

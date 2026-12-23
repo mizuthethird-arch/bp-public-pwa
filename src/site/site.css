@@ -155,3 +155,23 @@
 .pub .line-choices {
   display: block;
 }
+
+.pub .agenda {
+  list-style: none;
+  margin: 12px 0 20px;
+  padding: 0;
+  gap: 12px;
+}
+.pub .agenda h3,
+.pub .agenda p {
+  margin: 0;
+}
+.pub .agenda .btn {
+  align-self: flex-start;
+}
+.pub .story-photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+}

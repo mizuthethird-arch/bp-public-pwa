@@ -19,6 +19,27 @@ describe('Markdown', () => {
     expect(screen.getByRole('link', { name: 'carta' })).toHaveAttribute('href', '/carta')
   })
 
+  it('draws the images uploaded in the panel, with their description', () => {
+    render(<Markdown text={'Antes ![La barra en 1962](/media/content/abc-1/1600.webp) después'} />)
+    expect(screen.getByRole('img', { name: 'La barra en 1962' })).toHaveAttribute(
+      'src',
+      '/media/content/abc-1/1600.webp',
+    )
+  })
+
+  it.each([
+    'https://evil.test/x.webp',
+    '//evil.test/x.webp',
+    '/media/content/../1600.webp',
+    '/media/content/x/original',
+    'javascript:alert(1)',
+    'data:image/png;base64,AA',
+  ])('leaves only the description of the image %s', (url) => {
+    const { container } = render(<Markdown text={`![Foto](${url})`} />)
+    expect(container.querySelector('img, a')).toBeNull()
+    expect(container).toHaveTextContent('Foto')
+  })
+
   it('never links other schemes and never runs HTML', () => {
     const { container } = render(
       <Markdown

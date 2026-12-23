@@ -12,7 +12,14 @@ export interface SiteTexts {
   cart: string
   title: Record<Route, string>
   description: Record<Route, string>
-  inicio: { tagline: string; todayTitle: string; cartaButton: string; hoyButton: string }
+  inicio: {
+    tagline: string
+    todayTitle: string
+    cartaButton: string
+    hoyButton: string
+    nextTitle: string
+    allEvents: string
+  }
   carta: {
     heading: string
     allergens: string
@@ -63,6 +70,9 @@ export interface SiteTexts {
     heading: string
     empty: string
     unavailable: string
+    detail: string
+    capacity: string
+    addToCalendar: string
     categories: Record<string, string>
   }
   historia: { empty: string }

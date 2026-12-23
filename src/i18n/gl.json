@@ -190,7 +190,9 @@
       "tagline": "Cociña galega na praza",
       "todayTitle": "Hoxe na barra",
       "cartaButton": "Ver a carta",
-      "hoyButton": "Ver o de hoxe"
+      "hoyButton": "Ver o de hoxe",
+      "nextTitle": "Próximo na praza",
+      "allEvents": "Toda a axenda"
     },
     "carta": {
       "heading": "A carta",
@@ -259,7 +261,10 @@
         "music": "Música",
         "special_menu": "Menú especial",
         "party": "Festa"
-      }
+      },
+      "detail": "Ver detalle",
+      "capacity": "Aforo",
+      "addToCalendar": "Engadir ao calendario"
     },
     "historia": {
       "empty": "Aínda non hai texto."

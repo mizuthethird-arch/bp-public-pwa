@@ -1,9 +1,8 @@
 import { Fragment, type ReactNode } from 'react'
-import { Markdown } from '../content/Markdown'
-import { clockTime, dateTile } from '../content/dates'
 import { Allergens } from './Allergens'
 import { BundleCard } from './BundleCard'
 import { Choices } from './Choices'
+import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
 import { formatPrices } from './format'
 import { LEGAL, PROCESSORS, STORAGE, type LegalPage } from './legal'
 import { TEXTS, type SiteTexts } from './texts'
@@ -123,11 +122,21 @@ function namesOf(data: SiteData): Map<string, string> {
   )
 }
 
-function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
+interface ContentProps {
+  data: SiteData
+  texts: SiteTexts
+  lang: Lang
+  now: Date
+}
+
+function Inicio({ data, texts, lang, now }: ContentProps) {
   const names = namesOf(data)
   const dish = data.today.plato_del_dia
   return (
     <>
+      <div data-island="announcements" data-lang={lang}>
+        <Announcements items={data.announcements} lang={lang} />
+      </div>
       <h1 className="h1p">{texts.siteName}</h1>
       <p className="lead">{texts.inicio.tagline}</p>
       {dish !== null && (
@@ -146,6 +155,9 @@ function Inicio({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang:
           {texts.inicio.hoyButton}
         </a>
       </p>
+      <div data-island="next-events" data-lang={lang}>
+        <NextEvents events={data.agenda} lang={lang} now={now} />
+      </div>
     </>
   )
 }
@@ -369,46 +381,15 @@ function Legal({ page, lang }: { page: LegalPage; lang: Lang }) {
   )
 }
 
-const sameSite = (url: string) => url.startsWith('/') && !url.startsWith('//')
-
-/** The events of the agenda, soonest first. */
-export const soonestFirst = (data: SiteData) =>
-  [...(data.agenda ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-
-function Agenda({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
-  const events = soonestFirst(data)
+function Agenda({ data, texts, lang, now }: ContentProps) {
   return (
     <>
       <h1 className="h1p">{texts.agenda.heading}</h1>
-      {data.agenda === null && <p className="muted">{texts.agenda.unavailable}</p>}
-      {data.agenda?.length === 0 && <p className="muted">{texts.agenda.empty}</p>}
-      <ul className="agenda col">
-        {events.map((event) => {
-          const tile = dateTile(event.starts_at, lang)
-          return (
-            <li key={event.id} className="card">
-              {event.image_url !== null && sameSite(event.image_url) && (
-                <img src={event.image_url} alt="" loading="lazy" />
-              )}
-              <span className="eyebrow">{texts.agenda.categories[event.category]}</span>
-              <h2>{event.title}</h2>
-              <p className="t-s">
-                {`${tile.weekday} ${tile.day} ${tile.month} · ${clockTime(event.starts_at)}`}
-                {event.location !== null && ` · ${event.location}`}
-              </p>
-              <p>{event.description}</p>
-            </li>
-          )
-        })}
-      </ul>
+      <div data-island="agenda" data-lang={lang}>
+        <AgendaList events={data.agenda} lang={lang} now={now} />
+      </div>
     </>
   )
-}
-
-function Historia({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: Lang }) {
-  const text = data.historia[lang] ?? data.historia.es
-  if (text === null) return <p className="muted">{texts.historia.empty}</p>
-  return <Markdown text={text} />
 }
 
 /** The body of one page of the public site. */
@@ -416,17 +397,24 @@ export function PageBody({
   route,
   lang,
   data,
+  now = new Date(),
 }: {
   route: Route
   lang: Lang
   data: SiteData
+  now?: Date
 }): ReactNode {
   const texts = TEXTS[lang]
   if (route === 'carta') return <Carta data={data} texts={texts} />
   if (route === 'hoy') return <Hoy data={data} texts={texts} />
   if (route === 'visitanos') return <Visitanos data={data} texts={texts} />
-  if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} />
-  if (route === 'historia') return <Historia data={data} texts={texts} lang={lang} />
+  if (route === 'agenda') return <Agenda data={data} texts={texts} lang={lang} now={now} />
+  if (route === 'historia')
+    return (
+      <div data-island="historia" data-lang={lang}>
+        <HistoriaText historia={data.historia} lang={lang} />
+      </div>
+    )
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
   if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />
   if (route === 'cuenta') return <div data-island="account" data-lang={lang} />
@@ -434,5 +422,5 @@ export function PageBody({
   if (route === 'restablecer') return <div data-island="reset-password" data-lang={lang} />
   if (route === 'privacidad' || route === 'aviso-legal' || route === 'cookies')
     return <Legal page={route} lang={lang} />
-  return <Inicio data={data} texts={texts} lang={lang} />
+  return <Inicio data={data} texts={texts} lang={lang} now={now} />
 }

@@ -61,7 +61,9 @@ describe('public agenda', () => {
     await user.click(screen.getByRole('button', { name: 'Fútbol' }))
     expect(await screen.findByText('No hay eventos a la vista. Vuelve pronto.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Fútbol' })).toHaveAttribute('aria-pressed', 'true')
-    expect(fetcher).toHaveBeenCalledWith('/api/v1/events?category=football')
+    expect(fetcher).toHaveBeenCalledWith('/api/v1/events?category=football', {
+      cache: 'no-store',
+    })
   })
 
   it('says when the agenda does not load, and retries', async () => {
@@ -153,7 +155,9 @@ describe('public pages', () => {
     expect(screen.getByText('1970').tagName).toBe('STRONG')
     await user.click(screen.getByRole('link', { name: 'GL' }))
     expect(await screen.findByRole('heading', { name: 'A nosa historia' })).toBeInTheDocument()
-    expect(fetcher).toHaveBeenCalledWith('/api/v1/pages/historia?locale=gl')
+    expect(fetcher).toHaveBeenCalledWith('/api/v1/pages/historia?locale=gl', {
+      cache: 'no-store',
+    })
   })
 
   it.each(['aviso-legal', 'privacidad', 'cookies'])('serves /%s', async (slug) => {
