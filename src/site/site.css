@@ -236,7 +236,9 @@
 .pub .foot-more {
   display: contents;
 }
-.pub [hidden],
+.pub [hidden] {
+  display: none !important;
+}
 .pub .filter-title,
 .pub .account-link,
 .pub .order-cta,
