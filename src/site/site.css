@@ -213,6 +213,9 @@
   max-height: 200px;
   object-fit: cover;
 }
+.pub .evt .t-sh a {
+  color: inherit;
+}
 .pub .evt .tag {
   align-self: flex-start;
 }
