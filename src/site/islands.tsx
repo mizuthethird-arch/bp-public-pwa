@@ -43,10 +43,10 @@ export function CartButton({ label, count, href }: { label: string; count: numbe
     <a
       className="cart-link"
       href={href}
-      aria-label={count > 0 ? `${label}: ${String(count)}` : label}
+      aria-label={count > 0 ? `${label} (${String(count)})` : label}
     >
       <Icon name="shopping-bag" />
-      {count > 0 && <b className="cnt">{count}</b>}
+      {count > 0 && <b className="cnt" data-count={count} />}
     </a>
   )
 }

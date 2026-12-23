@@ -175,6 +175,9 @@
   justify-content: center;
   color: inherit;
 }
+.pub .cnt::before {
+  content: attr(data-count);
+}
 .pub [data-island='order-status'] {
   order: -1;
 }
