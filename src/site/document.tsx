@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { LineIcon } from './Art'
 import { sameSite, upcoming } from './content'
-import { ORIGIN, PageBody, pathOf } from './pages'
+import { ORIGIN, PageBody, addressOf, pathOf } from './pages'
 import { LEGAL } from './legal'
 import { TEXTS } from './texts'
 import type { Lang, Route, SiteData } from './types'
@@ -11,6 +12,7 @@ export interface Assets {
 }
 
 const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'agenda', 'historia', 'visitanos', 'cuenta']
+const HOUSE: Route[] = ['carta', 'agenda', 'historia', 'visitanos']
 const PRIVATE: Route[] = ['pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
 
 /** The Restaurant description of the bar for search engines, as JSON that cannot close its own script tag. */
@@ -79,6 +81,7 @@ function Page({
   now: Date
 }) {
   const texts = TEXTS[lang]
+  const { venue } = data
   const other: Lang = lang === 'es' ? 'gl' : 'es'
   return (
     <html lang={lang}>
@@ -117,9 +120,21 @@ function Page({
             <a className="home" href={pathOf('inicio', lang)} aria-label={texts.siteName}>
               <img className="tile" src="/p/brand/logo-praza.png" alt="" width="40" height="40" />
               <span className="wm">
-                <small>BAR</small>PRAZA
+                <small>BAR</small> PRAZA
               </span>
             </a>
+            <nav className="tabs" aria-label={texts.navLabel}>
+              {ROUTES.map((name) => (
+                <a
+                  key={name}
+                  className={`tab-${name}`}
+                  href={pathOf(name, lang)}
+                  aria-current={name === route ? 'page' : undefined}
+                >
+                  {texts.nav[name]}
+                </a>
+              ))}
+            </nav>
             <nav className="lang" aria-label={texts.languageLabel}>
               <a
                 href={pathOf(route, 'es')}
@@ -138,38 +153,59 @@ function Page({
                 GL
               </a>
             </nav>
+            <a
+              className="tbtn account-link"
+              href={pathOf('cuenta', lang)}
+              aria-label={texts.nav.cuenta}
+            >
+              <LineIcon name="user" />
+            </a>
             <span
               data-island="cart"
               data-label={texts.cart}
               data-href={pathOf('pedir', lang)}
               className="tbtn"
             />
+            <a className="btn btn-primary order-cta" href={pathOf('carta', lang)}>
+              {texts.orderCta}
+            </a>
           </header>
-          <nav className="tabs" aria-label={texts.navLabel}>
-            {ROUTES.map((name) => (
-              <a
-                key={name}
-                href={pathOf(name, lang)}
-                aria-current={name === route ? 'page' : undefined}
-              >
-                {texts.nav[name]}
-              </a>
-            ))}
-          </nav>
           <div data-island="table" data-lang={lang} />
           <main className="pbody">
             <PageBody route={route} lang={lang} data={data} now={now} />
           </main>
           <footer className="pfoot">
-            <span data-island="order-status" data-lang={lang} />
+            <div className="foot-brand">
+              <img className="tile" src="/p/brand/logo-praza.png" alt="" width="40" height="40" />
+              <p>
+                <b className="foot-name">{texts.siteName}</b>
+                {addressOf(venue)}
+                {venue.phone_e164 !== null && (
+                  <a href={`tel:${venue.phone_e164}`}>{venue.phone_e164}</a>
+                )}
+              </p>
+            </div>
+            <nav className="foot-house" aria-label={texts.house}>
+              <b>{texts.house}</b>
+              {HOUSE.map((name) => (
+                <a key={name} href={pathOf(name, lang)}>
+                  {texts.nav[name]}
+                </a>
+              ))}
+            </nav>
             <nav className="legal-links" aria-label={texts.legalLabel}>
+              <b>Legal</b>
               <a href={pathOf('privacidad', lang)}>{LEGAL[lang].privacidad.title}</a>
               <a href={pathOf('aviso-legal', lang)}>{LEGAL[lang]['aviso-legal'].title}</a>
               <a href={pathOf('cookies', lang)}>{LEGAL[lang].cookies.title}</a>
             </nav>
-            <a href={pathOf('inicio', other)} lang={other}>
-              {other === 'gl' ? 'Galego' : 'Español'}
-            </a>
+            <div className="foot-more">
+              <span data-island="order-status" data-lang={lang} />
+              <a href={pathOf('inicio', other)} lang={other}>
+                {other === 'gl' ? 'Galego' : 'Español'}
+              </a>
+              <span className="foot-prices">{texts.prices}</span>
+            </div>
           </footer>
         </div>
         <script src={assets.script} defer />

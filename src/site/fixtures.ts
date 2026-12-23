@@ -90,6 +90,10 @@ export const FIXTURE: SiteData = {
     es: '# Historia\n\nDesde 1962 en la **Praza**. <script>alert(1)</script>',
     gl: null,
   },
+  faqs: [
+    { locale: 'es', question: '¿Se puede reservar?', answer: 'Sí, para grupos.' },
+    { locale: 'gl', question: 'Pódese reservar?', answer: 'Si, para grupos.' },
+  ],
 }
 
 /** The same site with a dish that has choices, also as the dish of the day, and a combo. */

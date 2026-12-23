@@ -1,10 +1,11 @@
 import { clockTime, dateTile, dayKey, dayTitle } from '../content/dates'
 import { icsUrl } from '../content/api'
 import { Markdown } from '../content/Markdown'
+import { Waiter } from './Art'
 import { TEXTS } from './texts'
 import type { AgendaEvent, Announcement, Lang, SiteData } from './types'
 
-const NEXT_COUNT = 3
+const NEXT_COUNT = 4
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const sameSite = (url: string) => url.startsWith('/') && !url.startsWith('//')
@@ -19,35 +20,49 @@ export const upcoming = (events: AgendaEvent[], now: Date): AgendaEvent[] =>
     .filter((event) => endOf(event) > now.getTime())
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
 
-function EventCard({ event, lang }: { event: AgendaEvent; lang: Lang }) {
+function EventCard({
+  event,
+  lang,
+  href,
+}: {
+  event: AgendaEvent
+  lang: Lang
+  /** Where the title goes, when the card is not on the agenda itself. */
+  href?: string
+}) {
   const text = TEXTS[lang].agenda
   const tile = dateTile(event.starts_at, lang)
   const until = event.ends_at === null ? '' : ` – ${clockTime(event.ends_at)}`
   return (
-    <li id={`evento-${event.id}`} className="evt" data-ends={endOf(event)}>
-      <span className="date" aria-hidden="true">
-        {tile.weekday}
-        <b>{tile.day}</b>
-        {tile.month}
+    <li
+      id={href === undefined ? `evento-${event.id}` : undefined}
+      className="evt"
+      data-ends={endOf(event)}
+    >
+      <span className="date">
+        {tile.weekday} <b>{tile.day}</b> {tile.month}
       </span>
       <div className="eb">
-        <span className="eyebrow">{text.categories[event.category]}</span>
-        <h3>{event.title}</h3>
-        <p className="t-s">
+        {event.image_url !== null && sameSite(event.image_url) && (
+          <img src={event.image_url} alt="" loading="lazy" />
+        )}
+        <span className="tag">{text.categories[event.category]}</span>
+        <h3 className="t-sh">
+          {href === undefined ? event.title : <a href={href}>{event.title}</a>}
+        </h3>
+        <p className="t-s muted">{event.description}</p>
+        <p className="t-s evt-when">
           {`${clockTime(event.starts_at)}${until}`}
           {event.location !== null && ` · ${event.location}`}
         </p>
-        <details className="sheet">
-          <summary>{text.detail}</summary>
-          {event.image_url !== null && sameSite(event.image_url) && (
-            <img src={event.image_url} alt="" loading="lazy" />
-          )}
-          <p>{event.description}</p>
-          {event.capacity !== null && <p>{`${text.capacity}: ${String(event.capacity)}`}</p>}
-        </details>
-        <a className="btn btn-sm" href={icsUrl(event.id)} download>
-          {text.addToCalendar}
-        </a>
+        {event.capacity !== null && (
+          <p className="t-s">{`${text.capacity}: ${String(event.capacity)}`}</p>
+        )}
+        {href === undefined && (
+          <a className="btn btn-sm" href={icsUrl(event.id)} download>
+            {text.addToCalendar}
+          </a>
+        )}
       </div>
     </li>
   )
@@ -74,7 +89,7 @@ export function AgendaList({
         <h2 id={`dia-${day}`} className="secband">
           <time dateTime={day}>{dayTitle((list[0] as AgendaEvent).starts_at, lang)}</time>
         </h2>
-        <ul className="agenda col">
+        <ul className="agenda dgrid">
           {list.map((event) => (
             <EventCard key={event.id} event={event} lang={lang} />
           ))}
@@ -84,7 +99,7 @@ export function AgendaList({
   })
 }
 
-/** "Próximo en la praza": the next events of the agenda, each linking to its place there. */
+/** "Próximo en la praza": the next events of the agenda, each linking to its place there. Nothing when there are none. */
 export function NextEvents({
   events,
   lang,
@@ -94,44 +109,26 @@ export function NextEvents({
   lang: Lang
   now: Date
 }) {
-  const text = TEXTS[lang]
+  const text = TEXTS[lang].inicio
   const agenda = lang === 'es' ? '/agenda' : '/gl/agenda'
   const next = upcoming(events ?? [], now).slice(0, NEXT_COUNT)
+  if (next.length === 0) return null
   return (
     <section aria-labelledby="proximo">
-      <h2 id="proximo" className="secband">
-        {text.inicio.nextTitle}
-      </h2>
-      {events === null && <p className="muted">{text.agenda.unavailable}</p>}
-      {events !== null && next.length === 0 && <p className="muted">{text.agenda.empty}</p>}
-      <ul className="agenda col">
-        {next.map((event) => {
-          const tile = dateTile(event.starts_at, lang)
-          return (
-            <li key={event.id} data-ends={endOf(event)}>
-              <a className="evt" href={`${agenda}#evento-${event.id}`}>
-                <span className="date" aria-hidden="true">
-                  {tile.weekday}
-                  <b>{tile.day}</b>
-                  {tile.month}
-                </span>
-                <span className="eb">
-                  <strong>{event.title}</strong>
-                  <span className="t-s">
-                    {`${dayTitle(event.starts_at, lang)} · ${clockTime(event.starts_at)}`}
-                    {event.location !== null && ` · ${event.location}`}
-                  </span>
-                </span>
-              </a>
-            </li>
-          )
-        })}
+      <div className="secband">
+        <h2 id="proximo">{text.eventsTitle}</h2>
+        <a href={agenda}>{text.allEvents}</a>
+      </div>
+      <ul className="agenda dgrid">
+        {next.map((event) => (
+          <EventCard
+            key={event.id}
+            event={event}
+            lang={lang}
+            href={`${agenda}#evento-${event.id}`}
+          />
+        ))}
       </ul>
-      <p>
-        <a className="lnk" href={agenda}>
-          {text.inicio.allEvents}
-        </a>
-      </p>
     </section>
   )
 }
@@ -155,7 +152,8 @@ export function HistoriaText({ historia, lang }: { historia: SiteData['historia'
       </>
     )
   return (
-    <div lang={historia[lang] === null ? 'es' : undefined}>
+    <div className="story" lang={historia[lang] === null ? 'es' : undefined}>
+      <Waiter />
       <Markdown text={text} />
     </div>
   )

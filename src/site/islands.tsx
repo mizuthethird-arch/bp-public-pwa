@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from '../icons/Icon'
+import { CartSummary } from './CartSummary'
 import { CheckoutForm } from './CheckoutForm'
 import {
   changeQty,
@@ -40,12 +41,12 @@ export function cartCount(storage: Pick<Storage, 'getItem'>): number {
 export function CartButton({ label, count, href }: { label: string; count: number; href: string }) {
   return (
     <a
-      className="btn btn-icon"
+      className="cart-link"
       href={href}
       aria-label={count > 0 ? `${label} (${String(count)})` : label}
     >
       <Icon name="shopping-bag" />
-      {count > 0 && <b className="count">{count}</b>}
+      {count > 0 && <b className="cnt" data-count={count} />}
     </a>
   )
 }
@@ -215,8 +216,23 @@ const madridTime = (iso: string): string =>
     timeZone: 'Europe/Madrid',
   }).format(new Date(iso))
 
+/** Fills the line of the home page that says if the bar is open and takes orders online. */
+function showVenueLine(doc: Document, status: PublicStatus): void {
+  const line = doc.querySelector<HTMLElement>('[data-venue-line]')
+  if (line === null) return
+  const text = line.dataset
+  const tag = line.querySelector('.tag') as HTMLElement
+  tag.className = `tag ${status.open_now ? 'st-ok' : 'st-paused'}`
+  tag.textContent = (status.open_now ? text['open'] : text['closed']) as string
+  const isTakingOrders = status.open_now && status.accepting_orders
+  const orders = line.querySelector('b') as HTMLElement
+  orders.textContent = (isTakingOrders ? text['ordersOn'] : text['ordersOff']) as string
+  line.hidden = false
+}
+
 /** Shows what a customer must know before ordering and blocks the add buttons while the bar cannot take orders. */
 export function applyVenueStatus(doc: Document, status: PublicStatus): void {
+  showVenueLine(doc, status)
   const box = doc.querySelector<HTMLElement>('[data-island="venue-status"]')
   if (box === null) return
   const text = box.dataset
@@ -240,9 +256,11 @@ export function applyVenueStatus(doc: Document, status: PublicStatus): void {
   box.replaceChildren(
     ...notes.map((note) => {
       const banner = doc.createElement('p')
-      banner.className = 'banner banner-info'
+      banner.className = `banner ${note === text['demo'] ? 'banner-demo' : 'banner-info'}`
       banner.setAttribute('role', 'status')
-      banner.textContent = note
+      const label = doc.createElement('span')
+      label.textContent = note
+      banner.append(label)
       return banner
     }),
   )
@@ -334,6 +352,15 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
         <CartIsland
           label={element.dataset['label'] as string}
           href={element.dataset['href'] ?? '/pedir'}
+          storage={win.sessionStorage}
+        />,
+      )
+    } else if (island === 'cart-summary') {
+      const lang = element.dataset['lang'] === 'gl' ? 'gl' : 'es'
+      createRoot(element).render(
+        <CartSummary
+          lang={lang}
+          href={lang === 'gl' ? '/gl/pedir' : '/pedir'}
           storage={win.sessionStorage}
         />,
       )

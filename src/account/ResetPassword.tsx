@@ -29,7 +29,7 @@ export function ResetPassword({ lang, api, token }: Props) {
 
   if (done) {
     return (
-      <section className="col">
+      <section className="col auth">
         <p className="banner banner-info" role="status">
           {texts.passwordSaved}
         </p>
@@ -41,7 +41,7 @@ export function ResetPassword({ lang, api, token }: Props) {
   }
 
   return (
-    <form className="col" onSubmit={(event) => void submit(event)}>
+    <form className="col auth" onSubmit={(event) => void submit(event)}>
       <h1 className="h1p">{texts.resetTitle}</h1>
       <div className="field">
         <label htmlFor="ac-new">{texts.newPassword}</label>

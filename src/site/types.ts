@@ -103,6 +103,12 @@ export interface Announcement {
   text_gl: string
 }
 
+export interface Faq {
+  locale: string
+  question: string
+  answer: string
+}
+
 export interface SiteData {
   menu: Menu
   today: Today
@@ -110,6 +116,7 @@ export interface SiteData {
   agenda: AgendaEvent[] | null
   announcements: Announcement[]
   historia: Record<Lang, string | null>
+  faqs: Faq[]
 }
 
 export type Route =

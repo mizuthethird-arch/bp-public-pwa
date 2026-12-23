@@ -1782,3 +1782,55 @@ a.lnk {
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 20px;
 }
+@media (max-width: 999px) {
+  .track-main,
+  .track-side {
+    display: contents;
+  }
+  .track .track-link {
+    order: 1;
+  }
+  .track .tl {
+    order: 2;
+  }
+  .track [data-push] {
+    order: 3;
+  }
+  .track .track-main > .banner-info {
+    order: 4;
+  }
+  .track .track-side > .card-flat {
+    order: 5;
+  }
+}
+@media (min-width: 1000px) {
+  .track:has(.track-side) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+    align-items: start;
+    gap: 32px;
+  }
+  .track .track-main,
+  .track .track-side {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+  .track .ticket {
+    padding: 32px;
+  }
+  .track .ticket .bignum {
+    font-size: 140px;
+    line-height: 140px;
+  }
+  .track .ticket .d-m {
+    font-size: 48px;
+    line-height: 52px;
+  }
+  .track .track-main .tl {
+    background: var(--paper-deep);
+    border: 2px solid var(--line);
+    padding: 20px 22px !important;
+  }
+}

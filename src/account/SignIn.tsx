@@ -57,7 +57,7 @@ export function SignIn({ lang, api, returnTo, go }: Props) {
     mode === 'login' ? texts.signIn : mode === 'register' ? texts.register : texts.sendLink
 
   return (
-    <form className="col" onSubmit={(event) => void submit(event)}>
+    <form className="col auth" onSubmit={(event) => void submit(event)}>
       <h1 className="h1p">{title}</h1>
       {mode === 'register' && <p className="muted">{texts.registerHelp}</p>}
       {mode === 'register' && (

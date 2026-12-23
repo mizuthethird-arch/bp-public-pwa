@@ -1,4 +1,4 @@
-import type { AgendaEvent, Announcement, Dish, Lang, SiteData } from './types'
+import type { AgendaEvent, Announcement, Dish, Faq, Lang, SiteData } from './types'
 
 async function read<T>(base: string, path: string): Promise<T> {
   const response = await fetch(`${base}${path}`)
@@ -53,9 +53,18 @@ async function loadHistoria(base: string, lang: Lang): Promise<string | null> {
   }
 }
 
+/** The published questions of the bar in every language, or none when they cannot be read. */
+async function loadFaqs(base: string): Promise<Faq[]> {
+  try {
+    return (await read<{ faqs: Faq[] }>(base, '/venue/faqs')).faqs
+  } catch {
+    return []
+  }
+}
+
 /** The public data the pages are built from: the menu, today, the venue and the content, read through the gateway. */
 export async function loadSiteData(base: string): Promise<SiteData> {
-  const [menu, today, venue, agenda, announcements, es, gl] = await Promise.all([
+  const [menu, today, venue, agenda, announcements, es, gl, faqs] = await Promise.all([
     read<SiteData['menu']>(base, '/menu'),
     loadToday(base),
     read<SiteData['venue']>(base, '/venue'),
@@ -63,6 +72,7 @@ export async function loadSiteData(base: string): Promise<SiteData> {
     loadAnnouncements(base),
     loadHistoria(base, 'es'),
     loadHistoria(base, 'gl'),
+    loadFaqs(base),
   ])
-  return { menu, today, venue, agenda, announcements, historia: { es, gl } }
+  return { menu, today, venue, agenda, announcements, historia: { es, gl }, faqs }
 }

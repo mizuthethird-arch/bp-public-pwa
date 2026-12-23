@@ -10,6 +10,9 @@ export interface SiteTexts {
   legalLabel: string
   languageLabel: string
   cart: string
+  orderCta: string
+  house: string
+  prices: string
   title: Record<Route, string>
   description: Record<Route, string>
   inicio: {
@@ -17,8 +20,13 @@ export interface SiteTexts {
     todayTitle: string
     cartaButton: string
     hoyButton: string
-    nextTitle: string
+    eventsTitle: string
     allEvents: string
+    open: string
+    closed: string
+    ordersOn: string
+    ordersOff: string
+    visit: string
   }
   carta: {
     heading: string
@@ -65,12 +73,12 @@ export interface SiteTexts {
     map: string
     amenities: string
     noAddress: string
+    faqs: string
   }
   agenda: {
     heading: string
     empty: string
     unavailable: string
-    detail: string
     capacity: string
     addToCalendar: string
     categories: Record<string, string>

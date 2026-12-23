@@ -237,169 +237,178 @@ export function CheckoutForm({
   const closed = !atTable && slots !== null && pickup === ''
 
   return (
-    <form className="col" onSubmit={(event) => void submit(event)}>
+    <form className="col checkout" onSubmit={(event) => void submit(event)}>
       <h1 className="h1p">{texts.heading}</h1>
-      <ul className="list">
-        {lines.map((line) => (
-          <li key={lineKey(line)} className="line">
-            <span className="grow">
-              {line.name}
-              {line.modifiers !== undefined && (
-                <span className="t-s muted line-choices">
-                  {line.modifiers.map((choice) => choice.name).join(', ')}
-                </span>
-              )}
-            </span>
-            <span className="qty">
-              <button
-                type="button"
-                aria-label={texts.less.replace('{name}', () => lineLabel(line))}
-                onClick={() => change(lineKey(line), -1)}
-              >
-                −
-              </button>
-              <b>{line.qty}</b>
-              <button
-                type="button"
-                aria-label={texts.more.replace('{name}', () => lineLabel(line))}
-                onClick={() => change(lineKey(line), 1)}
-              >
-                +
-              </button>
-            </span>
-            <span className="price">{formatPrice(line.price_cents * line.qty)}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="co-lines">
+        <b className="t-sh">{texts.summary}</b>
+        <ul className="list">
+          {lines.map((line) => (
+            <li key={lineKey(line)} className="line">
+              <span className="grow">
+                {line.name}
+                {line.modifiers !== undefined && (
+                  <span className="t-s muted line-choices">
+                    {line.modifiers.map((choice) => choice.name).join(', ')}
+                  </span>
+                )}
+              </span>
+              <span className="qty">
+                <button
+                  type="button"
+                  aria-label={texts.less.replace('{name}', () => lineLabel(line))}
+                  onClick={() => change(lineKey(line), -1)}
+                >
+                  −
+                </button>
+                <b>{line.qty}</b>
+                <button
+                  type="button"
+                  aria-label={texts.more.replace('{name}', () => lineLabel(line))}
+                  onClick={() => change(lineKey(line), 1)}
+                >
+                  +
+                </button>
+              </span>
+              <span className="price">{formatPrice(line.price_cents * line.qty)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-      {atTable ? (
-        <h2 className="h2p">{tableTexts.for.replace('{label}', () => table.label)}</h2>
-      ) : (
-        <>
-          <h2 className="h2p">{texts.pickup}</h2>
-          {closed ? (
-            <p className="banner banner-info">{texts.closed}</p>
+      <div className="co-steps">
+        <section>
+          {atTable ? (
+            <h2 className="h2p">{tableTexts.for.replace('{label}', () => table.label)}</h2>
           ) : (
-            <div className="slots">
-              {slots?.asap != null && (
-                <button
-                  type="button"
-                  className={`slot${pickup === 'asap' ? ' on' : ''}`}
-                  aria-pressed={pickup === 'asap'}
-                  onClick={() => choose('asap')}
-                >
-                  {texts.asap}
-                  <small>{madridTime(slots.asap.starts_at)}</small>
-                </button>
+            <>
+              <h2 className="h2p">{texts.pickup}</h2>
+              {closed ? (
+                <p className="banner banner-info">{texts.closed}</p>
+              ) : (
+                <div className="slots">
+                  {slots?.asap != null && (
+                    <button
+                      type="button"
+                      className={`slot${pickup === 'asap' ? ' on' : ''}`}
+                      aria-pressed={pickup === 'asap'}
+                      onClick={() => choose('asap')}
+                    >
+                      {texts.asap}
+                      <small>{madridTime(slots.asap.starts_at)}</small>
+                    </button>
+                  )}
+                  {slots?.slots.map((slot) => (
+                    <button
+                      key={slot.starts_at}
+                      type="button"
+                      className={`slot${pickup === slot.starts_at ? ' on' : ''}`}
+                      aria-pressed={pickup === slot.starts_at}
+                      onClick={() => choose(slot.starts_at)}
+                    >
+                      {madridTime(slot.starts_at)}
+                      <small>{texts.left.replace('{n}', String(slot.remaining))}</small>
+                    </button>
+                  ))}
+                </div>
               )}
-              {slots?.slots.map((slot) => (
-                <button
-                  key={slot.starts_at}
-                  type="button"
-                  className={`slot${pickup === slot.starts_at ? ' on' : ''}`}
-                  aria-pressed={pickup === slot.starts_at}
-                  onClick={() => choose(slot.starts_at)}
-                >
-                  {madridTime(slot.starts_at)}
-                  <small>{texts.left.replace('{n}', String(slot.remaining))}</small>
-                </button>
-              ))}
+            </>
+          )}
+        </section>
+        <section>
+          <h2 className="h2p">{texts.details}</h2>
+          <div className="field">
+            <label htmlFor="co-name">{texts.name}</label>
+            <input
+              id="co-name"
+              className="input"
+              autoComplete="name"
+              maxLength={80}
+              required
+              value={details.name}
+              onChange={(event) => write('name', event.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="co-phone">{texts.phone}</label>
+            <input
+              id="co-phone"
+              className="input"
+              type="tel"
+              autoComplete="tel"
+              maxLength={20}
+              value={details.phone}
+              onChange={(event) => write('phone', event.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="co-email">{texts.email}</label>
+            <input
+              id="co-email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              value={details.email}
+              onChange={(event) => write('email', event.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="co-notes">{texts.notes}</label>
+            <textarea
+              id="co-notes"
+              className="textarea"
+              maxLength={280}
+              value={details.notes}
+              onChange={(event) => write('notes', event.target.value)}
+            />
+          </div>
+        </section>
+        <section>
+          <h2 className="h2p">{texts.payment}</h2>
+          {atTable ? (
+            <p className="help">{tableTexts.bill}</p>
+          ) : online ? (
+            <>
+              <button
+                type="button"
+                className={`pay${mode === 'at_pickup' ? ' on' : ''}`}
+                aria-pressed={mode === 'at_pickup'}
+                onClick={() => pay('at_pickup')}
+              >
+                <span className="pm">€</span>
+                <span className="col">
+                  <b>{texts.payAtPickup}</b>
+                  <span className="help">{texts.payHelp}</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`pay${mode === 'online' ? ' on' : ''}`}
+                aria-pressed={mode === 'online'}
+                onClick={() => pay('online')}
+              >
+                <span className="pm">Web</span>
+                <span className="col">
+                  <b>{texts.payNow}</b>
+                  <span className="help">{texts.payNowHelp}</span>
+                </span>
+              </button>
+            </>
+          ) : (
+            <div className="pay on">
+              <span className="pm">€</span>
+              <span className="col">
+                <b>{texts.payAtPickup}</b>
+                <span className="help">{texts.payHelp}</span>
+              </span>
             </div>
           )}
-        </>
-      )}
 
-      <h2 className="h2p">{texts.details}</h2>
-      <div className="field">
-        <label htmlFor="co-name">{texts.name}</label>
-        <input
-          id="co-name"
-          className="input"
-          autoComplete="name"
-          maxLength={80}
-          required
-          value={details.name}
-          onChange={(event) => write('name', event.target.value)}
-        />
+          <p className="help">
+            {texts.privacyNote} <a href={privacyPath(lang)}>{texts.privacyLink}</a>
+          </p>
+        </section>
       </div>
-      <div className="field">
-        <label htmlFor="co-phone">{texts.phone}</label>
-        <input
-          id="co-phone"
-          className="input"
-          type="tel"
-          autoComplete="tel"
-          maxLength={20}
-          value={details.phone}
-          onChange={(event) => write('phone', event.target.value)}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="co-email">{texts.email}</label>
-        <input
-          id="co-email"
-          className="input"
-          type="email"
-          autoComplete="email"
-          maxLength={254}
-          value={details.email}
-          onChange={(event) => write('email', event.target.value)}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="co-notes">{texts.notes}</label>
-        <textarea
-          id="co-notes"
-          className="textarea"
-          maxLength={280}
-          value={details.notes}
-          onChange={(event) => write('notes', event.target.value)}
-        />
-      </div>
-
-      <h2 className="h2p">{texts.payment}</h2>
-      {atTable ? (
-        <p className="help">{tableTexts.bill}</p>
-      ) : online ? (
-        <>
-          <button
-            type="button"
-            className={`pay${mode === 'at_pickup' ? ' on' : ''}`}
-            aria-pressed={mode === 'at_pickup'}
-            onClick={() => pay('at_pickup')}
-          >
-            <span className="pm">€</span>
-            <span className="col">
-              <b>{texts.payAtPickup}</b>
-              <span className="help">{texts.payHelp}</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            className={`pay${mode === 'online' ? ' on' : ''}`}
-            aria-pressed={mode === 'online'}
-            onClick={() => pay('online')}
-          >
-            <span className="pm">Web</span>
-            <span className="col">
-              <b>{texts.payNow}</b>
-              <span className="help">{texts.payNowHelp}</span>
-            </span>
-          </button>
-        </>
-      ) : (
-        <div className="pay on">
-          <span className="pm">€</span>
-          <span className="col">
-            <b>{texts.payAtPickup}</b>
-            <span className="help">{texts.payHelp}</span>
-          </span>
-        </div>
-      )}
-
-      <p className="help">
-        {texts.privacyNote} <a href={privacyPath(lang)}>{texts.privacyLink}</a>
-      </p>
 
       <div className="sticky">
         {message !== null && (
