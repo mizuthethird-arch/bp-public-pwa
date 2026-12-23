@@ -1,3 +1,4 @@
+import { Plate } from './Art'
 import { Choices } from './Choices'
 import { formatPrice } from './format'
 import type { SiteTexts } from './texts'
@@ -29,6 +30,9 @@ export function BundleCard({ bundle, texts }: { bundle: Bundle; texts: SiteTexts
       data-dish={bundle.id}
       data-bundle
     >
+      <div className="thumb">
+        <Plate />
+      </div>
       <div className="dish-body">
         {soldOut && <span className="tag tag-out">{texts.carta.soldOut}</span>}
         <h3 className="dish-name">{bundle.name}</h3>

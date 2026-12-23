@@ -96,12 +96,19 @@ export interface AgendaEvent {
   image_url: string | null
 }
 
+export interface Faq {
+  locale: string
+  question: string
+  answer: string
+}
+
 export interface SiteData {
   menu: Menu
   today: Today
   venue: Venue
   agenda: AgendaEvent[] | null
   historia: Record<Lang, string | null>
+  faqs: Faq[]
 }
 
 export type Route =

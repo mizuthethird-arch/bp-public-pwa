@@ -147,7 +147,7 @@ describe('T154 the carta', () => {
 
   it('has sticky category tabs that point at the categories, and a search box', () => {
     expect(carta).toContain('<nav class="cat-tabs" aria-label="Categorías">')
-    expect(carta).toContain('<a href="#cat-raciones">Raciones</a>')
+    expect(carta).toContain('<a href="#cat-raciones">Raciones<small>')
     expect(carta).toContain('type="search"')
     expect(carta).toContain('data-island="search"')
     expect(carta).toContain('Buscar en la carta')
@@ -277,7 +277,9 @@ describe('the choices of a dish', () => {
     const titles = all(root, 'h2').map((title) => title.textContent)
     expect(titles.indexOf('Hoy en la barra')).toBeLessThan(titles.indexOf('Menús y combos'))
     expect(titles.indexOf('Menús y combos')).toBeLessThan(titles.indexOf('Raciones'))
-    const tab = all(root, '.cat-tabs a').find((link) => link.textContent === 'Menús y combos')
+    const tab = all(root, '.cat-tabs a').find((link) =>
+      link.textContent.startsWith('Menús y combos'),
+    )
     expect(root.querySelector(tab?.getAttribute('href') as string)).not.toBeNull()
   })
 

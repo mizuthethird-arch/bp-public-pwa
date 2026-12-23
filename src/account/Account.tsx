@@ -66,47 +66,54 @@ export function Account({ lang, api, view, session, local, go }: Props) {
   if (me === null) return <p className="muted">{texts.loading}</p>
 
   const link = (target: View, label: string) => (
-    <a className="btn wfull" href={`${accountUrl(lang)}?v=${target}`}>
+    <a
+      className="btn wfull"
+      href={`${accountUrl(lang)}?v=${target}`}
+      aria-current={target === view ? 'page' : undefined}
+    >
       {label}
     </a>
   )
 
   return (
-    <section className="col">
-      <h1 className="h1p">{texts.account}</h1>
-      <p className="muted">
-        <b>{me.display_name ?? me.email}</b> · {me.email}
-      </p>
-      {view === 'resumen' ? (
-        <>
-          {link('pedidos', texts.orders)}
-          {link('datos', texts.profile)}
-          {link('tarjetas', texts.cards)}
-          {link('privacidad', texts.privacy)}
-          <button className="btn btn-link" type="button" onClick={() => void signOut()}>
-            {texts.signOut}
-          </button>
-        </>
-      ) : (
-        <a className="btn btn-link" href={accountUrl(lang)}>
+    <section className={view === 'resumen' ? 'col account' : 'col account account-view'}>
+      <div className="col account-head">
+        <h1 className="h1p">{texts.account}</h1>
+        <p className="muted">
+          <b>{me.display_name ?? me.email}</b> · {me.email}
+        </p>
+      </div>
+      <nav className="col account-nav" aria-label={texts.account}>
+        {link('pedidos', texts.orders)}
+        {link('datos', texts.profile)}
+        {link('tarjetas', texts.cards)}
+        {link('privacidad', texts.privacy)}
+        <button className="btn btn-link" type="button" onClick={() => void signOut()}>
+          {texts.signOut}
+        </button>
+      </nav>
+      {view !== 'resumen' && (
+        <a className="btn btn-link account-back" href={accountUrl(lang)}>
           {texts.back}
         </a>
       )}
-      {view === 'pedidos' && <Orders lang={lang} api={api} session={session} guard={guard} />}
-      {view === 'datos' && <Profile lang={lang} api={api} me={me} guard={guard} />}
-      {view === 'tarjetas' && <SavedCards lang={lang} api={api} guard={guard} go={go} />}
-      {view === 'privacidad' && (
-        <Privacy
-          lang={lang}
-          api={api}
-          guard={guard}
-          reauthenticate={() => go(signInUrl(lang, here))}
-          onDeleted={() => {
-            clearCustomerData(session, local)
-            setDeleted(true)
-          }}
-        />
-      )}
+      <div className="col account-body">
+        {view === 'pedidos' && <Orders lang={lang} api={api} session={session} guard={guard} />}
+        {view === 'datos' && <Profile lang={lang} api={api} me={me} guard={guard} />}
+        {view === 'tarjetas' && <SavedCards lang={lang} api={api} guard={guard} go={go} />}
+        {view === 'privacidad' && (
+          <Privacy
+            lang={lang}
+            api={api}
+            guard={guard}
+            reauthenticate={() => go(signInUrl(lang, here))}
+            onDeleted={() => {
+              clearCustomerData(session, local)
+              setDeleted(true)
+            }}
+          />
+        )}
+      </div>
     </section>
   )
 }
