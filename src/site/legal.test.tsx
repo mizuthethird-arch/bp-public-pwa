@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { POLICY_VERSION as ACCOUNT_POLICY_VERSION } from '../account/api'
 import { FIXTURE, inEveryLanguage } from './fixtures'
 import {
+  DEMO_NOTICE,
   LEGAL,
   LEGAL_OWNER,
-  LEGAL_PENDING,
   POLICY_VERSION,
   PROCESSORS,
   STORAGE,
@@ -39,6 +39,36 @@ const textOf = (lang: Lang, page: LegalPage) =>
   LEGAL[lang][page].sections
     .flatMap((section) => [...section.paragraphs, ...(section.list ?? [])])
     .join('\n')
+
+const sectionText = (lang: Lang, page: LegalPage, index: number) => {
+  const section = LEGAL[lang][page].sections.at(index)
+  return [...(section?.paragraphs ?? []), ...(section?.list ?? [])].join('\n')
+}
+
+const IN_FORCE: Record<Lang, string> = {
+  es: '1 de enero de 2027',
+  gl: '1 de xaneiro de 2027',
+  en: '1 January 2027',
+  pt: '1 de janeiro de 2027',
+}
+
+const DRAFT: Record<Lang, string> = {
+  es: 'borrador',
+  gl: 'borrador',
+  en: 'draft',
+  pt: 'rascunho',
+}
+
+const GIFT_CARDS: Record<Lang, RegExp> = {
+  es: /tarjetas regalo/i,
+  gl: /tarxetas regalo/i,
+  en: /gift cards/i,
+  pt: /cartões-presente/i,
+}
+
+const GUEST_RECORD = /sin cuenta|sen conta|without an account|sem conta/i
+
+const PLACEHOLDER = /\[[^\]"]*pendiente/i
 
 const processorText = (service: string, lang: Lang) =>
   PROCESSORS.find((processor) => processor.service === service)?.[lang]
@@ -136,20 +166,10 @@ describe('the policy version 2027-01', () => {
     expect(POLICY_VERSION).toBe('2027-01')
   })
 
-  it('marks what the client still has to supply', () => {
-    expect(LEGAL_PENDING).toEqual({
-      inForce: '[Fecha de entrada en vigor pendiente]',
-      providers: '[Nombres, contratos y países pendientes]',
-      period: '[Plazo pendiente]',
-    })
-    const html = read('privacidad/index.html')
-    for (const value of Object.values(LEGAL_PENDING)) expect(html).toContain(value)
-  })
-
-  it.each(LANGS)('shows the pending values and no old date in %s', (lang) => {
-    const text = textOf(lang, 'privacidad')
-    for (const value of Object.values(LEGAL_PENDING)) expect(text).toContain(value)
-    expect(text).not.toMatch(/17 (de )?(diciembre|decembro|december|dezembro)/i)
+  it.each(LANGS)('shows no old date in %s', (lang) => {
+    expect(textOf(lang, 'privacidad')).not.toMatch(
+      /17 (de )?(diciembre|decembro|december|dezembro)/i,
+    )
   })
 
   it.each(LANGS)('says what payments, orders and messages keep in %s', (lang) => {
@@ -186,6 +206,63 @@ describe('the policy version 2027-01', () => {
     expect(text).toMatch(/online/i)
     expect(text).toMatch(/Bizum/)
     expect(text).toMatch(/al recoger|ao recoller|at pickup|ao levantar/i)
+  })
+})
+
+describe('the demo values of the legal pages', () => {
+  it('replace the pending placeholders with one notice', async () => {
+    expect(await import('./legal')).not.toHaveProperty('LEGAL_PENDING')
+    expect(DEMO_NOTICE).toBe('DEMO, pendiente de confirmar')
+  })
+
+  it('name an owner that cannot be a real one', () => {
+    expect(LEGAL_OWNER.name).toContain('Demo')
+    expect(LEGAL_OWNER.nif).toBe('B00000001')
+    expect(LEGAL_OWNER.email).toMatch(/@example\.com$/)
+    expect(LEGAL_OWNER.address).toContain('Ejemplo')
+    expect(LEGAL_OWNER.registry).toContain('Ejemplo')
+    for (const value of Object.values(LEGAL_OWNER)) {
+      expect(value).not.toMatch(PLACEHOLDER)
+      expect(value).not.toContain('undefined')
+    }
+  })
+
+  it.each(LANGS)('leave no placeholder and no missing value in %s', (lang) => {
+    for (const page of ['privacidad', 'aviso-legal', 'cookies'] as const) {
+      const text = JSON.stringify(LEGAL[lang][page])
+      expect(text).not.toMatch(PLACEHOLDER)
+      expect(text).not.toContain('undefined')
+    }
+  })
+
+  it.each(LANGS)('carry the notice beside every demo value in %s', (lang) => {
+    expect(sectionText(lang, 'privacidad', 0)).toContain(DEMO_NOTICE)
+    expect(sectionText(lang, 'privacidad', 4)).toContain(DEMO_NOTICE)
+    expect(sectionText(lang, 'privacidad', -1)).toContain(DEMO_NOTICE)
+    expect(sectionText(lang, 'aviso-legal', 0)).toContain(DEMO_NOTICE)
+  })
+
+  it.each(LANGS)('give the date of the draft policy in %s', (lang) => {
+    const text = sectionText(lang, 'privacidad', -1)
+    expect(text).toContain(IN_FORCE[lang])
+    expect(text).toContain(DRAFT[lang])
+  })
+
+  it.each(LANGS)('name the example providers in %s', (lang) => {
+    const text = sectionText(lang, 'privacidad', 4)
+    expect(text).toContain('Alojamiento Ejemplo')
+    expect(text).toContain('Correo Ejemplo')
+    expect(text).toContain('Pagos Ejemplo')
+    expect(text).toContain('Mensajes Ejemplo')
+  })
+
+  it.each(LANGS)('give the retention periods in %s', (lang) => {
+    const text = sectionText(lang, 'privacidad', 2)
+    const guestRecord = text.split('\n').find((line) => GUEST_RECORD.test(line))
+    expect(guestRecord).toMatch(/\b12\b/)
+    expect(text).toMatch(/\b30\b/)
+    expect(text).toMatch(/\b90\b/)
+    expect(text).toMatch(GIFT_CARDS[lang])
   })
 })
 

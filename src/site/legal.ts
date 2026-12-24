@@ -23,32 +23,30 @@ export function privacyPath(lang: Lang): string {
   return `${prefixOf(lang)}/privacidad`
 }
 
-/** What the client must still supply or decide before the policy applies. */
-export const LEGAL_PENDING = {
-  inForce: '[Fecha de entrada en vigor pendiente]',
-  providers: '[Nombres, contratos y países pendientes]',
-  period: '[Plazo pendiente]',
-}
+/** Marks the demo values of the legal pages. The bar gives the real ones before launch. */
+export const DEMO_NOTICE = 'DEMO, pendiente de confirmar'
 
 const IN_FORCE: Record<Lang, string> = {
-  es: `borrador pendiente de aprobación, en vigor desde ${LEGAL_PENDING.inForce}`,
-  gl: `borrador pendente de aprobación, en vigor desde ${LEGAL_PENDING.inForce}`,
-  en: `draft waiting for approval, in force from ${LEGAL_PENDING.inForce}`,
-  pt: `rascunho à espera de aprovação, em vigor desde ${LEGAL_PENDING.inForce}`,
+  es: `borrador, en vigor desde el 1 de enero de 2027 (${DEMO_NOTICE})`,
+  gl: `borrador, en vigor desde o 1 de xaneiro de 2027 (${DEMO_NOTICE})`,
+  en: `draft, in force from 1 January 2027 (${DEMO_NOTICE})`,
+  pt: `rascunho, em vigor desde 1 de janeiro de 2027 (${DEMO_NOTICE})`,
 }
+
+const PROVIDERS = `Alojamiento Ejemplo, Correo Ejemplo, Pagos Ejemplo, Mensajes Ejemplo (${DEMO_NOTICE})`
 
 const PREVAILS = {
   en: 'This is a translation. If there is any difference, the Spanish version prevails.',
   pt: 'Este texto é uma tradução. Se houver diferenças, a versão em espanhol prevalece.',
 }
 
-/** The controller of the site. The client must supply the real values before launch. */
+/** The controller of the site, with demo values. The control digit of the NIF is wrong on purpose. */
 export const LEGAL_OWNER = {
-  name: '[Razón social pendiente]',
-  nif: '[NIF pendiente]',
-  address: '[Domicilio pendiente]',
-  email: '[Correo de contacto pendiente]',
-  registry: '[Datos registrales pendientes]',
+  name: 'Bar Praza Demo, S. L.',
+  nif: 'B00000001',
+  address: 'Calle Ejemplo, 1, 00000 Ciudad Ejemplo',
+  email: 'privacidad@example.com',
+  registry: 'Registro Mercantil de Ejemplo, tomo 0, folio 0, hoja XX-0',
 }
 
 export const PROCESSORS: ({ service: string } & Record<Lang, string>)[] = [
@@ -208,7 +206,7 @@ export const STORAGE: ({ name: string; kind: string } & Record<Lang, string>)[] 
   },
 ]
 
-const owner = `${LEGAL_OWNER.name}, NIF ${LEGAL_OWNER.nif}, ${LEGAL_OWNER.address}. ${LEGAL_OWNER.email}.`
+const owner = `${LEGAL_OWNER.name}, NIF ${LEGAL_OWNER.nif}, ${LEGAL_OWNER.address}. ${LEGAL_OWNER.email}. ${DEMO_NOTICE}.`
 
 const es: Record<LegalPage, LegalText> = {
   privacidad: {
@@ -236,11 +234,12 @@ const es: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Cuenta y preferencias: hasta que borres la cuenta.',
-          `Pedidos y cobros: 6 años por obligación contable. El nombre y las notas se borran 30 días después de terminar el pedido; el correo, ${LEGAL_PENDING.period}.`,
-          `Ficha de quien pide sin cuenta, con el teléfono cifrado y sus 3 últimas cifras: ${LEGAL_PENDING.period}.`,
+          'Pedidos y cobros: 6 años por obligación contable. El nombre, el correo y las notas se borran 30 días después de terminar el pedido.',
+          'Ficha de quien pide sin cuenta, con el teléfono cifrado y sus 3 últimas cifras: 12 meses desde su último pedido.',
           'Correo y teléfono para avisarte, y registro de los avisos enviados: 90 días.',
           'Conversaciones de WhatsApp: 30 días desde tu último mensaje. Tu permiso, hasta que escribas BAJA.',
-          `Tarjetas guardadas: hasta que las quites o borres la cuenta. Entonces se borran en el proveedor de pago; aquí quedan la marca y las 4 últimas cifras, sin usarse, ${LEGAL_PENDING.period}.`,
+          'Tarjetas guardadas: hasta que las quites o borres la cuenta. Entonces se borran en el proveedor de pago; aquí quedan la marca y las 4 últimas cifras, sin usarse, 30 días más.',
+          'Tarjetas regalo: el correo y el mensaje, 30 días después de gastarse o caducar.',
           'Registros de seguridad e intentos de acceso: 12 meses.',
           'Sesiones: se eliminan 30 días después de caducar.',
         ],
@@ -254,7 +253,7 @@ const es: Record<LegalPage, LegalText> = {
       {
         heading: 'Proveedores',
         paragraphs: [
-          `Los proveedores de alojamiento, correo, pago online, SMS y WhatsApp reciben solo los datos que necesitan para su servicio. Se nombrarán aquí antes de abrir el servicio: ${LEGAL_PENDING.providers}. El número completo de tu tarjeta solo lo ve el proveedor de pago.`,
+          `Los proveedores de alojamiento, correo, pago online, SMS y WhatsApp reciben solo los datos que necesitan para su servicio. Se nombrarán aquí antes de abrir el servicio: ${PROVIDERS}. El número completo de tu tarjeta solo lo ve el proveedor de pago.`,
         ],
       },
       {
@@ -274,7 +273,7 @@ const es: Record<LegalPage, LegalText> = {
       {
         heading: 'Titular',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}.`,
+          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Datos ofrecidos según el artículo 10 de la Ley 34/2002 de servicios de la sociedad de la información (LSSI).',
         ],
       },
@@ -344,11 +343,12 @@ const gl: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Conta e preferencias: ata que borres a conta.',
-          `Pedidos e cobros: 6 anos por obriga contable. O nome e as notas bórranse 30 días despois de rematar o pedido; o correo, ${LEGAL_PENDING.period}.`,
-          `Ficha de quen pide sen conta, co teléfono cifrado e as súas 3 últimas cifras: ${LEGAL_PENDING.period}.`,
+          'Pedidos e cobros: 6 anos por obriga contable. O nome, o correo e as notas bórranse 30 días despois de rematar o pedido.',
+          'Ficha de quen pide sen conta, co teléfono cifrado e as súas 3 últimas cifras: 12 meses desde o seu último pedido.',
           'Correo e teléfono para avisarte, e rexistro dos avisos enviados: 90 días.',
           'Conversas de WhatsApp: 30 días desde a túa última mensaxe. O teu permiso, ata que escribas BAJA.',
-          `Tarxetas gardadas: ata que as quites ou borres a conta. Entón bórranse no provedor de pagamento; aquí quedan a marca e as 4 últimas cifras, sen usarse, ${LEGAL_PENDING.period}.`,
+          'Tarxetas gardadas: ata que as quites ou borres a conta. Entón bórranse no provedor de pagamento; aquí quedan a marca e as 4 últimas cifras, sen usarse, 30 días máis.',
+          'Tarxetas regalo: o correo e a mensaxe, 30 días despois de gastarse ou caducar.',
           'Rexistros de seguridade e intentos de acceso: 12 meses.',
           'Sesións: elimínanse 30 días despois de caducar.',
         ],
@@ -362,7 +362,7 @@ const gl: Record<LegalPage, LegalText> = {
       {
         heading: 'Provedores',
         paragraphs: [
-          `Os provedores de aloxamento, correo, pagamento online, SMS e WhatsApp reciben só os datos que precisan para o seu servizo. Nomearanse aquí antes de abrir o servizo: ${LEGAL_PENDING.providers}. O número completo da túa tarxeta só o ve o provedor de pagamento.`,
+          `Os provedores de aloxamento, correo, pagamento online, SMS e WhatsApp reciben só os datos que precisan para o seu servizo. Nomearanse aquí antes de abrir o servizo: ${PROVIDERS}. O número completo da túa tarxeta só o ve o provedor de pagamento.`,
         ],
       },
       {
@@ -382,7 +382,7 @@ const gl: Record<LegalPage, LegalText> = {
       {
         heading: 'Titular',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}.`,
+          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Datos ofrecidos segundo o artigo 10 da Lei 34/2002 de servizos da sociedade da información (LSSI).',
         ],
       },
@@ -452,11 +452,12 @@ const en: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Account and preferences: until you delete the account.',
-          `Orders and payments: 6 years because of accounting rules. The name and the notes are deleted 30 days after the order ends; the email, ${LEGAL_PENDING.period}.`,
-          `Record of a person who orders without an account, with the phone encrypted and its last 3 digits: ${LEGAL_PENDING.period}.`,
+          'Orders and payments: 6 years because of accounting rules. The name, the email and the notes are deleted 30 days after the order ends.',
+          'Record of a person who orders without an account, with the phone encrypted and its last 3 digits: 12 months from their last order.',
           'Email and phone used to message you, and the record of messages sent: 90 days.',
           'WhatsApp conversations: 30 days from your last message. Your permission, until you write BAJA.',
-          `Saved cards: until you remove them or delete the account. They are then deleted at the payment provider; the brand and the last 4 digits stay here, unused, ${LEGAL_PENDING.period}.`,
+          'Saved cards: until you remove them or delete the account. They are then deleted at the payment provider; the brand and the last 4 digits stay here, unused, for 30 more days.',
+          'Gift cards: the email and the message, 30 days after the card is used up or expires.',
           'Security logs and sign-in attempts: 12 months.',
           'Sessions: deleted 30 days after they expire.',
         ],
@@ -468,7 +469,7 @@ const en: Record<LegalPage, LegalText> = {
       {
         heading: 'Providers',
         paragraphs: [
-          `The hosting, email, online payment, SMS and WhatsApp providers receive only the data they need for their service. They will be named here before the service opens: ${LEGAL_PENDING.providers}. Only the payment provider sees your full card number.`,
+          `The hosting, email, online payment, SMS and WhatsApp providers receive only the data they need for their service. They will be named here before the service opens: ${PROVIDERS}. Only the payment provider sees your full card number.`,
         ],
       },
       {
@@ -491,7 +492,7 @@ const en: Record<LegalPage, LegalText> = {
       {
         heading: 'Owner',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF (tax number): ${LEGAL_OWNER.nif}. Registered address: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}.`,
+          `${LEGAL_OWNER.name}. NIF (tax number): ${LEGAL_OWNER.nif}. Registered address: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Details given under article 10 of the Spanish Law 34/2002 on information society services (LSSI).',
         ],
       },
@@ -559,11 +560,12 @@ const pt: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Conta e preferências: até apagares a conta.',
-          `Pedidos e pagamentos: 6 anos por obrigação contabilística. O nome e as notas são apagados 30 dias depois de o pedido terminar; o email, ${LEGAL_PENDING.period}.`,
-          `Ficha de quem pede sem conta, com o telefone cifrado e os seus 3 últimos dígitos: ${LEGAL_PENDING.period}.`,
+          'Pedidos e pagamentos: 6 anos por obrigação contabilística. O nome, o email e as notas são apagados 30 dias depois de o pedido terminar.',
+          'Ficha de quem pede sem conta, com o telefone cifrado e os seus 3 últimos dígitos: 12 meses desde o seu último pedido.',
           'Email e telefone para te avisar, e registo dos avisos enviados: 90 dias.',
           'Conversas de WhatsApp: 30 dias desde a tua última mensagem. A tua autorização, até escreveres BAJA.',
-          `Cartões guardados: até os removeres ou apagares a conta. São então apagados no fornecedor de pagamento; aqui ficam a marca e os 4 últimos dígitos, sem uso, ${LEGAL_PENDING.period}.`,
+          'Cartões guardados: até os removeres ou apagares a conta. São então apagados no fornecedor de pagamento; aqui ficam a marca e os 4 últimos dígitos, sem uso, mais 30 dias.',
+          'Cartões-presente: o email e a mensagem, 30 dias depois de o cartão se gastar ou expirar.',
           'Registos de segurança e tentativas de acesso: 12 meses.',
           'Sessões: são eliminadas 30 dias depois de expirarem.',
         ],
@@ -577,7 +579,7 @@ const pt: Record<LegalPage, LegalText> = {
       {
         heading: 'Fornecedores',
         paragraphs: [
-          `Os fornecedores de alojamento, email, pagamento online, SMS e WhatsApp recebem só os dados de que precisam para o seu serviço. Serão indicados aqui antes de o serviço abrir: ${LEGAL_PENDING.providers}. Só o fornecedor de pagamento vê o número completo do teu cartão.`,
+          `Os fornecedores de alojamento, email, pagamento online, SMS e WhatsApp recebem só os dados de que precisam para o seu serviço. Serão indicados aqui antes de o serviço abrir: ${PROVIDERS}. Só o fornecedor de pagamento vê o número completo do teu cartão.`,
         ],
       },
       {
@@ -597,7 +599,7 @@ const pt: Record<LegalPage, LegalText> = {
       {
         heading: 'Titular',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Morada: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}.`,
+          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Morada: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Dados prestados nos termos do artigo 10 da Lei espanhola 34/2002 dos serviços da sociedade da informação (LSSI).',
         ],
       },
