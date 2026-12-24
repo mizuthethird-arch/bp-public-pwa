@@ -129,6 +129,14 @@ export const STORAGE: ({ name: string; kind: string } & Record<Lang, string>)[] 
     pt: 'protege os formulários contra envios falsos (12 horas)',
   },
   {
+    name: 'bp_track',
+    kind: 'cookie',
+    es: 'te deja ver en directo el estado del pedido que acabas de hacer (24 horas)',
+    gl: 'permíteche ver en directo o estado do pedido que acabas de facer (24 horas)',
+    en: 'lets you see the status of the order you just placed live (24 hours)',
+    pt: 'deixa-te ver em direto o estado do pedido que acabaste de fazer (24 horas)',
+  },
+  {
     name: 'bp-cart',
     kind: 'sessionStorage',
     es: 'guarda tu pedido mientras lo preparas; se borra al cerrar la pestaña',
