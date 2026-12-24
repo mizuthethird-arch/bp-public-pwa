@@ -68,7 +68,7 @@ const GIFT_CARDS: Record<Lang, RegExp> = {
 
 const GUEST_RECORD = /sin cuenta|sen conta|without an account|sem conta/i
 
-const PLACEHOLDER = /\[[^\]]*pendiente/i
+const PLACEHOLDER = /\[[^\]"]*pendiente/i
 
 const processorText = (service: string, lang: Lang) =>
   PROCESSORS.find((processor) => processor.service === service)?.[lang]
