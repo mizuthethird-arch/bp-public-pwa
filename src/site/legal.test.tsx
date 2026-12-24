@@ -65,6 +65,9 @@ describe('the legal pages', () => {
       'bp-last-order',
       'bp-allergens',
       'bp-rsvp',
+      'bp-table',
+      'bp_push_*',
+      'bp_rated_*',
     ])
     for (const lang of LANGS.filter((name) => name !== 'es')) {
       expect(read(`${lang}/cookies/index.html`)).toContain('bp-allergens')
