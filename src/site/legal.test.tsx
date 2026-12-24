@@ -4,9 +4,18 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { POLICY_VERSION as ACCOUNT_POLICY_VERSION } from '../account/api'
 import { FIXTURE, inEveryLanguage } from './fixtures'
-import { LEGAL, LEGAL_OWNER, POLICY_VERSION, PROCESSORS, STORAGE } from './legal'
+import {
+  LEGAL,
+  LEGAL_OWNER,
+  LEGAL_PENDING,
+  POLICY_VERSION,
+  PROCESSORS,
+  STORAGE,
+  type LegalPage,
+} from './legal'
 import { LANGS } from './lang'
 import { renderSite } from './render'
+import type { Lang } from './types'
 
 const dir = mkdtempSync(join(tmpdir(), 'legal-'))
 renderSite(inEveryLanguage(FIXTURE), dir, {
@@ -23,6 +32,19 @@ const PAGES = [
   ['gl/aviso-legal/index.html', 'Aviso legal'],
   ['gl/cookies/index.html', 'Cookies'],
 ] as const
+
+const PHONE = /tel[eé]fono|telefone|phone/i
+
+const textOf = (lang: Lang, page: LegalPage) =>
+  LEGAL[lang][page].sections
+    .flatMap((section) => [...section.paragraphs, ...(section.list ?? [])])
+    .join('\n')
+
+const processorText = (service: string, lang: Lang) =>
+  PROCESSORS.find((processor) => processor.service === service)?.[lang]
+
+const listSizes = (lang: Lang) =>
+  LEGAL[lang].privacidad.sections.map((section) => section.list?.length ?? 0)
 
 describe('the legal pages', () => {
   it.each(PAGES)(
@@ -48,6 +70,7 @@ describe('the legal pages', () => {
       'ordering',
       'payments',
       'notify',
+      'channels',
       'booking',
       'growth',
       'ops',
@@ -80,10 +103,11 @@ describe('the legal pages', () => {
     for (const value of Object.values(LEGAL_OWNER)) expect(html).toContain(value)
   })
 
-  it('give every page the same sections in both languages', () => {
+  it.each(LANGS)('give every page the same sections and list items in %s', (lang) => {
     for (const page of ['privacidad', 'aviso-legal', 'cookies'] as const) {
-      expect(LEGAL.gl[page].sections.length).toBe(LEGAL.es[page].sections.length)
+      expect(LEGAL[lang][page].sections.length).toBe(LEGAL.es[page].sections.length)
     }
+    expect(listSizes(lang)).toEqual(listSizes('es'))
   })
 
   it.each([
@@ -104,6 +128,64 @@ describe('the legal pages', () => {
 
   it.each(LANGS)('explain every service and every stored key in %s', (lang) => {
     for (const item of [...PROCESSORS, ...STORAGE]) expect(item[lang]).toBeTruthy()
+  })
+})
+
+describe('the policy version 2027-01', () => {
+  it('is the current version', () => {
+    expect(POLICY_VERSION).toBe('2027-01')
+  })
+
+  it('marks what the client still has to supply', () => {
+    expect(LEGAL_PENDING).toEqual({
+      inForce: '[Fecha de entrada en vigor pendiente]',
+      providers: '[Nombres, contratos y países pendientes]',
+      period: '[Plazo pendiente]',
+    })
+    const html = read('privacidad/index.html')
+    for (const value of Object.values(LEGAL_PENDING)) expect(html).toContain(value)
+  })
+
+  it.each(LANGS)('shows the pending values and no old date in %s', (lang) => {
+    const text = textOf(lang, 'privacidad')
+    for (const value of Object.values(LEGAL_PENDING)) expect(text).toContain(value)
+    expect(text).not.toMatch(/17 (de )?(diciembre|decembro|december|dezembro)/i)
+  })
+
+  it.each(LANGS)('says what payments, orders and messages keep in %s', (lang) => {
+    expect(processorText('payments', lang)).toMatch(/online/i)
+    expect(processorText('payments', lang)).toMatch(/\b4\b/)
+    expect(processorText('ordering', lang)).toBeTruthy()
+    expect(processorText('ordering', lang)).not.toMatch(PHONE)
+    expect(processorText('notify', lang)).toMatch(PHONE)
+    expect(processorText('notify', lang)).toMatch(/SMS/)
+    expect(processorText('notify', lang)).toMatch(/WhatsApp/)
+    expect(processorText('channels', lang)).toMatch(/WhatsApp/)
+  })
+
+  it.each(LANGS)('covers saved cards, SMS, WhatsApp and the periods in %s', (lang) => {
+    const text = textOf(lang, 'privacidad')
+    expect(text).toMatch(/tarjetas guardadas|tarxetas gardadas|saved cards|cartões guardados/i)
+    expect(text).toMatch(/SMS/)
+    expect(text).toMatch(/WhatsApp/)
+    expect(text).toMatch(/\bBAJA\b/)
+    expect(text).toMatch(/\b90\b/)
+    expect(text).toMatch(/\b30\b/)
+  })
+
+  it.each(LANGS)('claims no signed contracts and no lack of transfers in %s', (lang) => {
+    const text = textOf(lang, 'privacidad')
+    expect(text).not.toMatch(/contrato (firmado|asinado|assinado)|signed contract/i)
+    expect(text).not.toMatch(
+      /(no hay|non hai|there are no|não há) transfer[^.]*(Económico Europe[ou]|European Economic Area)/i,
+    )
+  })
+
+  it.each(LANGS)('explains online payment, Bizum and paying at pickup in %s', (lang) => {
+    const text = textOf(lang, 'aviso-legal')
+    expect(text).toMatch(/online/i)
+    expect(text).toMatch(/Bizum/)
+    expect(text).toMatch(/al recoger|ao recoller|at pickup|ao levantar/i)
   })
 })
 
