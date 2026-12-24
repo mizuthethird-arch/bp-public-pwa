@@ -61,6 +61,7 @@ describe('the legal pages', () => {
       '__Host-bp_c_at',
       'bp_c_rt',
       '__Host-bp_csrf',
+      'bp_track',
       'bp-cart',
       'bp-last-order',
       'bp-allergens',
