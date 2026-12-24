@@ -59,6 +59,7 @@ export interface AccountTexts {
   deleteButton: string
   deleted: string
   cards: string
+  giftCards: string
   noCards: string
   addCard: string
   removeCard: string

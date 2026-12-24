@@ -15,12 +15,16 @@ Bar Praza (responsable del tratamiento). Contacto de privacidad: [correo del bar
 | Importe y referencia del pago                              | Cobrar y devolver                            | Obligación legal | 6 años (contabilidad)                                                                            |
 | IP cifrada y navegador                                     | Seguridad de tu sesión y límites de intentos | Interés legítimo | Hasta 12 meses                                                                                   |
 | Correo o teléfono para avisos                              | Avisarte del estado del pedido               | Contrato         | Registro de envíos 90 días                                                                       |
+| Nombre, teléfono y comentario de una reserva | Gestionar tu mesa y confirmártela por SMS | Contrato | 90 días |
+| Nombre y número de personas que se apuntan a un evento | Calcular cuántos seremos | Consentimiento | 30 días después del evento |
+| Teléfono o correo para el aviso de apertura | Mandarte un único aviso | Consentimiento | 30 días |
+| Correo de quien recibe una tarjeta regalo y mensaje | Enviar la tarjeta | Contrato | Mientras la tarjeta sea válida |
 
 No vendemos tus datos ni los usamos para publicidad. Los proveedores que alojan el servicio solo los tratan por cuenta del bar.
 
 ## Cookies
 
-Solo usamos cookies y almacenamiento local estrictamente necesarios (inicio de sesión, protección CSRF y tema claro u oscuro). Están exentos de consentimiento según el art. 22.2 de la LSSI, por eso no mostramos banner. Los pedidos como invitado se siguen con el enlace, sin cookies.
+Solo usamos cookies y almacenamiento local estrictamente necesarios (inicio de sesión, protección CSRF y tema claro u oscuro). Están exentos de consentimiento según el art. 22.2 de la LSSI, por eso no mostramos banner. Los pedidos como invitado se siguen con el enlace, sin cookies. Contamos visitas a páginas y pedidos empezados sin cookies, sin IP y sin ningún identificador.
 
 ## Tus derechos
 

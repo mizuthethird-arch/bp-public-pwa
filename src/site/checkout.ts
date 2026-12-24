@@ -132,7 +132,7 @@ export async function call<T>(
   }
 }
 
-const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
+export const post = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
   method: 'POST',
   cache: 'no-store',
   headers: { 'Content-Type': 'application/json', ...headers },
@@ -204,6 +204,39 @@ export function placeTableOrder(
     `/api/v1/qr/${token}/orders`,
     post(orderBody(lines, locale, details), { 'Idempotency-Key': key }),
   )
+}
+
+export interface GiftCard {
+  code: string
+  balance_cents: number
+}
+
+/** What is left on a gift card. */
+export function getGiftCardBalance(
+  fetcher: typeof fetch,
+  code: string,
+): Promise<Answer<{ last4: string; balance_cents: number; expires_at: string }>> {
+  return call(fetcher, '/api/v1/gift-cards/balance', post({ code }))
+}
+
+const NOT_READY = ['not_found', 'payments_unavailable', 'network']
+
+/** Pays an order with a gift card. A new order may take a moment to reach payments, so it tries a few times; a card pays an order only once. */
+export async function redeemGiftCard(
+  fetcher: typeof fetch,
+  code: string,
+  orderId: string,
+  tries = 5,
+  pause: (ms: number) => Promise<unknown> = wait,
+): Promise<Answer<{ left_to_pay_cents: number }>> {
+  const answer = await call<{ left_to_pay_cents: number }>(
+    fetcher,
+    '/api/v1/gift-cards/redeem',
+    post({ code, order_id: orderId }),
+  )
+  if (answer.ok || tries <= 1 || !NOT_READY.includes(answer.code)) return answer
+  await pause(1000)
+  return redeemGiftCard(fetcher, code, orderId, tries - 1, pause)
 }
 
 /** The details of a signed-in customer to fill the form; null for a guest. */

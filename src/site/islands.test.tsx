@@ -324,6 +324,41 @@ describe('mountIslands', () => {
     window.history.pushState({}, '', '/')
   })
 
+  it('starts the table, gift card and waitlist islands in the language of the page', async () => {
+    const start = async (html: string) => {
+      document.body.innerHTML = html
+      await act(async () => {
+        mountIslands(document)
+        await vi.advanceTimersByTimeAsync(0)
+      })
+    }
+    const fetcher = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(new Response('{"slots":[]}')),
+    )
+    vi.stubGlobal('fetch', fetcher)
+    await start('<div data-island="reservation" data-lang="gl" data-phone="+34981000000"></div>')
+    expect(screen.getByRole('heading', { name: 'Gárdanos un sitio' })).toBeInTheDocument()
+
+    await start('<div data-island="reservation"></div>')
+    expect(screen.getByRole('heading', { name: 'Guárdanos un sitio' })).toBeInTheDocument()
+
+    await start('<div data-island="gift-card" data-lang="en"></div>')
+    expect(screen.getByRole('heading', { name: 'Gift cards' })).toBeInTheDocument()
+
+    window.history.pushState({}, '', '/tarjeta-regalo?id=g-1')
+    fetcher.mockResolvedValue(new Response('{"status":"pending","amount_cents":3000}'))
+    await start('<div data-island="gift-card"></div>')
+    expect(screen.getByRole('status')).toHaveTextContent('Esperando el pago')
+    expect(fetcher.mock.lastCall?.[0]).toBe('/api/v1/gift-cards/g-1')
+
+    document.documentElement.dataset['ordersBlocked'] = 'true'
+    await start('<div data-island="waitlist" data-lang="pt"></div>')
+    expect(screen.getByText('Avisa-me quando abrirem')).toBeInTheDocument()
+    delete document.documentElement.dataset['ordersBlocked']
+    vi.unstubAllGlobals()
+    window.history.pushState({}, '', '/')
+  })
+
   it('starts the checkout in the language of the page with a fresh idempotency key', async () => {
     document.body.innerHTML = `<span data-island="cart" data-label="Ver pedido" data-href="/gl/pedir"></span><div data-island="checkout" data-lang="gl"></div>`
     sessionStorage.clear()

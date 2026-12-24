@@ -88,6 +88,9 @@ export function Account({ lang, api, view, session, local, go }: Props) {
         {link('pedidos', texts.orders)}
         {link('datos', texts.profile)}
         {link('tarjetas', texts.cards)}
+        <a className="btn wfull" href={`${prefixOf(lang)}/tarjeta-regalo`}>
+          {texts.giftCards}
+        </a>
         {link('privacidad', texts.privacy)}
         <button className="btn btn-link" type="button" onClick={() => void signOut()}>
           {texts.signOut}

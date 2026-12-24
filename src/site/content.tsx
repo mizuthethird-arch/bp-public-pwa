@@ -3,6 +3,7 @@ import { icsUrl } from '../content/api'
 import { Markdown } from '../content/Markdown'
 import { Waiter } from './Art'
 import { apiLang, prefixOf } from './lang'
+import { Rsvp } from './Rsvp'
 import { TEXTS } from './texts'
 import type { AgendaEvent, Announcement, Lang, SiteData } from './types'
 
@@ -64,6 +65,9 @@ function EventCard({
             {text.addToCalendar}
           </a>
         )}
+        {href === undefined && event.rsvp_enabled === true && (
+          <Rsvp eventId={event.id} lang={lang} />
+        )}
       </div>
     </li>
   )
@@ -74,15 +78,17 @@ export function AgendaList({
   events,
   lang,
   now,
+  emptyText = TEXTS[lang].agenda.empty,
 }: {
   events: AgendaEvent[] | null
   lang: Lang
   now: Date
+  emptyText?: string
 }) {
   const text = TEXTS[lang].agenda
   if (events === null) return <p className="muted">{text.unavailable}</p>
   const next = upcoming(events, now)
-  if (next.length === 0) return <p className="muted">{text.empty}</p>
+  if (next.length === 0) return <p className="muted">{emptyText}</p>
   return [...new Set(next.map((event) => dayKey(event.starts_at)))].map((day) => {
     const list = next.filter((event) => dayKey(event.starts_at) === day)
     return (

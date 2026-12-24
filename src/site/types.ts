@@ -114,6 +114,8 @@ export interface AgendaEvent {
   location: string | null
   capacity: number | null
   image_url: string | null
+  /** True when the guests can sign up. */
+  rsvp_enabled?: boolean
 }
 
 export interface Announcement {
@@ -165,6 +167,8 @@ export type Route =
   | 'visitanos'
   | 'agenda'
   | 'historia'
+  | 'reservar'
+  | 'tarjeta-regalo'
   | 'pedir'
   | 'pedido'
   | 'cuenta'

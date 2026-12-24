@@ -37,6 +37,15 @@ export interface CheckoutTexts {
   privacyNote: string
   privacyLink: string
   promo: { label: string; apply: string; remove: string; applied: string; discount: string }
+  giftCard: {
+    label: string
+    use: string
+    remove: string
+    balance: string
+    rest: string
+    covered: string
+    failed: string
+  }
   errors: Record<string, string>
 }
 

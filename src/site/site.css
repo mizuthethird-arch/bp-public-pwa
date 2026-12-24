@@ -559,6 +559,85 @@
   text-decoration: none;
 }
 
+.pub .plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pub .plain legend {
+  margin-bottom: 10px;
+}
+.pub .plain .banner {
+  margin: 10px 0;
+}
+.pub .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pub .check a,
+.pub .help a {
+  color: inherit;
+}
+.pub .reservation form {
+  gap: 20px;
+}
+.pub .reservation aside .tag {
+  align-self: flex-start;
+}
+.pub .slots.people {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+}
+.pub .slots.gift-amounts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pub .reservation,
+.pub .gift-cards,
+.pub .agenda-board {
+  gap: 20px;
+}
+.pub .gift-cards {
+  max-width: 640px;
+}
+.pub .gift-cards form {
+  gap: 16px;
+}
+.pub .gift-balance {
+  padding: 18px;
+  border: 2px solid #1c1a17;
+  box-shadow: var(--shadow);
+  background: var(--band);
+  color: #b3a998;
+}
+.pub .gift-balance .disp {
+  color: #e8892b;
+  font-size: 40px;
+  line-height: 44px;
+}
+.pub .chips {
+  flex-wrap: wrap;
+}
+.pub .chips .chip {
+  cursor: pointer;
+}
+.pub .rsvp summary {
+  display: inline-flex;
+  list-style: none;
+}
+.pub .rsvp summary::-webkit-details-marker {
+  display: none;
+}
+.pub .rsvp form {
+  gap: 12px;
+  margin-top: 12px;
+}
+.pub .waitlist {
+  gap: 10px;
+}
+.pub .waitlist .btn {
+  align-self: flex-start;
+}
+
 @media (min-width: 768px) {
   .pub {
     --side: max(32px, calc((100% - 1176px) / 2));
@@ -915,6 +994,15 @@
     line-height: 34px;
   }
 
+  .pub .reservation > :first-child {
+    grid-column: 1 / -1;
+  }
+  .pub .reservation form {
+    padding: 20px 22px;
+    border: 2px solid var(--line);
+    background: var(--paper-deep);
+  }
+
   .pub .checkout {
     counter-reset: step;
   }
@@ -1027,7 +1115,8 @@
 
 @media (min-width: 1000px) {
   .pub .visit,
-  .pub .checkout {
+  .pub .checkout,
+  .pub .reservation {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
     align-items: start;

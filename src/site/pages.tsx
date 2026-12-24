@@ -4,7 +4,8 @@ import { Allergens } from './Allergens'
 import { LineIcon, Plate, StreetPlan, Waiter, type ArtIcon } from './Art'
 import { BundleCard } from './BundleCard'
 import { Choices } from './Choices'
-import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
+import { AgendaBoard } from './AgendaBoard'
+import { Announcements, HistoriaText, NextEvents } from './content'
 import { HouseCards } from './HouseCards'
 import { HoursCard } from './Hours'
 import { Price, Prices } from './Prices'
@@ -23,6 +24,8 @@ const SLUG: Record<Route, string> = {
   visitanos: 'visitanos',
   agenda: 'agenda',
   historia: 'historia',
+  reservar: 'reservar',
+  'tarjeta-regalo': 'tarjeta-regalo',
   pedir: 'pedir',
   pedido: 'pedido',
   cuenta: 'cuenta',
@@ -250,6 +253,7 @@ function Inicio({ data, texts, lang, now }: ContentProps) {
         </a>
       </div>
       <StatusIsland texts={texts} />
+      <div data-island="waitlist" data-lang={lang} />
       {dishes.length > 0 && (
         <>
           <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
@@ -277,6 +281,14 @@ function Inicio({ data, texts, lang, now }: ContentProps) {
       <div data-island="next-events" data-lang={lang}>
         <NextEvents events={data.agenda} lang={lang} now={now} />
       </div>
+      <p className="row actions">
+        <a className="btn grow" href={pathOf('reservar', lang)}>
+          {texts.nav['reservar']}
+        </a>
+        <a className="btn grow" href={pathOf('visitanos', lang)}>
+          {texts.nav['visitanos']}
+        </a>
+      </p>
     </>
   )
 }
@@ -602,7 +614,7 @@ function Agenda({ data, texts, lang, now }: ContentProps) {
     <>
       <h1 className="h1p">{texts.agenda.heading}</h1>
       <div data-island="agenda" data-lang={lang}>
-        <AgendaList events={data.agenda} lang={lang} now={now} />
+        <AgendaBoard events={data.agenda} lang={lang} now={now} />
       </div>
     </>
   )
@@ -634,6 +646,15 @@ export function PageBody({
         <HouseCards lang={lang} />
       </>
     )
+  if (route === 'reservar')
+    return (
+      <div
+        data-island="reservation"
+        data-lang={lang}
+        data-phone={data.venue.phone_e164 ?? undefined}
+      />
+    )
+  if (route === 'tarjeta-regalo') return <div data-island="gift-card" data-lang={lang} />
   if (route === 'pedir') return <div data-island="checkout" data-lang={lang} />
   if (route === 'pedido') return <div data-island="tracking" data-lang={lang} />
   if (route === 'cuenta') return <div data-island="account" data-lang={lang} />

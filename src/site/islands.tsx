@@ -27,7 +27,11 @@ import { safeReturn } from '../account/session'
 import { SignIn } from '../account/SignIn'
 import { langOf, prefixOf } from './lang'
 import { keepFresh, watchContent } from './live'
+import { reachStep } from './analytics'
+import { GiftCardPage } from './GiftCardPage'
+import { ReservationForm } from './ReservationForm'
 import { TableBanner } from './TableBanner'
+import { Waitlist } from './Waitlist'
 import type { Lang, Size } from './types'
 
 export { normalize } from './cards'
@@ -257,6 +261,8 @@ export function applyVenueStatus(doc: Document, status: PublicStatus): void {
     }),
   )
   doc.documentElement.dataset['ordersBlocked'] = String(blocked)
+  doc.documentElement.dataset['venueOpen'] = String(status.open_now)
+  doc.dispatchEvent(new Event('bp-venue'))
   for (const button of doc.querySelectorAll<HTMLButtonElement>('button[data-add]')) {
     button.disabled = blocked || button.closest('.is-sold-out') !== null
   }
@@ -334,6 +340,7 @@ export function bindAdd(doc: Document, win: Window): void {
       isInCart ? changeQty(lines, lineKey(line), line.qty) : [...lines, line],
     )
     win.dispatchEvent(new Event('bp-cart'))
+    reachStep(win, 'cart_add')
   })
 }
 
@@ -375,6 +382,33 @@ export function mountIslands(doc: Document, win: Window & typeof globalThis = wi
           session={win.sessionStorage}
           local={win.localStorage}
           newKey={() => win.crypto.randomUUID()}
+        />,
+      )
+    } else if (island === 'reservation') {
+      createRoot(element).render(
+        <ReservationForm
+          lang={langOf(element.dataset['lang'])}
+          phone={element.dataset['phone'] ?? null}
+          fetcher={win.fetch.bind(win)}
+          newKey={() => win.crypto.randomUUID()}
+        />,
+      )
+    } else if (island === 'gift-card') {
+      createRoot(element).render(
+        <GiftCardPage
+          lang={langOf(element.dataset['lang'])}
+          purchaseId={new URLSearchParams(win.location.search).get('id')}
+          fetcher={win.fetch.bind(win)}
+          newKey={() => win.crypto.randomUUID()}
+          go={(url) => win.location.assign(url)}
+        />,
+      )
+    } else if (island === 'waitlist') {
+      createRoot(element).render(
+        <Waitlist
+          lang={langOf(element.dataset['lang'])}
+          doc={doc}
+          api={createApi(win.fetch.bind(win), doc)}
         />,
       )
     } else if (island === 'tracking') {

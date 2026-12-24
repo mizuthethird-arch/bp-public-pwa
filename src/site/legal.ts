@@ -81,6 +81,20 @@ export const PROCESSORS: ({ service: string } & Record<Lang, string>)[] = [
     pt: 'avisos: email e subscrição de notificações, com o registo dos envios',
   },
   {
+    service: 'booking',
+    es: 'reservas (nombre y teléfono, 90 días), apuntados a eventos y avisos de apertura (30 días)',
+    gl: 'reservas (nome e teléfono, 90 días), apuntados a eventos e avisos de apertura (30 días)',
+    en: 'bookings (name and phone, 90 days), event sign-ups and opening notices (30 days)',
+    pt: 'reservas (nome e telefone, 90 dias), inscrições em eventos e avisos de abertura (30 dias)',
+  },
+  {
+    service: 'growth',
+    es: 'tarjetas regalo: correo de quien la recibe y mensaje, además de sellos y valoraciones',
+    gl: 'tarxetas regalo: correo de quen a recibe e mensaxe, ademais de selos e valoracións',
+    en: 'gift cards: email of the person who receives it and message, as well as stamps and ratings',
+    pt: 'cartões-presente: email de quem o recebe e mensagem, além de selos e avaliações',
+  },
+  {
     service: 'ops',
     es: 'registro de seguridad: quién cambió qué y una huella cifrada de la IP',
     gl: 'rexistro de seguridade: quen cambiou que e unha pegada cifrada da IP',
@@ -138,6 +152,14 @@ export const STORAGE: ({ name: string; kind: string } & Record<Lang, string>)[] 
     en: 'remembers the allergens you exclude from the menu; it is deleted when you sign out or from your browser',
     pt: 'lembra os alergénios que excluis na ementa; apaga-se ao terminar a sessão ou a partir do teu navegador',
   },
+  {
+    name: 'bp-rsvp',
+    kind: 'localStorage',
+    es: 'recuerda los eventos a los que te apuntas para que puedas borrarte',
+    gl: 'lembra os eventos aos que te apuntas para que poidas borrarte',
+    en: 'remembers the events you sign up for so you can take it back',
+    pt: 'lembra os eventos em que te inscreves para poderes cancelar',
+  },
 ]
 
 const owner = `${LEGAL_OWNER.name}, NIF ${LEGAL_OWNER.nif}, ${LEGAL_OWNER.address}. ${LEGAL_OWNER.email}.`
@@ -156,6 +178,7 @@ const es: Record<LegalPage, LegalText> = {
           'Preparar y entregarte el pedido para recoger: ejecución del contrato (art. 6.1.b RGPD).',
           'Tu cuenta, tus pedidos anteriores y tus preferencias: ejecución del contrato (art. 6.1.b RGPD).',
           'Avisos de pedido listo y comunicaciones del bar: tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD).',
+          'Reservas de mesa, eventos y tarjetas regalo: ejecución de lo que nos pides (art. 6.1.b RGPD).',
           'Seguridad del servicio y prevención de abusos: interés legítimo (art. 6.1.f RGPD).',
           'Contabilidad y obligaciones fiscales: obligación legal (art. 6.1.c RGPD).',
         ],
@@ -229,6 +252,7 @@ const es: Record<LegalPage, LegalText> = {
         heading: 'Solo lo necesario',
         paragraphs: [
           'Este sitio no usa cookies de publicidad ni de analítica. Solo guarda lo estrictamente necesario para que funcione, por eso no te pedimos permiso (art. 22.2 LSSI).',
+          'Contamos cuántas páginas se abren y cuántos pedidos se empiezan, sin cookies, sin tu dirección IP y sin nada que te identifique.',
         ],
       },
       { heading: 'Qué guardamos', paragraphs: [] },
@@ -256,6 +280,7 @@ const gl: Record<LegalPage, LegalText> = {
           'Preparar e entregarche o pedido para recoller: execución do contrato (art. 6.1.b RXPD).',
           'A túa conta, os teus pedidos anteriores e as túas preferencias: execución do contrato (art. 6.1.b RXPD).',
           'Avisos de pedido listo e comunicacións do bar: o teu consentimento, que podes retirar cando queiras (art. 6.1.a RXPD).',
+          'Reservas de mesa, eventos e tarxetas regalo: execución do que nos pides (art. 6.1.b RXPD).',
           'Seguridade do servizo e prevención de abusos: interese lexítimo (art. 6.1.f RXPD).',
           'Contabilidade e obrigas fiscais: obriga legal (art. 6.1.c RXPD).',
         ],
@@ -329,6 +354,7 @@ const gl: Record<LegalPage, LegalText> = {
         heading: 'Só o necesario',
         paragraphs: [
           'Este sitio non usa cookies de publicidade nin de analítica. Só garda o estritamente necesario para que funcione, por iso non che pedimos permiso (art. 22.2 LSSI).',
+          'Contamos cantas páxinas se abren e cantos pedidos se comezan, sen cookies, sen o teu enderezo IP e sen nada que te identifique.',
         ],
       },
       { heading: 'Que gardamos', paragraphs: [] },
@@ -356,6 +382,7 @@ const en: Record<LegalPage, LegalText> = {
           'To prepare and hand over your pickup order: performance of the contract (art. 6.1.b GDPR).',
           'Your account, your past orders and your preferences: performance of the contract (art. 6.1.b GDPR).',
           'Order ready notifications and messages from the bar: your consent, which you can withdraw at any time (art. 6.1.a GDPR).',
+          'Table bookings, events and gift cards: doing what you ask us for (art. 6.1.b GDPR).',
           'Security of the service and prevention of abuse: legitimate interest (art. 6.1.f GDPR).',
           'Accounting and tax duties: legal obligation (art. 6.1.c GDPR).',
         ],
@@ -427,6 +454,7 @@ const en: Record<LegalPage, LegalText> = {
         heading: 'Only what is needed',
         paragraphs: [
           'This site uses no advertising or analytics cookies. It only stores what is strictly necessary for it to work, so we do not ask for your permission (art. 22.2 LSSI).',
+          'We count how many pages are opened and how many orders are started, without cookies, without your IP address and without anything that identifies you.',
         ],
       },
       { heading: 'What we store', paragraphs: [] },
@@ -455,6 +483,7 @@ const pt: Record<LegalPage, LegalText> = {
           'Preparar e entregar-te o pedido para levantar: execução do contrato (art. 6.1.b RGPD).',
           'A tua conta, os teus pedidos anteriores e as tuas preferências: execução do contrato (art. 6.1.b RGPD).',
           'Avisos de pedido pronto e comunicações do bar: o teu consentimento, que podes retirar quando quiseres (art. 6.1.a RGPD).',
+          'Reservas de mesa, eventos e cartões-presente: execução do que nos pedes (art. 6.1.b RGPD).',
           'Segurança do serviço e prevenção de abusos: interesse legítimo (art. 6.1.f RGPD).',
           'Contabilidade e obrigações fiscais: obrigação legal (art. 6.1.c RGPD).',
         ],
@@ -525,6 +554,7 @@ const pt: Record<LegalPage, LegalText> = {
         heading: 'Só o necessário',
         paragraphs: [
           'Este site não usa cookies de publicidade nem de análise. Só guarda o estritamente necessário para funcionar, por isso não te pedimos autorização (art. 22.2 LSSI).',
+          'Contamos quantas páginas se abrem e quantos pedidos se começam, sem cookies, sem o teu endereço IP e sem nada que te identifique.',
         ],
       },
       { heading: 'O que guardamos', paragraphs: [] },

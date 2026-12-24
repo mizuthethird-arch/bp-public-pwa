@@ -154,7 +154,9 @@
       "entrar": "Entrar",
       "restablecer": "Contraseña nueva",
       "agenda": "Agenda",
-      "historia": "Historia"
+      "historia": "Historia",
+      "reservar": "Reservar",
+      "tarjeta-regalo": "Tarjeta regalo"
     },
     "navLabel": "Secciones",
     "legalLabel": "Información legal",
@@ -171,7 +173,9 @@
       "entrar": "Entrar · Bar Praza",
       "restablecer": "Contraseña nueva · Bar Praza",
       "agenda": "Agenda · Bar Praza",
-      "historia": "Historia · Bar Praza"
+      "historia": "Historia · Bar Praza",
+      "reservar": "Reservar mesa · Bar Praza",
+      "tarjeta-regalo": "Tarjetas regalo · Bar Praza"
     },
     "description": {
       "inicio": "Bar Praza: cocina gallega de siempre, pulpo, tortilla y vino de la casa. Pide para recoger en la barra.",
@@ -184,7 +188,9 @@
       "entrar": "Entra o crea tu cuenta del Bar Praza.",
       "restablecer": "Elige una contraseña nueva para tu cuenta del Bar Praza.",
       "agenda": "Partidos, música y fiestas próximas en el Bar Praza.",
-      "historia": "La historia del Bar Praza, contada por la casa."
+      "historia": "La historia del Bar Praza, contada por la casa.",
+      "reservar": "Pide mesa en el Bar Praza para grupos y días de partido. Te confirmamos por SMS.",
+      "tarjeta-regalo": "Regala Bar Praza: una tarjeta que se usa en pedidos online y en la barra."
     },
     "inicio": {
       "tagline": "Cocina gallega en la praza",
@@ -288,7 +294,34 @@
         "party": "Fiesta"
       },
       "capacity": "Aforo",
-      "addToCalendar": "Añadir al calendario"
+      "addToCalendar": "Añadir al calendario",
+      "filter": "Tipo de evento",
+      "filters": {
+        "all": "Todo",
+        "football": "Fútbol",
+        "music": "Música",
+        "special_menu": "Comida"
+      },
+      "noneInFilter": "Sin eventos en este filtro.",
+      "rsvp": {
+        "ask": "¿Vienes?",
+        "name": "Nombre",
+        "people": "Personas",
+        "less": "Una persona menos",
+        "more": "Una persona más",
+        "send": "Me apunto",
+        "help": "Nos ayuda a calcular cuántos seremos. No es obligatorio.",
+        "going": "¡Apuntados! Personas: {n}",
+        "placesLeft": "Quedan {n} plazas.",
+        "cancel": "Ya no puedo ir",
+        "errors": {
+          "rate_limited": "Demasiados intentos. Espera un minuto y vuelve a probar.",
+          "network": "No hemos podido conectar. Vuelve a probar.",
+          "other": "Algo no ha ido bien. Revisa los datos y vuelve a probar.",
+          "event_full": "No quedan plazas para tantas personas.",
+          "event_over": "Este evento ya ha terminado."
+        }
+      }
     },
     "historia": {
       "empty": "Todavía no hay texto.",
@@ -378,7 +411,9 @@
       "promo_expired": "Este código ha caducado o aún no ha empezado.",
       "promo_used_up": "Este código ya se ha usado todas las veces posibles.",
       "promo_min_basket": "Tu pedido no llega al mínimo de este código.",
-      "promo_unavailable": "Ahora no podemos comprobar códigos. Vuelve a probar en un momento."
+      "promo_unavailable": "Ahora no podemos comprobar códigos. Vuelve a probar en un momento.",
+      "gift_card_invalid": "Esta tarjeta no existe o ha caducado.",
+      "gift_card_spent": "Esta tarjeta no tiene saldo."
     },
     "payNow": "Pagar ahora con tarjeta, Bizum o wallet",
     "payNowHelp": "Pagas en la página segura del banco. Nunca vemos tu tarjeta.",
@@ -390,6 +425,15 @@
       "remove": "Quitar",
       "applied": "{code} aplicado: −{amount}",
       "discount": "Descuento"
+    },
+    "giftCard": {
+      "label": "Tarjeta regalo",
+      "use": "Usar",
+      "remove": "Quitar",
+      "balance": "Saldo {balance}. Usas {amount}.",
+      "rest": "Pagas {rest} al recoger.",
+      "covered": "No te queda nada por pagar.",
+      "failed": "Tu pedido está hecho, pero no hemos podido usar la tarjeta regalo. No se ha gastado: puedes darla en la barra al recoger."
     }
   },
   "account": {
@@ -491,7 +535,8 @@
     "removeCard": "Quitar",
     "removeCardLabel": "Quitar {brand} acabada en {last4}",
     "cardRemoved": "Tarjeta quitada.",
-    "cardsHelp": "Guardamos solo la marca y los 4 últimos dígitos. La tarjeta la guarda el banco."
+    "cardsHelp": "Guardamos solo la marca y los 4 últimos dígitos. La tarjeta la guarda el banco.",
+    "giftCards": "Tarjetas regalo"
   },
   "table": {
     "name": "Mesa {label}",
@@ -504,5 +549,95 @@
     "bill": "Se suma a la cuenta de la mesa. Pagas al final, como siempre.",
     "done": "¡Marchando para la mesa {label}!",
     "more": "Pedir algo más"
+  },
+  "reservation": {
+    "eyebrow": "Reservar mesa",
+    "heading": "Guárdanos un sitio",
+    "lead": "Para grupos y días de partido. Te confirmamos en menos de 2 horas.",
+    "people": "¿Cuántos sois?",
+    "big": "Para más de 8 llámanos y lo organizamos.",
+    "day": "Día",
+    "zone": "Zona",
+    "zones": {
+      "inside": "Dentro",
+      "terrace": "Terraza",
+      "any": "Me da igual"
+    },
+    "time": "Hora",
+    "free": "Libre",
+    "full": "Completo",
+    "loading": "Buscando horas…",
+    "closed": "Ese día no abrimos o ya no quedan horas. Elige otro día.",
+    "allFull": "Ese día está completo. Prueba otro día o menos personas.",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "note": "Comentario",
+    "optional": "opcional",
+    "privacy": "Acepto la",
+    "privacyLink": "política de privacidad",
+    "privacyEnd": "para gestionar la reserva.",
+    "submit": "Pedir mesa para {n}",
+    "sending": "Enviando…",
+    "doneTitle": "Petición recibida",
+    "doneFor": "Mesa para {n} · {when}",
+    "doneHelp": "Te confirmamos en menos de 2 horas por SMS. Hasta entonces la mesa no está reservada.",
+    "another": "Pedir otra mesa",
+    "errors": {
+      "rate_limited": "Demasiados intentos. Espera un minuto y vuelve a probar.",
+      "network": "No hemos podido conectar. Vuelve a probar.",
+      "other": "Algo no ha ido bien. Revisa los datos y vuelve a probar.",
+      "full": "Esa hora se acaba de llenar. Elige otra.",
+      "closed_hours": "A esa hora no estamos abiertos. Elige otra.",
+      "venue_unavailable": "Ahora no podemos comprobar las horas. Vuelve a probar en un momento."
+    },
+    "preview": "Así llega la confirmación"
+  },
+  "giftCard": {
+    "heading": "Tarjetas regalo",
+    "balanceTitle": "Saldo disponible",
+    "validUntil": "Válida hasta el {date}",
+    "check": "Consultar una tarjeta",
+    "checkButton": "Consultar",
+    "give": "Regalar Bar Praza",
+    "amount": "Importe",
+    "other": "Otro",
+    "otherAmount": "Importe en euros (de 5 a 300)",
+    "to": "Para (email)",
+    "message": "Mensaje",
+    "optional": "opcional",
+    "pay": "Pagar {amount} y enviar",
+    "opening": "Abriendo el pago…",
+    "help": "Válida 2 años. Se puede usar en pedidos online y en barra.",
+    "waitingTitle": "Esperando el pago",
+    "waiting": "En cuanto el banco lo confirme, enviamos la tarjeta de {amount} por email.",
+    "doneTitle": "¡Tarjeta enviada!",
+    "done": "Hemos enviado el código de {amount} al email que nos diste.",
+    "another": "Regalar otra",
+    "missing": "No encontramos esa compra.",
+    "errors": {
+      "rate_limited": "Demasiados intentos. Espera un minuto y vuelve a probar.",
+      "network": "No hemos podido conectar. Vuelve a probar.",
+      "other": "Algo no ha ido bien. Revisa los datos y vuelve a probar.",
+      "gift_card_invalid": "Ese código no existe o ha caducado.",
+      "validation_error": "Revisa el código o los datos.",
+      "online_payments_off": "Ahora mismo no vendemos tarjetas por la web. Pídela en la barra.",
+      "payments_unavailable": "No hemos podido abrir el pago. Vuelve a probar en un momento."
+    }
+  },
+  "waitlist": {
+    "closed": "Avísame cuando abráis",
+    "paused": "Avísame cuando vuelvan los pedidos",
+    "help": "Te mandamos un único aviso cuando vuelvan los pedidos. Nada más.",
+    "contact": "Teléfono o email",
+    "consent": "Acepto que me escribáis solo para este aviso",
+    "send": "Avisarme",
+    "done": "Hecho. Te avisaremos una sola vez.",
+    "errors": {
+      "rate_limited": "Demasiados intentos. Espera un minuto y vuelve a probar.",
+      "network": "No hemos podido conectar. Vuelve a probar.",
+      "other": "Algo no ha ido bien. Revisa los datos y vuelve a probar.",
+      "orders_open": "Ya estamos aceptando pedidos. ¡Pide cuando quieras!",
+      "validation_error": "Escribe un teléfono o un email que podamos usar."
+    }
   }
 }

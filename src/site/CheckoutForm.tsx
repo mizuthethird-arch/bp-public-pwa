@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { CHECKOUT_TEXTS, TABLE_TEXTS } from './checkout-texts'
 import {
   changeQty,
+  getGiftCardBalance,
   getQuote,
   getSlots,
   lineKey,
@@ -11,16 +12,19 @@ import {
   placeTableOrder,
   readCart,
   readProfile,
+  redeemGiftCard,
   saveCart,
   saveLastOrder,
   trackingUrl,
   waitForPaymentPage,
   type Details,
+  type GiftCard,
   type PaymentMode,
   type Placed,
   type Quote,
   type Slots,
 } from './checkout'
+import { reachStep } from './analytics'
 import { formatPrice } from './format'
 import { apiLang, prefixOf } from './lang'
 import { privacyPath } from './legal'
@@ -90,6 +94,10 @@ export function CheckoutForm({
   const [promoText, setPromoText] = useState('')
   const [promoError, setPromoError] = useState<string | null>(null)
   const [quoteAt, setQuoteAt] = useState(0)
+  const [giftText, setGiftText] = useState('')
+  const [giftCard, setGiftCard] = useState<GiftCard | null>(null)
+  const [giftError, setGiftError] = useState<string | null>(null)
+  const [giftFailed, setGiftFailed] = useState(false)
 
   const when = atTable ? 'table' : pickup
   const { promoCode = '' } = details
@@ -185,6 +193,16 @@ export function CheckoutForm({
     setKey(newKey())
   }
 
+  const applyGiftCard = async (code: string): Promise<void> => {
+    setGiftError(null)
+    const answer = await getGiftCardBalance(fetcher, code)
+    if (!answer.ok)
+      return setGiftError(answer.code === 'validation_error' ? 'gift_card_invalid' : answer.code)
+    if (answer.value.balance_cents === 0) return setGiftError('gift_card_spent')
+    setGiftCard({ code, balance_cents: answer.value.balance_cents })
+    pay('at_pickup')
+  }
+
   const pay = (value: PaymentMode): void => {
     setMode(value)
     setError(null)
@@ -220,9 +238,20 @@ export function CheckoutForm({
       if (answer.code === 'slot_full') loadSlots()
       return
     }
+    reachStep(window, 'order_placed')
     if (!atTable && mode === 'online') return payOnline(answer.value)
     saveCart(session, [])
     saveLastOrder(local, answer.value)
+    if (!atTable && giftCard !== null) {
+      setSending(true)
+      const paid = await redeemGiftCard(fetcher, giftCard.code, answer.value.id)
+      setSending(false)
+      if (!paid.ok) {
+        setGiftFailed(true)
+        setPlaced(answer.value)
+        return
+      }
+    }
     window.dispatchEvent(new Event('bp-cart'))
     setPlaced(answer.value)
     if (!atTable) go(trackingUrl(answer.value.id, answer.value.tracking_token, lang))
@@ -236,6 +265,11 @@ export function CheckoutForm({
         <h1 className="h1p">
           {atTable ? tableTexts.done.replace('{label}', () => table.label) : texts.done}
         </h1>
+        {giftFailed && (
+          <p className="banner banner-warn" role="alert">
+            {texts.giftCard.failed}
+          </p>
+        )}
         <p className="muted">{texts.number}</p>
         <p className="bignum">{placed.number}</p>
         {!atTable && <p>{texts.pickupAt.replace('{time}', madridTime(placed.pickup_at))}</p>}
@@ -274,6 +308,8 @@ export function CheckoutForm({
   const message = error === null ? null : (texts.errors[error] ?? texts.errors['other'])
   const discount = quote?.discount_cents ?? 0
   const isPromoOn = promoCode !== '' && quote !== null
+  const fromCard = Math.min(giftCard?.balance_cents ?? 0, quote?.total_cents ?? 0)
+  const rest = (quote?.total_cents ?? 0) - fromCard
   const closed = !atTable && slots !== null && pickup === ''
 
   return (
@@ -427,6 +463,7 @@ export function CheckoutForm({
                 type="button"
                 className={`pay${mode === 'online' ? ' on' : ''}`}
                 aria-pressed={mode === 'online'}
+                disabled={giftCard !== null}
                 onClick={() => pay('online')}
               >
                 <span className="pm">Web</span>
@@ -486,6 +523,57 @@ export function CheckoutForm({
                     .replace('{amount}', () => formatPrice(discount))}
             </span>
           </div>
+          {!atTable && (
+            <div className="field">
+              <label htmlFor="co-gift">{texts.giftCard.label}</label>
+              <div className="row">
+                <input
+                  id="co-gift"
+                  className={`input grow${giftCard === null ? '' : ' is-ok'}${giftError === null ? '' : ' is-error'}`}
+                  autoComplete="off"
+                  maxLength={40}
+                  readOnly={giftCard !== null}
+                  aria-invalid={giftError !== null}
+                  aria-describedby="co-gift-note"
+                  value={giftText}
+                  onChange={(event) => setGiftText(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter') return
+                    event.preventDefault()
+                    if (giftCard === null) void applyGiftCard(giftText.trim())
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={giftText.trim() === ''}
+                  onClick={() => {
+                    if (giftCard === null) void applyGiftCard(giftText.trim())
+                    else setGiftCard(null)
+                  }}
+                >
+                  {giftCard === null ? texts.giftCard.use : texts.giftCard.remove}
+                </button>
+              </div>
+              <span
+                id="co-gift-note"
+                className={giftError === null ? 'promo-ok' : 'err'}
+                role="status"
+              >
+                {giftError !== null
+                  ? (texts.errors[giftError] ?? texts.errors['other'])
+                  : giftCard !== null &&
+                    quote !== null &&
+                    `${texts.giftCard.balance
+                      .replace('{balance}', () => formatPrice(giftCard.balance_cents))
+                      .replace('{amount}', () => formatPrice(fromCard))} ${
+                      rest === 0
+                        ? texts.giftCard.covered
+                        : texts.giftCard.rest.replace('{rest}', () => formatPrice(rest))
+                    }`}
+              </span>
+            </div>
+          )}
 
           <p className="help">
             {texts.privacyNote} <a href={privacyPath(lang)}>{texts.privacyLink}</a>

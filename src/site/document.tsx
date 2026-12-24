@@ -14,14 +14,23 @@ export interface Assets {
   style: string
 }
 
-const ROUTES: Route[] = ['inicio', 'carta', 'hoy', 'agenda', 'historia', 'visitanos', 'cuenta']
+const ROUTES: Route[] = [
+  'inicio',
+  'carta',
+  'hoy',
+  'agenda',
+  'historia',
+  'visitanos',
+  'reservar',
+  'cuenta',
+]
 const LANGUAGE_NAME: Record<Lang, string> = {
   es: 'Español',
   gl: 'Galego',
   en: 'English',
   pt: 'Português',
 }
-const HOUSE: Route[] = ['carta', 'agenda', 'historia', 'visitanos']
+const HOUSE: Route[] = ['carta', 'agenda', 'historia', 'visitanos', 'reservar', 'tarjeta-regalo']
 const PRIVATE: Route[] = ['pedir', 'pedido', 'cuenta', 'entrar', 'restablecer']
 
 /** The Restaurant description of the bar for search engines, as JSON that cannot close its own script tag. */

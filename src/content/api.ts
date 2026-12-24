@@ -15,6 +15,7 @@ export interface AgendaEvent {
   capacity: number | null
   image_url: string | null
   featured: boolean
+  rsvp_enabled?: boolean
 }
 
 export interface Page {

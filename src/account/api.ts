@@ -119,6 +119,8 @@ export function createApi(fetcher: typeof fetch, doc: Pick<Document, 'cookie'>) 
       call<RepeatAnswer>('POST', `/api/v1/me/orders/${encodeURIComponent(id)}/repeat`),
     requestExport: () => call<object>('POST', '/api/v1/me/data-export'),
     deleteAccount: () => call<object>('DELETE', '/api/v1/me'),
+    joinWaitlist: (contact: string, locale: ApiLang) =>
+      call<object>('POST', '/api/v1/waitlist', { contact, locale, consent: true }),
     cards: () => call<{ payment_methods: SavedCard[] }>('GET', '/api/v1/me/payment-methods'),
     addCard: () =>
       call<{ setup_id: string; redirect_url: string }>('POST', '/api/v1/me/payment-methods/setup'),

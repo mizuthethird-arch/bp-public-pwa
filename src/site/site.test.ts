@@ -36,6 +36,8 @@ const PATHS = [
   'visitanos',
   'agenda',
   'historia',
+  'reservar',
+  'tarjeta-regalo',
   'pedir',
   'pedido',
   'cuenta',
@@ -63,6 +65,20 @@ describe('the checkout page', () => {
     expect(read('carta/index.html')).toContain('data-href="/pedir"')
     expect(read('gl/carta/index.html')).toContain('data-href="/gl/pedir"')
     expect(read('carta/index.html')).not.toContain('noindex')
+  })
+})
+
+describe('the table and gift card pages', () => {
+  it('hold their islands, give the phone of the bar and can be found from the footer', () => {
+    expect(read('reservar/index.html')).toMatch(
+      /<div data-island="reservation" data-lang="es" data-phone="\+34[0-9]+"><\/div>/,
+    )
+    expect(read('gl/tarjeta-regalo/index.html')).toContain(
+      '<div data-island="gift-card" data-lang="gl"></div>',
+    )
+    expect(read('gl/carta/index.html')).toContain('href="/gl/reservar"')
+    expect(read('carta/index.html')).toContain('href="/tarjeta-regalo"')
+    expect(read('reservar/index.html')).not.toContain('noindex')
   })
 })
 
@@ -95,7 +111,7 @@ describe('the account pages', () => {
 describe('the prerendered site', () => {
   it('writes every page in the four languages', () => {
     for (const [file] of PAGES) expect(existsSync(join(dir, file))).toBe(true)
-    expect(PAGES).toHaveLength(64)
+    expect(PAGES).toHaveLength(72)
     expect([...files].sort()).toEqual(PAGES.map(([file]) => file).sort())
   })
 

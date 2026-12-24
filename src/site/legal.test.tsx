@@ -48,6 +48,8 @@ describe('the legal pages', () => {
       'ordering',
       'payments',
       'notify',
+      'booking',
+      'growth',
       'ops',
     ])
   })
@@ -62,6 +64,7 @@ describe('the legal pages', () => {
       'bp-cart',
       'bp-last-order',
       'bp-allergens',
+      'bp-rsvp',
     ])
     for (const lang of LANGS.filter((name) => name !== 'es')) {
       expect(read(`${lang}/cookies/index.html`)).toContain('bp-allergens')
