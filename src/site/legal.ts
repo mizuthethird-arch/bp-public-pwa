@@ -160,6 +160,30 @@ export const STORAGE: ({ name: string; kind: string } & Record<Lang, string>)[] 
     en: 'remembers the events you sign up for so you can take it back',
     pt: 'lembra os eventos em que te inscreves para poderes cancelar',
   },
+  {
+    name: 'bp-table',
+    kind: 'sessionStorage',
+    es: 'recuerda la mesa cuyo código QR has leído (4 horas); se borra al cerrar la pestaña',
+    gl: 'lembra a mesa cuxo código QR liches (4 horas); bórrase ao pechar a lapela',
+    en: 'remembers the table whose QR code you scanned (4 hours); it is deleted when you close the tab',
+    pt: 'lembra a mesa cujo código QR leste (4 horas); apaga-se ao fechar o separador',
+  },
+  {
+    name: 'bp_push_*',
+    kind: 'localStorage',
+    es: 'recuerda que has activado los avisos en este dispositivo; se borra al desactivarlos',
+    gl: 'lembra que activaches os avisos neste dispositivo; bórrase ao desactivalos',
+    en: 'remembers that you turned on notifications on this device; it is deleted when you turn them off',
+    pt: 'lembra que ativaste os avisos neste dispositivo; apaga-se ao desativá-los',
+  },
+  {
+    name: 'bp_rated_*',
+    kind: 'localStorage',
+    es: 'recuerda que ya has valorado un pedido para no volver a preguntarte',
+    gl: 'lembra que xa valoraches un pedido para non volver preguntarche',
+    en: 'remembers that you already rated an order so we do not ask again',
+    pt: 'lembra que já avaliaste um pedido para não voltarmos a perguntar',
+  },
 ]
 
 const owner = `${LEGAL_OWNER.name}, NIF ${LEGAL_OWNER.nif}, ${LEGAL_OWNER.address}. ${LEGAL_OWNER.email}.`
