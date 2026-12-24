@@ -15,12 +15,16 @@ Bar Praza (responsable do tratamento). Contacto de privacidade: [correo do bar],
 | Importe e referencia do pagamento                         | Cobrar e devolver                              | Obriga legal      | 6 anos (contabilidade)                                                                     |
 | IP cifrada e navegador                                    | Seguridade da túa sesión e límites de intentos | Interese lexítimo | Ata 12 meses                                                                               |
 | Correo ou teléfono para avisos                            | Avisarte do estado do pedido                   | Contrato          | Rexistro de envíos 90 días                                                                 |
+| Nome, teléfono e comentario dunha reserva | Xestionar a túa mesa e confirmala por SMS | Contrato | 90 días |
+| Nome e número de persoas que se apuntan a un evento | Calcular cantos seremos | Consentimento | 30 días despois do evento |
+| Teléfono ou correo para o aviso de apertura | Mandarche un único aviso | Consentimento | 30 días |
+| Correo de quen recibe unha tarxeta regalo e mensaxe | Enviar a tarxeta | Contrato | Mentres a tarxeta sexa válida |
 
 Non vendemos os teus datos nin os usamos para publicidade. Os provedores que aloxan o servizo só os tratan por conta do bar.
 
 ## Cookies
 
-Só usamos cookies e almacenamento local estritamente necesarios (inicio de sesión, protección CSRF e tema claro ou escuro). Están exentos de consentimento segundo o art. 22.2 da LSSI, por iso non amosamos banner. Os pedidos como convidado séguense coa ligazón, sen cookies.
+Só usamos cookies e almacenamento local estritamente necesarios (inicio de sesión, protección CSRF e tema claro ou escuro). Están exentos de consentimento segundo o art. 22.2 da LSSI, por iso non amosamos banner. Os pedidos como convidado séguense coa ligazón, sen cookies. Contamos visitas a páxinas e pedidos comezados sen cookies, sen IP e sen ningún identificador.
 
 ## Os teus dereitos
 

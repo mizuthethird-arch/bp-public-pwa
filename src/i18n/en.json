@@ -154,7 +154,9 @@
       "entrar": "Sign in",
       "restablecer": "New password",
       "agenda": "Events",
-      "historia": "Our story"
+      "historia": "Our story",
+      "reservar": "Book",
+      "tarjeta-regalo": "Gift card"
     },
     "navLabel": "Sections",
     "legalLabel": "Legal information",
@@ -171,7 +173,9 @@
       "entrar": "Sign in · Bar Praza",
       "restablecer": "New password · Bar Praza",
       "agenda": "Events · Bar Praza",
-      "historia": "Our story · Bar Praza"
+      "historia": "Our story · Bar Praza",
+      "reservar": "Book a table · Bar Praza",
+      "tarjeta-regalo": "Gift cards · Bar Praza"
     },
     "description": {
       "inicio": "Bar Praza: traditional Galician cooking, octopus, tortilla and house wine. Order ahead and pick it up at the bar.",
@@ -184,7 +188,9 @@
       "entrar": "Sign in to Bar Praza or create your account.",
       "restablecer": "Choose a new password for your Bar Praza account.",
       "agenda": "Upcoming matches, music and parties at Bar Praza.",
-      "historia": "The story of Bar Praza, told by the house."
+      "historia": "The story of Bar Praza, told by the house.",
+      "reservar": "Ask for a table at Bar Praza for groups and match days. We confirm by SMS.",
+      "tarjeta-regalo": "Give Bar Praza: a card to use on online orders and at the bar."
     },
     "inicio": {
       "tagline": "Galician cooking on the square",
@@ -288,7 +294,34 @@
         "party": "Party"
       },
       "capacity": "Capacity",
-      "addToCalendar": "Add to calendar"
+      "addToCalendar": "Add to calendar",
+      "filter": "Kind of event",
+      "filters": {
+        "all": "All",
+        "football": "Football",
+        "music": "Music",
+        "special_menu": "Food"
+      },
+      "noneInFilter": "No events in this filter.",
+      "rsvp": {
+        "ask": "Are you coming?",
+        "name": "Name",
+        "people": "People",
+        "less": "One person less",
+        "more": "One person more",
+        "send": "Count me in",
+        "help": "It helps us know how many we will be. It is optional.",
+        "going": "You are in! People: {n}",
+        "placesLeft": "{n} places left.",
+        "cancel": "I can no longer come",
+        "errors": {
+          "rate_limited": "Too many attempts. Wait a minute and try again.",
+          "network": "We could not connect. Try again.",
+          "other": "Something went wrong. Check the details and try again.",
+          "event_full": "There is no room for that many people.",
+          "event_over": "This event is over."
+        }
+      }
     },
     "historia": {
       "empty": "There is no text yet.",
@@ -378,7 +411,9 @@
       "promo_expired": "This code has expired or has not started yet.",
       "promo_used_up": "This code has already been used as many times as allowed.",
       "promo_min_basket": "Your order is below the minimum for this code.",
-      "promo_unavailable": "We cannot check codes right now. Try again in a moment."
+      "promo_unavailable": "We cannot check codes right now. Try again in a moment.",
+      "gift_card_invalid": "This card does not exist or has expired.",
+      "gift_card_spent": "This card has no balance."
     },
     "payNow": "Pay now by card, Bizum or wallet",
     "payNowHelp": "You pay on the bank's secure page. We never see your card.",
@@ -390,6 +425,15 @@
       "remove": "Remove",
       "applied": "{code} applied: −{amount}",
       "discount": "Discount"
+    },
+    "giftCard": {
+      "label": "Gift card",
+      "use": "Use",
+      "remove": "Remove",
+      "balance": "Balance {balance}. You use {amount}.",
+      "rest": "You pay {rest} at pickup.",
+      "covered": "You have nothing left to pay.",
+      "failed": "Your order is placed, but we could not use the gift card. Nothing was taken from it: you can show it at the bar when you collect."
     }
   },
   "account": {
@@ -491,7 +535,8 @@
     "removeCard": "Remove",
     "removeCardLabel": "Remove {brand} ending in {last4}",
     "cardRemoved": "Card removed.",
-    "cardsHelp": "We only keep the brand and the last 4 digits. The bank keeps the card."
+    "cardsHelp": "We only keep the brand and the last 4 digits. The bank keeps the card.",
+    "giftCards": "Gift cards"
   },
   "table": {
     "name": "Table {label}",
@@ -504,5 +549,95 @@
     "bill": "It is added to the table's bill. You pay at the end, as usual.",
     "done": "Coming right up for table {label}!",
     "more": "Order something else"
+  },
+  "reservation": {
+    "eyebrow": "Book a table",
+    "heading": "Save us a seat",
+    "lead": "For groups and match days. We confirm in less than 2 hours.",
+    "people": "How many are you?",
+    "big": "For more than 8, call us and we will arrange it.",
+    "day": "Day",
+    "zone": "Area",
+    "zones": {
+      "inside": "Inside",
+      "terrace": "Terrace",
+      "any": "Either is fine"
+    },
+    "time": "Time",
+    "free": "Free",
+    "full": "Full",
+    "loading": "Looking for times…",
+    "closed": "We are closed that day or there are no times left. Choose another day.",
+    "allFull": "That day is full. Try another day or fewer people.",
+    "name": "Name",
+    "phone": "Phone",
+    "note": "Comment",
+    "optional": "optional",
+    "privacy": "I accept the",
+    "privacyLink": "privacy policy",
+    "privacyEnd": "to manage the booking.",
+    "submit": "Ask for a table for {n}",
+    "sending": "Sending…",
+    "doneTitle": "Request received",
+    "doneFor": "Table for {n} · {when}",
+    "doneHelp": "We confirm by SMS in less than 2 hours. Until then the table is not booked.",
+    "another": "Ask for another table",
+    "errors": {
+      "rate_limited": "Too many attempts. Wait a minute and try again.",
+      "network": "We could not connect. Try again.",
+      "other": "Something went wrong. Check the details and try again.",
+      "full": "That time has just filled up. Choose another one.",
+      "closed_hours": "We are not open at that time. Choose another one.",
+      "venue_unavailable": "We cannot check the times now. Try again in a moment."
+    },
+    "preview": "How we confirm it"
+  },
+  "giftCard": {
+    "heading": "Gift cards",
+    "balanceTitle": "Available balance",
+    "validUntil": "Valid until {date}",
+    "check": "Check a card",
+    "checkButton": "Check",
+    "give": "Give Bar Praza",
+    "amount": "Amount",
+    "other": "Other",
+    "otherAmount": "Amount in euros (5 to 300)",
+    "to": "To (email)",
+    "message": "Message",
+    "optional": "optional",
+    "pay": "Pay {amount} and send",
+    "opening": "Opening the payment…",
+    "help": "Valid for 2 years. It can be used on online orders and at the bar.",
+    "waitingTitle": "Waiting for the payment",
+    "waiting": "As soon as the bank confirms it, we email the {amount} card.",
+    "doneTitle": "Card sent!",
+    "done": "We sent the code for {amount} to the email you gave us.",
+    "another": "Give another one",
+    "missing": "We could not find that purchase.",
+    "errors": {
+      "rate_limited": "Too many attempts. Wait a minute and try again.",
+      "network": "We could not connect. Try again.",
+      "other": "Something went wrong. Check the details and try again.",
+      "gift_card_invalid": "That code does not exist or has expired.",
+      "validation_error": "Check the code or the details.",
+      "online_payments_off": "We are not selling cards online right now. Ask for one at the bar.",
+      "payments_unavailable": "We could not open the payment. Try again in a moment."
+    }
+  },
+  "waitlist": {
+    "closed": "Tell me when you open",
+    "paused": "Tell me when orders are back",
+    "help": "We send you one single message when orders are back. Nothing else.",
+    "contact": "Phone or email",
+    "consent": "I agree that you write to me only for this message",
+    "send": "Tell me",
+    "done": "Done. We will tell you once.",
+    "errors": {
+      "rate_limited": "Too many attempts. Wait a minute and try again.",
+      "network": "We could not connect. Try again.",
+      "other": "Something went wrong. Check the details and try again.",
+      "orders_open": "We are already taking orders. Order whenever you like!",
+      "validation_error": "Write a phone or an email we can use."
+    }
   }
 }

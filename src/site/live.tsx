@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { fetchAgenda, fetchAnnouncements, fetchHours, fetchIsOpen, fetchPage } from '../content/api'
-import { AgendaList, Announcements, HistoriaText, NextEvents } from './content'
+import { AgendaBoard } from './AgendaBoard'
+import { Announcements, HistoriaText, NextEvents } from './content'
 import { FooterHours, HoursCard } from './Hours'
 import { langOf } from './lang'
 import type { Lang } from './types'
@@ -37,7 +38,7 @@ async function readHours(lang: Lang): Promise<ReactNode> {
 
 /** What each live part of the pages draws from the services. */
 const PARTS: Record<string, (lang: Lang) => Promise<ReactNode>> = {
-  agenda: async (lang) => <AgendaList events={await fetchAgenda()} lang={lang} now={new Date()} />,
+  agenda: async (lang) => <AgendaBoard events={await fetchAgenda()} lang={lang} now={new Date()} />,
   'next-events': async (lang) => (
     <NextEvents events={await fetchAgenda()} lang={lang} now={new Date()} />
   ),

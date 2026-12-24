@@ -103,6 +103,22 @@ export interface SiteTexts {
     capacity: string
     addToCalendar: string
     categories: Record<string, string>
+    filter: string
+    filters: Record<string, string>
+    noneInFilter: string
+    rsvp: {
+      ask: string
+      name: string
+      people: string
+      less: string
+      more: string
+      send: string
+      help: string
+      going: string
+      placesLeft: string
+      cancel: string
+      errors: Record<string, string>
+    }
   }
   historia: {
     empty: string
