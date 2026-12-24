@@ -11,16 +11,19 @@ Bar Praza (responsable del tratamiento). Contacto de privacidad: [correo del bar
 | Datos                                                      | Para qué                                     | Base legal       | Cuánto tiempo                                                                                    |
 | ---------------------------------------------------------- | -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------ |
 | Correo, nombre, teléfono y contraseña cifrada de tu cuenta | Crear tu cuenta e iniciar sesión             | Contrato         | Mientras tengas cuenta                                                                           |
-| Nombre, teléfono y notas del pedido                        | Preparar y entregarte el pedido              | Contrato         | El nombre y las notas se borran a los 30 días; el teléfono queda reducido a sus 3 últimas cifras |
-| Importe y referencia del pago                              | Cobrar y devolver                            | Obligación legal | 6 años (contabilidad)                                                                            |
+| Nombre, correo y notas del pedido | Preparar y entregarte el pedido | Contrato | El nombre y las notas se borran a los 30 días; el correo, [plazo pendiente] |
+| Teléfono del pedido | Reconocer tu ficha de cliente | Contrato | Cifrado y reducido a sus 3 últimas cifras, hasta que borres la cuenta; sin cuenta, [plazo pendiente] |
+| Importe, forma y referencia del pago, al recoger u online | Cobrar y devolver | Obligación legal | 6 años (contabilidad) |
+| Marca y 4 últimas cifras de una tarjeta guardada, con su referencia en el proveedor de pago | Mostrarte tus tarjetas guardadas | Contrato | Hasta que la quites o borres la cuenta; después se borra en el proveedor y aquí quedan la marca y las cifras, sin usarse, [plazo pendiente] |
 | IP cifrada y navegador                                     | Seguridad de tu sesión y límites de intentos | Interés legítimo | Hasta 12 meses                                                                                   |
-| Correo o teléfono para avisos                              | Avisarte del estado del pedido               | Contrato         | Registro de envíos 90 días                                                                       |
+| Correo y teléfono para avisos | Avisarte del estado del pedido por correo, notificación, SMS o WhatsApp | Contrato | 90 días, igual que el registro de envíos |
+| Teléfono cifrado y último mensaje que escribes al bar por WhatsApp | Atenderte y avisarte por WhatsApp | Consentimiento | La conversación, 30 días; el permiso, hasta que escribas BAJA |
 | Nombre, teléfono y comentario de una reserva | Gestionar tu mesa y confirmártela por SMS | Contrato | 90 días |
 | Nombre y número de personas que se apuntan a un evento | Calcular cuántos seremos | Consentimiento | 30 días después del evento |
 | Teléfono o correo para el aviso de apertura | Mandarte un único aviso | Consentimiento | 30 días |
 | Correo de quien recibe una tarjeta regalo y mensaje | Enviar la tarjeta | Contrato | Mientras la tarjeta sea válida |
 
-No vendemos tus datos ni los usamos para publicidad. Los proveedores que alojan el servicio solo los tratan por cuenta del bar.
+No vendemos tus datos ni los usamos para publicidad. Los proveedores de alojamiento, correo, pago online, SMS y WhatsApp reciben solo lo que necesitan: [nombres, contratos y países pendientes]. El número completo de tu tarjeta solo lo ve el proveedor de pago.
 
 ## Cookies
 

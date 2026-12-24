@@ -16,18 +16,25 @@ export interface LegalText {
 }
 
 /** The version of the privacy policy. bp-customers stores it on every consent; change both together. */
-export const POLICY_VERSION = '2026-12'
+export const POLICY_VERSION = '2027-01'
 
 /** The privacy policy page in the given language. */
 export function privacyPath(lang: Lang): string {
   return `${prefixOf(lang)}/privacidad`
 }
 
+/** What the client must still supply or decide before the policy applies. */
+export const LEGAL_PENDING = {
+  inForce: '[Fecha de entrada en vigor pendiente]',
+  providers: '[Nombres, contratos y países pendientes]',
+  period: '[Plazo pendiente]',
+}
+
 const IN_FORCE: Record<Lang, string> = {
-  es: 'en vigor desde el 17 de diciembre de 2026',
-  gl: 'en vigor desde o 17 de decembro de 2026',
-  en: 'in force since 17 December 2026',
-  pt: 'em vigor desde 17 de dezembro de 2026',
+  es: `borrador pendiente de aprobación, en vigor desde ${LEGAL_PENDING.inForce}`,
+  gl: `borrador pendente de aprobación, en vigor desde ${LEGAL_PENDING.inForce}`,
+  en: `draft waiting for approval, in force from ${LEGAL_PENDING.inForce}`,
+  pt: `rascunho à espera de aprovação, em vigor desde ${LEGAL_PENDING.inForce}`,
 }
 
 const PREVAILS = {
@@ -61,24 +68,31 @@ export const PROCESSORS: ({ service: string } & Record<Lang, string>)[] = [
   },
   {
     service: 'ordering',
-    es: 'pedidos: nombre, teléfono, hora de recogida, productos y notas',
-    gl: 'pedidos: nome, teléfono, hora de recollida, produtos e notas',
-    en: 'orders: name, phone, pickup time, products and notes',
-    pt: 'pedidos: nome, telefone, hora de levantamento, produtos e notas',
+    es: 'pedidos: nombre, correo, hora de recogida, productos y notas',
+    gl: 'pedidos: nome, correo, hora de recollida, produtos e notas',
+    en: 'orders: name, email, pickup time, products and notes',
+    pt: 'pedidos: nome, email, hora de levantamento, produtos e notas',
   },
   {
     service: 'payments',
-    es: 'cobros al recoger: importe y forma de pago, nunca datos de tarjeta',
-    gl: 'cobros ao recoller: importe e forma de pagamento, nunca datos de tarxeta',
-    en: 'payments at pickup: amount and payment method, never card details',
-    pt: 'pagamentos ao levantar: valor e forma de pagamento, nunca dados do cartão',
+    es: 'cobros al recoger y online: importe y forma de pago; de una tarjeta guardada, solo la marca, las 4 últimas cifras y su referencia en el proveedor de pago',
+    gl: 'cobros ao recoller e online: importe e forma de pagamento; dunha tarxeta gardada, só a marca, as 4 últimas cifras e a súa referencia no provedor de pagamento',
+    en: 'payments at pickup and online: amount and payment method; for a saved card, only the brand, the last 4 digits and its reference at the payment provider',
+    pt: 'pagamentos ao levantar e online: valor e forma de pagamento; de um cartão guardado, só a marca, os 4 últimos dígitos e a sua referência no fornecedor de pagamento',
   },
   {
     service: 'notify',
-    es: 'avisos: correo y suscripción a notificaciones, con su registro de envíos',
-    gl: 'avisos: correo e subscrición a notificacións, co seu rexistro de envíos',
-    en: 'messages: email and notification subscription, with a record of what was sent',
-    pt: 'avisos: email e subscrição de notificações, com o registo dos envios',
+    es: 'avisos: correo, teléfono y suscripción a notificaciones, con el registro de lo enviado por correo, notificación, SMS o WhatsApp',
+    gl: 'avisos: correo, teléfono e subscrición a notificacións, co rexistro do enviado por correo, notificación, SMS ou WhatsApp',
+    en: 'messages: email, phone and notification subscription, with a record of what was sent by email, notification, SMS or WhatsApp',
+    pt: 'avisos: email, telefone e subscrição de notificações, com o registo do que foi enviado por email, notificação, SMS ou WhatsApp',
+  },
+  {
+    service: 'channels',
+    es: 'conversaciones de WhatsApp: teléfono cifrado con sus 2 últimas cifras, tu último mensaje y el pedido relacionado',
+    gl: 'conversas de WhatsApp: teléfono cifrado coas súas 2 últimas cifras, a túa última mensaxe e o pedido relacionado',
+    en: 'WhatsApp conversations: encrypted phone with its last 2 digits, your last message and the related order',
+    pt: 'conversas de WhatsApp: telefone cifrado com os seus 2 últimos dígitos, a tua última mensagem e o pedido relacionado',
   },
   {
     service: 'booking',
@@ -209,7 +223,9 @@ const es: Record<LegalPage, LegalText> = {
         list: [
           'Preparar y entregarte el pedido para recoger: ejecución del contrato (art. 6.1.b RGPD).',
           'Tu cuenta, tus pedidos anteriores y tus preferencias: ejecución del contrato (art. 6.1.b RGPD).',
-          'Avisos de pedido listo y comunicaciones del bar: tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD).',
+          'Pago online y tarjetas guardadas: ejecución del contrato (art. 6.1.b RGPD).',
+          'Avisos sobre tu pedido o tu reserva por correo o SMS: ejecución del contrato (art. 6.1.b RGPD).',
+          'Notificaciones en tu dispositivo, WhatsApp y comunicaciones del bar: tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD). En WhatsApp lo das al escribirnos y lo retiras escribiendo BAJA.',
           'Reservas de mesa, eventos y tarjetas regalo: ejecución de lo que nos pides (art. 6.1.b RGPD).',
           'Seguridad del servicio y prevención de abusos: interés legítimo (art. 6.1.f RGPD).',
           'Contabilidad y obligaciones fiscales: obligación legal (art. 6.1.c RGPD).',
@@ -220,7 +236,11 @@ const es: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Cuenta y preferencias: hasta que borres la cuenta.',
-          'Pedidos: 6 años por obligación contable, con el teléfono reducido a sus 3 últimas cifras.',
+          `Pedidos y cobros: 6 años por obligación contable. El nombre y las notas se borran 30 días después de terminar el pedido; el correo, ${LEGAL_PENDING.period}.`,
+          `Ficha de quien pide sin cuenta, con el teléfono cifrado y sus 3 últimas cifras: ${LEGAL_PENDING.period}.`,
+          'Correo y teléfono para avisarte, y registro de los avisos enviados: 90 días.',
+          'Conversaciones de WhatsApp: 30 días desde tu último mensaje. Tu permiso, hasta que escribas BAJA.',
+          `Tarjetas guardadas: hasta que las quites o borres la cuenta. Entonces se borran en el proveedor de pago; aquí quedan la marca y las 4 últimas cifras, sin usarse, ${LEGAL_PENDING.period}.`,
           'Registros de seguridad e intentos de acceso: 12 meses.',
           'Sesiones: se eliminan 30 días después de caducar.',
         ],
@@ -234,7 +254,7 @@ const es: Record<LegalPage, LegalText> = {
       {
         heading: 'Proveedores',
         paragraphs: [
-          'Los proveedores de alojamiento y correo actúan como encargados del tratamiento con contrato firmado. Se nombrarán aquí antes de abrir el servicio. No hay transferencias fuera del Espacio Económico Europeo.',
+          `Los proveedores de alojamiento, correo, pago online, SMS y WhatsApp reciben solo los datos que necesitan para su servicio. Se nombrarán aquí antes de abrir el servicio: ${LEGAL_PENDING.providers}. El número completo de tu tarjeta solo lo ve el proveedor de pago.`,
         ],
       },
       {
@@ -261,7 +281,7 @@ const es: Record<LegalPage, LegalText> = {
       {
         heading: 'Uso del sitio',
         paragraphs: [
-          'Este sitio sirve para consultar la carta y hacer pedidos para recoger en el bar. Los precios incluyen IVA y se pagan al recoger. No uses el sitio para fines ilícitos ni para dañar el servicio.',
+          'Este sitio sirve para consultar la carta y hacer pedidos para recoger en el bar. Los precios incluyen IVA. Puedes pagar al recoger o, cuando esté disponible, online con tarjeta, Bizum o cartera digital en la página segura del proveedor de pago; el bar no ve el número de tu tarjeta. No uses el sitio para fines ilícitos ni para dañar el servicio.',
         ],
       },
       {
@@ -311,7 +331,9 @@ const gl: Record<LegalPage, LegalText> = {
         list: [
           'Preparar e entregarche o pedido para recoller: execución do contrato (art. 6.1.b RXPD).',
           'A túa conta, os teus pedidos anteriores e as túas preferencias: execución do contrato (art. 6.1.b RXPD).',
-          'Avisos de pedido listo e comunicacións do bar: o teu consentimento, que podes retirar cando queiras (art. 6.1.a RXPD).',
+          'Pagamento online e tarxetas gardadas: execución do contrato (art. 6.1.b RXPD).',
+          'Avisos sobre o teu pedido ou a túa reserva por correo ou SMS: execución do contrato (art. 6.1.b RXPD).',
+          'Notificacións no teu dispositivo, WhatsApp e comunicacións do bar: o teu consentimento, que podes retirar cando queiras (art. 6.1.a RXPD). En WhatsApp dálo ao escribirnos e retíralo escribindo BAJA.',
           'Reservas de mesa, eventos e tarxetas regalo: execución do que nos pides (art. 6.1.b RXPD).',
           'Seguridade do servizo e prevención de abusos: interese lexítimo (art. 6.1.f RXPD).',
           'Contabilidade e obrigas fiscais: obriga legal (art. 6.1.c RXPD).',
@@ -322,7 +344,11 @@ const gl: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Conta e preferencias: ata que borres a conta.',
-          'Pedidos: 6 anos por obriga contable, co teléfono reducido ás súas 3 últimas cifras.',
+          `Pedidos e cobros: 6 anos por obriga contable. O nome e as notas bórranse 30 días despois de rematar o pedido; o correo, ${LEGAL_PENDING.period}.`,
+          `Ficha de quen pide sen conta, co teléfono cifrado e as súas 3 últimas cifras: ${LEGAL_PENDING.period}.`,
+          'Correo e teléfono para avisarte, e rexistro dos avisos enviados: 90 días.',
+          'Conversas de WhatsApp: 30 días desde a túa última mensaxe. O teu permiso, ata que escribas BAJA.',
+          `Tarxetas gardadas: ata que as quites ou borres a conta. Entón bórranse no provedor de pagamento; aquí quedan a marca e as 4 últimas cifras, sen usarse, ${LEGAL_PENDING.period}.`,
           'Rexistros de seguridade e intentos de acceso: 12 meses.',
           'Sesións: elimínanse 30 días despois de caducar.',
         ],
@@ -336,7 +362,7 @@ const gl: Record<LegalPage, LegalText> = {
       {
         heading: 'Provedores',
         paragraphs: [
-          'Os provedores de aloxamento e correo actúan como encargados do tratamento con contrato asinado. Nomearanse aquí antes de abrir o servizo. Non hai transferencias fóra do Espazo Económico Europeo.',
+          `Os provedores de aloxamento, correo, pagamento online, SMS e WhatsApp reciben só os datos que precisan para o seu servizo. Nomearanse aquí antes de abrir o servizo: ${LEGAL_PENDING.providers}. O número completo da túa tarxeta só o ve o provedor de pagamento.`,
         ],
       },
       {
@@ -363,7 +389,7 @@ const gl: Record<LegalPage, LegalText> = {
       {
         heading: 'Uso do sitio',
         paragraphs: [
-          'Este sitio serve para consultar a carta e facer pedidos para recoller no bar. Os prezos inclúen IVE e págase ao recoller. Non uses o sitio para fins ilícitos nin para danar o servizo.',
+          'Este sitio serve para consultar a carta e facer pedidos para recoller no bar. Os prezos inclúen IVE. Podes pagar ao recoller ou, cando estea dispoñible, online con tarxeta, Bizum ou carteira dixital na páxina segura do provedor de pagamento; o bar non ve o número da túa tarxeta. Non uses o sitio para fins ilícitos nin para danar o servizo.',
         ],
       },
       {
@@ -413,7 +439,9 @@ const en: Record<LegalPage, LegalText> = {
         list: [
           'To prepare and hand over your pickup order: performance of the contract (art. 6.1.b GDPR).',
           'Your account, your past orders and your preferences: performance of the contract (art. 6.1.b GDPR).',
-          'Order ready notifications and messages from the bar: your consent, which you can withdraw at any time (art. 6.1.a GDPR).',
+          'Online payment and saved cards: performance of the contract (art. 6.1.b GDPR).',
+          'Messages about your order or your booking by email or SMS: performance of the contract (art. 6.1.b GDPR).',
+          'Notifications on your device, WhatsApp and messages from the bar: your consent, which you can withdraw at any time (art. 6.1.a GDPR). On WhatsApp you give it by writing to us and withdraw it by writing BAJA.',
           'Table bookings, events and gift cards: doing what you ask us for (art. 6.1.b GDPR).',
           'Security of the service and prevention of abuse: legitimate interest (art. 6.1.f GDPR).',
           'Accounting and tax duties: legal obligation (art. 6.1.c GDPR).',
@@ -424,7 +452,11 @@ const en: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Account and preferences: until you delete the account.',
-          'Orders: 6 years because of accounting rules, with the phone reduced to its last 3 digits.',
+          `Orders and payments: 6 years because of accounting rules. The name and the notes are deleted 30 days after the order ends; the email, ${LEGAL_PENDING.period}.`,
+          `Record of a person who orders without an account, with the phone encrypted and its last 3 digits: ${LEGAL_PENDING.period}.`,
+          'Email and phone used to message you, and the record of messages sent: 90 days.',
+          'WhatsApp conversations: 30 days from your last message. Your permission, until you write BAJA.',
+          `Saved cards: until you remove them or delete the account. They are then deleted at the payment provider; the brand and the last 4 digits stay here, unused, ${LEGAL_PENDING.period}.`,
           'Security logs and sign-in attempts: 12 months.',
           'Sessions: deleted 30 days after they expire.',
         ],
@@ -436,7 +468,7 @@ const en: Record<LegalPage, LegalText> = {
       {
         heading: 'Providers',
         paragraphs: [
-          'The hosting and email providers act as data processors under a signed contract. They will be named here before the service opens. There are no transfers outside the European Economic Area.',
+          `The hosting, email, online payment, SMS and WhatsApp providers receive only the data they need for their service. They will be named here before the service opens: ${LEGAL_PENDING.providers}. Only the payment provider sees your full card number.`,
         ],
       },
       {
@@ -466,7 +498,7 @@ const en: Record<LegalPage, LegalText> = {
       {
         heading: 'Use of the site',
         paragraphs: [
-          'This site is for reading the menu and placing orders to pick up at the bar. Prices include VAT and are paid at pickup. Do not use the site for unlawful purposes or to harm the service.',
+          'This site is for reading the menu and placing orders to pick up at the bar. Prices include VAT. You can pay at pickup or, when available, online by card, Bizum or digital wallet on the secure page of the payment provider; the bar does not see your card number. Do not use the site for unlawful purposes or to harm the service.',
         ],
       },
       {
@@ -514,7 +546,9 @@ const pt: Record<LegalPage, LegalText> = {
         list: [
           'Preparar e entregar-te o pedido para levantar: execução do contrato (art. 6.1.b RGPD).',
           'A tua conta, os teus pedidos anteriores e as tuas preferências: execução do contrato (art. 6.1.b RGPD).',
-          'Avisos de pedido pronto e comunicações do bar: o teu consentimento, que podes retirar quando quiseres (art. 6.1.a RGPD).',
+          'Pagamento online e cartões guardados: execução do contrato (art. 6.1.b RGPD).',
+          'Avisos sobre o teu pedido ou a tua reserva por email ou SMS: execução do contrato (art. 6.1.b RGPD).',
+          'Notificações no teu dispositivo, WhatsApp e comunicações do bar: o teu consentimento, que podes retirar quando quiseres (art. 6.1.a RGPD). No WhatsApp dás o consentimento ao escrever-nos e retira-lo escrevendo BAJA.',
           'Reservas de mesa, eventos e cartões-presente: execução do que nos pedes (art. 6.1.b RGPD).',
           'Segurança do serviço e prevenção de abusos: interesse legítimo (art. 6.1.f RGPD).',
           'Contabilidade e obrigações fiscais: obrigação legal (art. 6.1.c RGPD).',
@@ -525,7 +559,11 @@ const pt: Record<LegalPage, LegalText> = {
         paragraphs: [],
         list: [
           'Conta e preferências: até apagares a conta.',
-          'Pedidos: 6 anos por obrigação contabilística, com o telefone reduzido aos seus 3 últimos dígitos.',
+          `Pedidos e pagamentos: 6 anos por obrigação contabilística. O nome e as notas são apagados 30 dias depois de o pedido terminar; o email, ${LEGAL_PENDING.period}.`,
+          `Ficha de quem pede sem conta, com o telefone cifrado e os seus 3 últimos dígitos: ${LEGAL_PENDING.period}.`,
+          'Email e telefone para te avisar, e registo dos avisos enviados: 90 dias.',
+          'Conversas de WhatsApp: 30 dias desde a tua última mensagem. A tua autorização, até escreveres BAJA.',
+          `Cartões guardados: até os removeres ou apagares a conta. São então apagados no fornecedor de pagamento; aqui ficam a marca e os 4 últimos dígitos, sem uso, ${LEGAL_PENDING.period}.`,
           'Registos de segurança e tentativas de acesso: 12 meses.',
           'Sessões: são eliminadas 30 dias depois de expirarem.',
         ],
@@ -539,7 +577,7 @@ const pt: Record<LegalPage, LegalText> = {
       {
         heading: 'Fornecedores',
         paragraphs: [
-          'Os fornecedores de alojamento e de email atuam como subcontratantes com contrato assinado. Serão indicados aqui antes de o serviço abrir. Não há transferências para fora do Espaço Económico Europeu.',
+          `Os fornecedores de alojamento, email, pagamento online, SMS e WhatsApp recebem só os dados de que precisam para o seu serviço. Serão indicados aqui antes de o serviço abrir: ${LEGAL_PENDING.providers}. Só o fornecedor de pagamento vê o número completo do teu cartão.`,
         ],
       },
       {
@@ -566,7 +604,7 @@ const pt: Record<LegalPage, LegalText> = {
       {
         heading: 'Utilização do site',
         paragraphs: [
-          'Este site serve para consultar a ementa e fazer pedidos para levantar no bar. Os preços incluem IVA e pagam-se ao levantar. Não uses o site para fins ilícitos nem para prejudicar o serviço.',
+          'Este site serve para consultar a ementa e fazer pedidos para levantar no bar. Os preços incluem IVA. Podes pagar ao levantar ou, quando estiver disponível, online com cartão, Bizum ou carteira digital na página segura do fornecedor de pagamento; o bar não vê o número do teu cartão. Não uses o site para fins ilícitos nem para prejudicar o serviço.',
         ],
       },
       {
