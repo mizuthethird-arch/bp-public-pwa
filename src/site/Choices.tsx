@@ -9,7 +9,7 @@ interface Group {
   name: string
   min_choices: number
   max_choices: number
-  modifiers: (Modifier & Partial<BundleOption>)[]
+  modifiers: (Modifier & Partial<Pick<BundleOption, 'is_available'>>)[]
 }
 
 /** The options of one group. The page script reads the rule and its messages from the data attributes. */
@@ -35,11 +35,9 @@ export function Choices({ group, texts }: { group: Group; texts: SiteTexts }) {
       {group.modifiers.map((option) => (
         <div
           key={option.id}
-          {...(option.allergens !== undefined && {
-            'data-option': option.id,
-            'data-allergens': codesOf(option.allergens, false),
-            'data-traces': codesOf(option.allergens, true),
-          })}
+          data-option={option.id}
+          data-allergens={codesOf(option.allergens ?? [], false)}
+          data-traces={codesOf(option.allergens ?? [], true)}
         >
           <label className="check">
             <input
@@ -57,13 +55,11 @@ export function Choices({ group, texts }: { group: Group; texts: SiteTexts }) {
                 : text.free}
             </span>
           </label>
-          {option.allergens !== undefined && (
-            <Allergens
-              allergens={option.allergens}
-              isConfirmed={option.allergens_confirmed}
-              texts={texts}
-            />
-          )}
+          <Allergens
+            allergens={option.allergens ?? []}
+            isConfirmed={option.allergens_confirmed}
+            texts={texts}
+          />
         </div>
       ))}
     </fieldset>

@@ -67,13 +67,19 @@ export const codesOf = (allergens: Allergen[], mayContain: boolean): string =>
     .map((allergen) => allergen.code)
     .join(' ')
 
+/** The part of a dish or an option that is its own: a dish also holds the parts of its options. */
+const partOf = (element: HTMLElement, selector: string): HTMLElement | undefined =>
+  [...element.querySelectorAll<HTMLElement>(selector)].find(
+    (part) => part.closest('[data-option], [data-dish]') === element,
+  )
+
 /** Marks a dish or an option that contains an excluded allergen, and names its excluded traces. */
 function markOne(element: HTMLElement, codes: string[], names: Record<string, string>): boolean {
   const chosen = (value = '') => value.split(' ').filter((code) => codes.includes(code))
   const isExcluded = chosen(element.dataset['allergens']).length > 0
   element.toggleAttribute('data-excluded', isExcluded)
-  const note = element.querySelector<HTMLElement>('[data-traces-note]')
-  if (note !== null) {
+  const note = partOf(element, '[data-traces-note]')
+  if (note !== undefined) {
     const traces = chosen(element.dataset['traces']).map((code) => names[code] ?? code)
     note.hidden = traces.length === 0
     note.textContent = note.hidden
@@ -83,17 +89,21 @@ function markOne(element: HTMLElement, codes: string[], names: Record<string, st
   return isExcluded
 }
 
-/** Marks the options of a combo, and the combo when a course has none left. */
-function markBundle(card: HTMLElement, codes: string[], names: Record<string, string>): void {
+/** Marks a dish or a combo and its options. It is excluded when a group keeps fewer options than it asks for. */
+function markCard(card: HTMLElement, codes: string[], names: Record<string, string>): void {
   for (const option of card.querySelectorAll<HTMLElement>('[data-option]')) {
     option.hidden = markOne(option, codes, names)
     const input = option.querySelector('input')
-    if (option.hidden && input !== null) input.checked = false
+    if (option.hidden && input?.checked === true) {
+      input.checked = false
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
   }
-  const isCourseEmpty = [...card.querySelectorAll('[data-group]')].some(
-    (course) => course.querySelector('[data-option]:not([hidden])') === null,
+  const isMissingOptions = [...card.querySelectorAll<HTMLElement>('[data-group]')].some(
+    (group) =>
+      group.querySelectorAll('[data-option]:not([hidden])').length < Number(group.dataset['min']),
   )
-  card.toggleAttribute('data-excluded', isCourseEmpty)
+  card.toggleAttribute('data-excluded', markOne(card, codes, names) || isMissingOptions)
 }
 
 /** Hides what contains the chosen allergens. Answers how many different dishes stay and how many go. */
@@ -105,8 +115,7 @@ export function applyFilter(
   const all = new Set<string>()
   const excluded = new Set<string>()
   for (const card of doc.querySelectorAll<HTMLElement>('[data-dish]')) {
-    if (card.dataset['bundle'] === undefined) markOne(card, codes, names)
-    else markBundle(card, codes, names)
+    markCard(card, codes, names)
     const id = card.dataset['dish'] as string
     all.add(id)
     if (card.hasAttribute('data-excluded')) excluded.add(id)
@@ -122,7 +131,7 @@ interface LiveItem {
 }
 
 export interface LiveAllergens {
-  categories: { items: LiveItem[] }[]
+  categories: { items: (LiveItem & { modifier_groups?: { modifiers: LiveItem[] }[] })[] }[]
   bundles?: { courses: { options: LiveItem[] }[] }[]
 }
 
@@ -148,21 +157,22 @@ function updateOne(element: HTMLElement, item: LiveItem): void {
     element.dataset['allergens'] = codesOf(allergens, false)
     element.dataset['traces'] = codesOf(allergens, true)
   }
-  const line = element.querySelector<HTMLElement>('.dish-allergens')
-  const warning = element.querySelector<HTMLElement>('[data-no-info]')
-  if (line === null || warning === null) return
+  const line = partOf(element, '.dish-allergens')
+  const warning = partOf(element, '[data-no-info]')
+  if (line === undefined || warning === undefined) return
   const isEmpty = !element.dataset['allergens'] && !element.dataset['traces']
   warning.hidden = item.allergens_confirmed === true && allergens !== undefined
   line.hidden = isEmpty && !warning.hidden
   if (allergens !== undefined) showAllergens(line, allergens)
 }
 
-/** Puts the allergens of the live menu on the dishes and combo options of the page. */
+/** Puts the allergens of the live menu on the dishes and the options of the page. */
 export function applyLiveAllergens(doc: Document, menu: LiveAllergens): void {
   const dishes = menu.categories.flatMap((category) => category.items)
-  const options = (menu.bundles ?? []).flatMap((bundle) =>
-    bundle.courses.flatMap((course) => course.options),
-  )
+  const options = [
+    ...(menu.bundles ?? []).flatMap((bundle) => bundle.courses.flatMap((course) => course.options)),
+    ...dishes.flatMap((dish) => (dish.modifier_groups ?? []).flatMap((group) => group.modifiers)),
+  ]
   const update = (selector: string, name: string, items: LiveItem[]) => {
     const byId = new Map(items.map((item) => [item.id, item]))
     for (const element of doc.querySelectorAll<HTMLElement>(selector)) {

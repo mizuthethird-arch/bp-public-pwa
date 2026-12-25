@@ -6,6 +6,7 @@ import { PageBody, pathOf } from './pages'
 import { ACCOUNT_TEXTS } from '../account/texts'
 import { ALLERGENS, PROFILE_CODES } from './allergen-filter'
 import { LANGS } from './lang'
+import { TEXTS } from './texts'
 import type { Dish, Lang, SiteData } from './types'
 
 const dish = (extra: Partial<Dish> = {}): Dish => ({
@@ -386,11 +387,49 @@ describe('the allergens of a card', () => {
     expect(isHidden(card, '[data-no-info]')).toBe(false)
   })
 
-  it('says that the choices of a dish carry no allergen information', () => {
-    const [group] = CHOICES_FIXTURE.menu.categories.at(-1)?.items[0]?.modifier_groups ?? []
-    const card = cardOf({ modifier_groups: group === undefined ? [] : [group] })
-    expect(isHidden(card, '[data-options-no-info]')).toBe(false)
-    expect(cardOf({ modifier_groups: [] }).querySelector('[data-options-no-info]')).toBeNull()
+  /** The card of a dish with one option for each of these. */
+  function optionsOf(options: object[], lang: Lang = 'es'): HTMLElement[] {
+    const modifiers = options.map((option, index) => ({
+      id: `m-${index}`,
+      name: `Salsa ${index}`,
+      price_delta_cents: 0,
+      ...option,
+    }))
+    const group = { id: 'g', name: 'Salsa', min_choices: 0, max_choices: 1, modifiers }
+    const card = cardOf({ modifier_groups: [group] }, lang)
+    return [...card.querySelectorAll<HTMLElement>('[data-option]')]
+  }
+
+  it('shows the allergens of each option of a dish, none, or that there is no information', () => {
+    const options = optionsOf([
+      { allergens: [gluten, milk], allergens_confirmed: true },
+      { allergens: [], allergens_confirmed: true },
+      { allergens: [], allergens_confirmed: false },
+      {},
+    ])
+    expect(options.map((option) => option.dataset['option'])).toEqual(['m-0', 'm-1', 'm-2', 'm-3'])
+    expect(options.map((option) => option.dataset['allergens'])).toEqual(['gluten', '', '', ''])
+    expect(options.map((option) => option.dataset['traces'])).toEqual(['leche', '', '', ''])
+    expect(options[0]?.textContent).toContain('Lácteos (trazas)')
+    expect(options[1]?.textContent).toContain(NONE)
+    expect(options.map((option) => isHidden(option, '.dish-allergens'))).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ])
+    expect(options.map((option) => isHidden(option, '[data-no-info]'))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it.each(LANGS)('has no general note about the options any more, in %s', (lang) => {
+    const page = html('carta', CHOICES_FIXTURE, lang)
+    expect(page).not.toContain('data-options-no-info')
+    expect(TEXTS[lang].carta).not.toHaveProperty('optionsNoInfo')
   })
 
   it('marks each option of a combo in the same way', () => {

@@ -171,11 +171,6 @@ function DishCard({
         {dish.modifier_groups?.map((group) => (
           <Choices key={group.id} group={group} texts={texts} />
         ))}
-        {(dish.modifier_groups ?? []).length > 0 && (
-          <p className="t-s muted" data-options-no-info>
-            {texts.carta.optionsNoInfo}
-          </p>
-        )}
         <p className="dish-add">
           {dish.variants.map((variant) => (
             <button

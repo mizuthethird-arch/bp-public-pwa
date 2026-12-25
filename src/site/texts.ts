@@ -47,7 +47,6 @@ export interface SiteTexts {
     traces: string
     tracesNote: string
     noInfo: string
-    optionsNoInfo: string
     filter: {
       open: string
       title: string

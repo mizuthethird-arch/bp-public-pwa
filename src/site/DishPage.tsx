@@ -69,11 +69,6 @@ function DishOrder({ dish, size, lang }: { dish: Dish; size: Size; lang: Lang })
       {dish.modifier_groups?.map((group) => (
         <Choices key={group.id} group={group} texts={texts} />
       ))}
-      {(dish.modifier_groups ?? []).length > 0 && (
-        <p className="t-s muted" data-options-no-info>
-          {texts.carta.optionsNoInfo}
-        </p>
-      )}
       <section className="card-flat col" aria-labelledby="alergenos">
         <h2 id="alergenos" className="t-sh">
           {texts.carta.allergens}

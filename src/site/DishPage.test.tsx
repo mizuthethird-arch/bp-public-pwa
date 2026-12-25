@@ -91,6 +91,28 @@ describe('the page of a dish', () => {
     expect(document.querySelector('.dish-order')).toBeNull()
   })
 
+  it('shows the allergens of each option, none, or that there is no information', () => {
+    const gluten = { code: 'gluten', name: 'Gluten', may_contain: false }
+    const milk = { code: 'leche', name: 'Lácteos', may_contain: true }
+    const modifiers = [
+      { allergens: [gluten, milk], allergens_confirmed: true },
+      { allergens: [], allergens_confirmed: true },
+      { allergens: [], allergens_confirmed: false },
+      {},
+    ].map((item, index) => ({ id: `m-${index}`, name: 'Salsa', price_delta_cents: 0, ...item }))
+    const group = { id: 'g', name: 'Salsa', min_choices: 0, max_choices: 1, modifiers }
+    open('p-3', withDish('p-3', { modifier_groups: [group] }))
+    const options = [...document.querySelectorAll<HTMLElement>('[data-option]')]
+    const shown = (selector: string) =>
+      options.map((option) => option.querySelector<HTMLElement>(selector)?.hidden === false)
+    expect(options.map((option) => option.dataset['option'])).toEqual(['m-0', 'm-1', 'm-2', 'm-3'])
+    expect(shown('.dish-allergens')).toEqual([true, true, false, false])
+    expect(shown('[data-no-info]')).toEqual([false, false, true, true])
+    expect(options[0]?.textContent).toContain('Lácteos (trazas)')
+    expect(options[1]?.textContent).toContain('Sin alérgenos declarados')
+    expect(document.querySelector('[data-options-no-info]')).toBeNull()
+  })
+
   it('is linked from the carta, and only for a dish of the carta', () => {
     const other = { ...(dishesOf(FIXTURE)[0] as Dish), id: 'p-9', name: 'Fuera de carta' }
     const data = { ...FIXTURE, today: { ...FIXTURE.today, plato_del_dia: other } }
