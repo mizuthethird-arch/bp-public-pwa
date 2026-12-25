@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
+import { TEXTS } from '../i18n'
+import { LANGS } from '../site/lang'
+import { pathOf } from '../site/pages'
+import { TEXTS as SITE_TEXTS } from '../site/texts'
+import { TrackingPage } from './TrackingPage'
 
 const TOKEN = 'a'.repeat(32)
 
@@ -256,6 +261,19 @@ describe('the tracking page', () => {
     expect(
       await screen.findByRole('heading', { name: 'No encontramos ese pedido' }),
     ).toBeInTheDocument()
+  })
+
+  it.each(LANGS)('links to the menu when there is no such order, in %s', async (lang) => {
+    fetchMock.mockResolvedValue(new Response('{}', { status: 404 }))
+    for (const token of [TOKEN, 'broken']) {
+      const { unmount } = render(
+        <TrackingPage texts={TEXTS[lang]} lang={lang} id="o-1" token={token} />,
+      )
+      const link = await screen.findByRole('link', { name: SITE_TEXTS[lang].inicio.cartaButton })
+      expect(link).toHaveAttribute('href', pathOf('carta', lang))
+      expect(link).toHaveClass('btn', 'btn-primary')
+      unmount()
+    }
   })
 
   it('shows an error with a retry when the API fails', async () => {

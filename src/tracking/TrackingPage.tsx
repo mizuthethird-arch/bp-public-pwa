@@ -3,6 +3,8 @@ import { useLocation, useParams } from 'react-router'
 import { clock, euros, type Texts } from '../i18n'
 import { Icon } from '../icons/Icon'
 import { PushOptIn } from '../push/PushOptIn'
+import { prefixOf } from '../site/lang'
+import { TEXTS } from '../site/texts'
 import type { Lang } from '../site/types'
 import { FINAL_STATUSES, fetchMyOrder, fetchOrder, followOrder, type Order } from './api'
 import { PaymentNote } from './PaymentNote'
@@ -140,7 +142,7 @@ export function TrackingPage({
     }
   }, [liveId, token])
 
-  if (!valid) return <NotFound texts={pageTexts} />
+  if (!valid) return <NotFound texts={pageTexts} lang={lang} />
   if (load.kind === 'loading') {
     return (
       <div className="pbody track" aria-busy="true">
@@ -148,7 +150,7 @@ export function TrackingPage({
       </div>
     )
   }
-  if (load.kind === 'notFound') return <NotFound texts={pageTexts} />
+  if (load.kind === 'notFound') return <NotFound texts={pageTexts} lang={lang} />
   if (load.kind === 'error') {
     return (
       <div className="pbody track">
@@ -421,11 +423,14 @@ function Cancelled({
   )
 }
 
-function NotFound({ texts }: { texts: Texts }) {
+function NotFound({ texts, lang }: { texts: Texts; lang: Lang }) {
   return (
     <div className="pbody track">
       <h1 className="h1p">{texts.notFoundTitle}</h1>
       <p className="t-b muted">{texts.notFoundHint}</p>
+      <a className="btn btn-primary" href={`${prefixOf(lang)}/carta`}>
+        {TEXTS[lang].inicio.cartaButton}
+      </a>
     </div>
   )
 }
