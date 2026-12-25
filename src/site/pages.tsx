@@ -454,7 +454,14 @@ function Hoy({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: La
       <div data-island="availability" data-sold-out={texts.carta.soldOut} hidden />
       <StatusIsland texts={texts} />
       <FilterIsland lang={lang} />
-      {none && <p className="muted">{texts.hoy.empty}</p>}
+      {none && (
+        <>
+          <p className="muted">{texts.hoy.empty}</p>
+          <a className="btn" href={pathOf('carta', lang)}>
+            {texts.inicio.cartaButton}
+          </a>
+        </>
+      )}
       <DishGroup
         title={texts.hoy.dish}
         dishes={today.plato_del_dia === null ? [] : [today.plato_del_dia]}
@@ -576,30 +583,30 @@ function Legal({ page, lang }: { page: LegalPage; lang: Lang }) {
               ))}
             </ul>
           )}
+          {section.facts && page === 'privacidad' && (
+            <dl className="facts">
+              {PROCESSORS.map((processor) => (
+                <Fragment key={processor.service}>
+                  <dt>{processor.service}</dt>
+                  <dd>{processor[lang]}</dd>
+                </Fragment>
+              ))}
+            </dl>
+          )}
+          {section.facts && page === 'cookies' && (
+            <dl className="facts">
+              {STORAGE.map((item) => (
+                <Fragment key={item.name}>
+                  <dt>
+                    <code>{item.name}</code> · {item.kind}
+                  </dt>
+                  <dd>{item[lang]}</dd>
+                </Fragment>
+              ))}
+            </dl>
+          )}
         </section>
       ))}
-      {page === 'privacidad' && (
-        <dl className="facts">
-          {PROCESSORS.map((processor) => (
-            <Fragment key={processor.service}>
-              <dt>{processor.service}</dt>
-              <dd>{processor[lang]}</dd>
-            </Fragment>
-          ))}
-        </dl>
-      )}
-      {page === 'cookies' && (
-        <dl className="facts">
-          {STORAGE.map((item) => (
-            <Fragment key={item.name}>
-              <dt>
-                <code>{item.name}</code> · {item.kind}
-              </dt>
-              <dd>{item[lang]}</dd>
-            </Fragment>
-          ))}
-        </dl>
-      )}
     </article>
   )
 }

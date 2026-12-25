@@ -213,6 +213,44 @@ describe('ResetPassword', () => {
   })
 })
 
+describe('ResetPassword with a link that does not work', () => {
+  const save = async (lang: Lang, code: string) => {
+    const api = fakeApi({ reset: vi.fn(() => fail(400, code)) })
+    const { container } = render(<ResetPassword lang={lang} api={api} token="tok" />)
+    await userEvent.type(container.querySelector('input') as HTMLInputElement, 'x')
+    await userEvent.click(screen.getByRole('button'))
+    await screen.findByRole('alert')
+  }
+
+  it.each([
+    ['es', 'Pedir un enlace nuevo', '/entrar'],
+    ['gl', 'Pedir unha ligazón nova', '/gl/entrar'],
+    ['en', 'Ask for a new link', '/en/entrar'],
+    ['pt', 'Pedir uma nova ligação', '/pt/entrar'],
+  ] as const)('links to the sign-in page without a token in %s', (lang, name, href) => {
+    render(<ResetPassword lang={lang} api={fakeApi()} token="" />)
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+  })
+
+  it.each(['link_expired', 'invalid_link'])('offers a new link after %s', async (code) => {
+    await save('es', code)
+    expect(screen.getByRole('link', { name: 'Pedir un enlace nuevo' })).toHaveAttribute(
+      'href',
+      '/entrar',
+    )
+  })
+
+  it.each(['weak_password', 'network'])('offers no new link after %s', async (code) => {
+    await save('es', code)
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('offers no new link before an error', () => {
+    render(<ResetPassword lang="es" api={fakeApi()} token="tok" />)
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
 describe('Account', () => {
   it('answers the summary for an unknown view', () => {
     expect(viewOf(null)).toBe('resumen')

@@ -9,6 +9,7 @@ export interface AccountTexts {
   registerTitle: string
   forgotTitle: string
   resetTitle: string
+  askAgain: string
   registerHelp: string
   name: string
   email: string

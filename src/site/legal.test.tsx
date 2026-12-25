@@ -161,6 +161,44 @@ describe('the legal pages', () => {
   })
 })
 
+describe('the lists of facts of the legal pages', () => {
+  const sectionsOf = (lang: Lang, page: LegalPage) => {
+    const file = `${lang === 'es' ? '' : `${lang}/`}${page}/index.html`
+    const doc = new DOMParser().parseFromString(read(file), 'text/html')
+    expect(doc.querySelectorAll('.legal dl.facts')).toHaveLength(page === 'aviso-legal' ? 0 : 1)
+    return [...doc.querySelectorAll('.legal section')]
+  }
+  const factsIn = (lang: Lang, page: LegalPage, heading: string) =>
+    sectionsOf(lang, page)
+      .find((section) => section.querySelector('h2')?.textContent === heading)
+      ?.querySelectorAll('dl.facts dt').length
+
+  it.each([
+    ['es', 'Dónde están tus datos', 'Qué guardamos'],
+    ['gl', 'Onde están os teus datos', 'Que gardamos'],
+    ['en', 'Where your data is', 'What we store'],
+    ['pt', 'Onde estão os teus dados', 'O que guardamos'],
+  ] as const)('sit in the section that announces them in %s', (lang, data, stored) => {
+    expect(factsIn(lang, 'privacidad', data)).toBe(PROCESSORS.length)
+    expect(factsIn(lang, 'cookies', stored)).toBe(STORAGE.length)
+  })
+
+  it.each(LANGS)('leave no section with only a heading in %s', (lang) => {
+    for (const page of ['privacidad', 'aviso-legal', 'cookies'] as const) {
+      for (const section of sectionsOf(lang, page)) {
+        expect(section.children.length, section.textContent).toBeGreaterThan(1)
+      }
+    }
+  })
+
+  it.each(LANGS)('and every other text have no double full stop in %s', (lang) => {
+    for (const page of ['privacidad', 'aviso-legal', 'cookies'] as const) {
+      for (const section of sectionsOf(lang, page)) expect(section.textContent).not.toContain('..')
+    }
+    for (const item of [...PROCESSORS, ...STORAGE]) expect(item[lang]).not.toContain('..')
+  })
+})
+
 describe('the policy version 2027-01', () => {
   it('is the current version', () => {
     expect(POLICY_VERSION).toBe('2027-01')

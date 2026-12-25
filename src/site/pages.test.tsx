@@ -4,6 +4,7 @@ import { CHOICES_FIXTURE, FIXTURE } from './fixtures'
 import { restaurantJson } from './document'
 import { PageBody, pathOf } from './pages'
 import { ACCOUNT_TEXTS } from '../account/texts'
+import { TEXTS } from './texts'
 import { ALLERGENS, PROFILE_CODES } from './allergen-filter'
 import { LANGS } from './lang'
 import { TEXTS } from './texts'
@@ -88,6 +89,19 @@ describe('Inicio and Hoy', () => {
     expect(page).toContain('Castañas')
     expect(page).toContain('Tortilla')
     expect(html('hoy', FIXTURE)).toContain('Hoy no hay platos destacados')
+  })
+
+  it.each(LANGS)('links to the menu after the empty text of Hoy, in %s', (lang) => {
+    const root = document.createElement('div')
+    root.innerHTML = html('hoy', FIXTURE, lang)
+    const link = root.querySelector(`a.btn[href="${pathOf('carta', lang)}"]`)
+    expect(link?.textContent).toBe(TEXTS[lang].inicio.cartaButton)
+    expect(link?.previousElementSibling?.textContent).toBe(TEXTS[lang].hoy.empty)
+  })
+
+  it('has no link to the menu on Hoy when there is a dish', () => {
+    const today = { ...FIXTURE.today, plato_del_dia: dish() }
+    expect(html('hoy', { ...FIXTURE, today })).not.toContain('href="/carta"')
   })
 })
 

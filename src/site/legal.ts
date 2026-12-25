@@ -7,6 +7,8 @@ export interface LegalSection {
   heading: string
   paragraphs: string[]
   list?: string[]
+  /** Shows the data of the page under this section: who keeps what, or what the browser stores. */
+  facts?: true
 }
 
 export interface LegalText {
@@ -246,6 +248,7 @@ const es: Record<LegalPage, LegalText> = {
       },
       {
         heading: 'Dónde están tus datos',
+        facts: true,
         paragraphs: [
           'Cada parte del sistema guarda solo los datos que necesita, en su propia base de datos:',
         ],
@@ -273,7 +276,7 @@ const es: Record<LegalPage, LegalText> = {
       {
         heading: 'Titular',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
+          `${LEGAL_OWNER.name} NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Datos ofrecidos según el artículo 10 de la Ley 34/2002 de servicios de la sociedad de la información (LSSI).',
         ],
       },
@@ -306,7 +309,7 @@ const es: Record<LegalPage, LegalText> = {
           'Contamos cuántas páginas se abren y cuántos pedidos se empiezan, sin cookies, sin tu dirección IP y sin nada que te identifique.',
         ],
       },
-      { heading: 'Qué guardamos', paragraphs: [] },
+      { heading: 'Qué guardamos', paragraphs: [], facts: true },
       {
         heading: 'Cómo borrarlas',
         paragraphs: [
@@ -355,6 +358,7 @@ const gl: Record<LegalPage, LegalText> = {
       },
       {
         heading: 'Onde están os teus datos',
+        facts: true,
         paragraphs: [
           'Cada parte do sistema garda só os datos que precisa, na súa propia base de datos:',
         ],
@@ -382,7 +386,7 @@ const gl: Record<LegalPage, LegalText> = {
       {
         heading: 'Titular',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
+          `${LEGAL_OWNER.name} NIF: ${LEGAL_OWNER.nif}. Domicilio: ${LEGAL_OWNER.address}. Correo: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Datos ofrecidos segundo o artigo 10 da Lei 34/2002 de servizos da sociedade da información (LSSI).',
         ],
       },
@@ -415,7 +419,7 @@ const gl: Record<LegalPage, LegalText> = {
           'Contamos cantas páxinas se abren e cantos pedidos se comezan, sen cookies, sen o teu enderezo IP e sen nada que te identifique.',
         ],
       },
-      { heading: 'Que gardamos', paragraphs: [] },
+      { heading: 'Que gardamos', paragraphs: [], facts: true },
       {
         heading: 'Como borralas',
         paragraphs: [
@@ -464,6 +468,7 @@ const en: Record<LegalPage, LegalText> = {
       },
       {
         heading: 'Where your data is',
+        facts: true,
         paragraphs: ['Each part of the system keeps only the data it needs, in its own database:'],
       },
       {
@@ -492,7 +497,7 @@ const en: Record<LegalPage, LegalText> = {
       {
         heading: 'Owner',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF (tax number): ${LEGAL_OWNER.nif}. Registered address: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
+          `${LEGAL_OWNER.name} NIF (tax number): ${LEGAL_OWNER.nif}. Registered address: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Details given under article 10 of the Spanish Law 34/2002 on information society services (LSSI).',
         ],
       },
@@ -522,7 +527,7 @@ const en: Record<LegalPage, LegalText> = {
           'We count how many pages are opened and how many orders are started, without cookies, without your IP address and without anything that identifies you.',
         ],
       },
-      { heading: 'What we store', paragraphs: [] },
+      { heading: 'What we store', paragraphs: [], facts: true },
       {
         heading: 'How to delete it',
         paragraphs: [
@@ -572,6 +577,7 @@ const pt: Record<LegalPage, LegalText> = {
       },
       {
         heading: 'Onde estão os teus dados',
+        facts: true,
         paragraphs: [
           'Cada parte do sistema guarda só os dados de que precisa, na sua própria base de dados:',
         ],
@@ -599,7 +605,7 @@ const pt: Record<LegalPage, LegalText> = {
       {
         heading: 'Titular',
         paragraphs: [
-          `${LEGAL_OWNER.name}. NIF: ${LEGAL_OWNER.nif}. Morada: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
+          `${LEGAL_OWNER.name} NIF: ${LEGAL_OWNER.nif}. Morada: ${LEGAL_OWNER.address}. Email: ${LEGAL_OWNER.email}. ${LEGAL_OWNER.registry}. ${DEMO_NOTICE}.`,
           'Dados prestados nos termos do artigo 10 da Lei espanhola 34/2002 dos serviços da sociedade da informação (LSSI).',
         ],
       },
@@ -629,7 +635,7 @@ const pt: Record<LegalPage, LegalText> = {
           'Contamos quantas páginas se abrem e quantos pedidos se começam, sem cookies, sem o teu endereço IP e sem nada que te identifique.',
         ],
       },
-      { heading: 'O que guardamos', paragraphs: [] },
+      { heading: 'O que guardamos', paragraphs: [], facts: true },
       {
         heading: 'Como apagar',
         paragraphs: [

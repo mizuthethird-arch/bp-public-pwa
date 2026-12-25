@@ -113,7 +113,7 @@ function BalanceCheck({ lang, fetcher }: { lang: Lang; fetcher: typeof fetch }) 
             className="input grow"
             autoComplete="off"
             maxLength={40}
-            placeholder="BPRZ-XXXX-XXXX-XXXX-XXXX"
+            placeholder="BPRZ-…"
             value={code}
             onChange={(event) => setCode(event.target.value)}
           />

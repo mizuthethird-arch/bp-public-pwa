@@ -75,6 +75,11 @@ describe('buying a gift card', () => {
 })
 
 describe('the balance of a gift card', () => {
+  it('hints how a code starts with a text that fits a phone', () => {
+    show()
+    expect(screen.getByLabelText('Consultar una tarjeta')).toHaveAttribute('placeholder', 'BPRZ-…')
+  })
+
   it('shows what is left, its last characters and until when it is valid', async () => {
     fetcher.mockResolvedValueOnce(
       json(200, { last4: '2M9X', balance_cents: 2000, expires_at: '2028-12-24T10:00:00.000Z' }),
