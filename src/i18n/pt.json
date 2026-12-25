@@ -244,7 +244,6 @@
       "traces": "vestígios",
       "tracesNote": "Pode conter vestígios de {names}.",
       "noInfo": "Sem informação sobre alergénios. Pergunta ao balcão.",
-      "optionsNoInfo": "As opções não têm informação sobre alergénios. Pergunta ao balcão.",
       "filter": {
         "open": "Alergénios: excluir",
         "title": "Excluir alergénios",

@@ -10,6 +10,8 @@ export interface Modifier {
   id: string
   name: string
   price_delta_cents: number
+  allergens?: Allergen[]
+  allergens_confirmed?: boolean
 }
 
 export interface ModifierGroup {
@@ -23,8 +25,6 @@ export interface ModifierGroup {
 export interface BundleOption extends Modifier {
   variant_id: string
   is_available: boolean
-  allergens: Allergen[]
-  allergens_confirmed?: boolean
 }
 
 export interface Bundle {

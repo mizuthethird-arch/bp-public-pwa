@@ -13,8 +13,10 @@ import {
   writeFilter,
   type AllergenCode,
 } from './allergen-filter'
+import { DishPage } from './DishPage'
 import { CHOICES_FIXTURE } from './fixtures'
-import { PageBody } from './pages'
+import { dishesOf, PageBody } from './pages'
+import type { Dish, ModifierGroup } from './types'
 
 const KEY = 'bp-allergens'
 const NAMES: Record<string, string> = {
@@ -171,7 +173,7 @@ describe('applyFilter', () => {
     expect(card('b-1').hidden).toBe(true)
   })
 
-  it('does not exclude a dish because of its modifier groups', () => {
+  it('does not exclude a dish whose options have no allergen information', () => {
     applyFilter(document, ['gluten'], NAMES)
     expect(card('p-3').querySelector('[data-group]')).not.toBeNull()
     expect(card('p-3').hidden).toBe(false)
@@ -203,9 +205,176 @@ describe('applyFilter', () => {
   })
 })
 
+const contains = (code: string) => ({ code, name: code, may_contain: false })
+const traces = (code: string) => ({ code, name: code, may_contain: true })
+const choice = (id: string, allergens: object[] = []) => ({
+  id,
+  name: id,
+  price_delta_cents: 0,
+  allergens,
+  allergens_confirmed: true,
+})
+const groupOf = (min: number, ...modifiers: object[]) =>
+  ({
+    id: `g-${min}`,
+    name: 'Salsa',
+    min_choices: min,
+    max_choices: modifiers.length,
+    modifiers,
+  }) as ModifierGroup
+
+/** Opens the carta or the page of the dish p-3 with these groups. */
+function openRaxo(place: 'carta' | 'page', groups: ModifierGroup[], change: Partial<Dish> = {}) {
+  const raxo = dishesOf(CHOICES_FIXTURE).find((dish) => dish.id === 'p-3') as Dish
+  const dish = { ...raxo, modifier_groups: groups, ...change }
+  const data = {
+    ...CHOICES_FIXTURE,
+    menu: { categories: [{ slug: 'carnes', name: 'Carnes', items: [dish] }] },
+    today: { ...CHOICES_FIXTURE.today, plato_del_dia: null },
+  }
+  document.body.innerHTML = renderToStaticMarkup(
+    place === 'page'
+      ? createElement(DishPage, { dish, lang: 'es', data })
+      : createElement(PageBody, { route: 'carta', lang: 'es', data }),
+  )
+}
+
+/** A part of the dish itself, never the one of an option. */
+const ownPart = (selector: string) =>
+  [...card('p-3').querySelectorAll<HTMLElement>(selector)].find(
+    (element) => element.closest('[data-option]') === null,
+  ) as HTMLElement
+
+describe.each(['carta', 'page'] as const)('the options of a dish on the %s', (place) => {
+  it('hides and unticks an option that contains the allergen, and keeps the others', () => {
+    openRaxo(place, [groupOf(1, choice('m-1', [contains('huevo')]), choice('m-2'))])
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('[data-group] input')]
+    for (const input of inputs) {
+      input.type = 'checkbox'
+      input.checked = true
+    }
+    expect(applyFilter(document, ['huevo'], NAMES)).toEqual({ shown: 1, hidden: 0 })
+    expect([option('m-1').hidden, option('m-2').hidden]).toEqual([true, false])
+    expect(inputs.map((input) => input.checked)).toEqual([false, true])
+    expect(card('p-3').hidden).toBe(false)
+  })
+
+  it('tells the page when it unticks an option, so the total follows', () => {
+    openRaxo(place, [groupOf(0, choice('m-1', [contains('huevo')]), choice('m-2'))])
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('[data-group] input')]
+    const changed: string[] = []
+    const note = (event: Event) => changed.push((event.target as HTMLInputElement).value)
+    document.body.addEventListener('change', note)
+    for (const input of inputs) input.checked = true
+    applyFilter(document, ['huevo'], NAMES)
+    applyFilter(document, ['huevo'], NAMES)
+    document.body.removeEventListener('change', note)
+    expect(changed).toEqual(['m-1'])
+  })
+
+  it('keeps an option with traces and shows the note only on it', () => {
+    openRaxo(place, [groupOf(1, choice('m-1', [traces('leche')]), choice('m-2'))])
+    applyFilter(document, ['leche'], NAMES)
+    expect(option('m-1').hidden).toBe(false)
+    expect(part(option('m-1'), 'data-traces-note').hidden).toBe(false)
+    expect(part(option('m-1'), 'data-traces-note').textContent).toContain('Lácteos')
+    expect(part(option('m-2'), 'data-traces-note').hidden).toBe(true)
+    expect(ownPart('[data-traces-note]').hidden).toBe(true)
+    expect(card('p-3').hidden).toBe(false)
+  })
+
+  it('shows the traces of the dish on the dish, not on its options', () => {
+    openRaxo(place, [groupOf(1, choice('m-1'))], { allergens: [traces('leche')] })
+    applyFilter(document, ['leche'], NAMES)
+    expect(ownPart('[data-traces-note]').hidden).toBe(false)
+    expect(ownPart('[data-traces-note]').textContent).toContain('Lácteos')
+    expect(part(option('m-1'), 'data-traces-note').hidden).toBe(true)
+    expect(part(option('m-1'), 'data-traces-note').textContent).toBe('')
+  })
+
+  it.each([
+    [0, 0, false],
+    [1, 0, true],
+    [1, 1, false],
+    [2, 1, true],
+    [2, 2, false],
+  ])('with a minimum of %i and %i safe options, is excluded: %s', (min, safe, isExcluded) => {
+    const options = Array.from({ length: safe }, (_, index) => choice(`m-safe-${index}`))
+    openRaxo(place, [groupOf(min, choice('m-1', [contains('huevo')]), ...options)])
+    applyFilter(document, ['huevo'], NAMES)
+    expect(option('m-1').hidden).toBe(true)
+    expect(card('p-3').hidden).toBe(isExcluded)
+    expect(card('p-3').hasAttribute('data-excluded')).toBe(isExcluded)
+  })
+
+  it('is excluded when only one of its groups falls short', () => {
+    openRaxo(place, [groupOf(0, choice('m-1')), groupOf(1, choice('m-2', [contains('huevo')]))])
+    expect(applyFilter(document, ['huevo'], NAMES)).toEqual({ shown: 0, hidden: 1 })
+  })
+
+  it('is excluded when the dish itself has the allergen, whatever its options are', () => {
+    openRaxo(place, [groupOf(1, choice('m-1'))], { allergens: [contains('huevo')] })
+    applyFilter(document, ['huevo'], NAMES)
+    expect(card('p-3').hidden).toBe(true)
+    expect(option('m-1').hidden).toBe(false)
+  })
+
+  it('brings its options and itself back when the filter is cleared', () => {
+    openRaxo(place, [
+      groupOf(1, choice('m-1', [contains('huevo')]), choice('m-2', [traces('leche')])),
+      groupOf(2, choice('m-3', [contains('leche')]), choice('m-4')),
+    ])
+    applyFilter(document, ['huevo', 'leche'], NAMES)
+    expect(card('p-3').hidden).toBe(true)
+    expect(applyFilter(document, [], NAMES)).toEqual({ shown: 1, hidden: 0 })
+    expect(card('p-3').hidden).toBe(false)
+    expect(document.querySelectorAll('[data-excluded], [data-option][hidden]')).toHaveLength(0)
+    for (const note of document.querySelectorAll<HTMLElement>('[data-traces-note]'))
+      expect(note.hidden).toBe(true)
+  })
+
+  const liveMenu = (dish: object, modifiers?: object[]) =>
+    ({
+      categories: [
+        { items: [{ id: 'p-3', ...dish, ...(modifiers && { modifier_groups: [{ modifiers }] }) }] },
+      ],
+    }) as never
+
+  it('gets the live allergens of its options, each on its own option', () => {
+    openRaxo(place, [groupOf(1, choice('m-1'), choice('m-2'))])
+    const own = { allergens: [], allergens_confirmed: true }
+    const modifiers = [
+      { id: 'm-1', allergens: [contains('huevo'), traces('leche')], allergens_confirmed: true },
+      { id: 'm-2', allergens: [], allergens_confirmed: false },
+    ]
+    applyLiveAllergens(document, liveMenu(own, modifiers))
+    expect(option('m-1').dataset['allergens']).toBe('huevo')
+    expect(option('m-1').dataset['traces']).toBe('leche')
+    expect(visibleText(option('m-1'))).toContain('(trazas)')
+    expect(part(option('m-1'), 'data-no-info').hidden).toBe(true)
+    expect(part(option('m-2'), 'data-no-info').hidden).toBe(false)
+    expect(visibleText(option('m-2'))).not.toContain('Sin alérgenos declarados')
+    expect(ownPart('[data-no-info]').hidden).toBe(true)
+    expect(ownPart('.dish-allergens').textContent).toContain('Sin alérgenos declarados')
+    applyFilter(document, ['huevo'], NAMES)
+    expect(option('m-1').hidden).toBe(true)
+  })
+
+  it('gets its own live allergens without touching those of its options', () => {
+    openRaxo(place, [groupOf(1, choice('m-1'))])
+    const before = option('m-1').outerHTML
+    applyLiveAllergens(
+      document,
+      liveMenu({ allergens: [contains('huevo')], allergens_confirmed: false }),
+    )
+    expect(option('m-1').outerHTML).toBe(before)
+    expect(card('p-3').dataset['allergens']).toBe('huevo')
+    expect(ownPart('.dish-allergens').querySelectorAll('.allergen')).toHaveLength(1)
+    expect(ownPart('[data-no-info]').hidden).toBe(false)
+  })
+})
+
 describe('applyLiveAllergens', () => {
-  const contains = (code: string) => ({ code, name: code, may_contain: false })
-  const traces = (code: string) => ({ code, name: code, may_contain: true })
   const live = (dish: object, choice: object = {}) => ({
     categories: [{ items: [{ id: 'p-3', is_available: true, ...dish }] }],
     bundles: [

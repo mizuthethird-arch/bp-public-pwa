@@ -244,7 +244,6 @@
       "traces": "trazas",
       "tracesNote": "Pode conter trazas de {names}.",
       "noInfo": "Sen información de alérxenos. Pregunta na barra.",
-      "optionsNoInfo": "As opcións non levan información de alérxenos. Pregunta na barra.",
       "filter": {
         "open": "Alérxenos: excluír",
         "title": "Excluír alérxenos",
