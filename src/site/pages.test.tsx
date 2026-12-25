@@ -7,7 +7,6 @@ import { ACCOUNT_TEXTS } from '../account/texts'
 import { TEXTS } from './texts'
 import { ALLERGENS, PROFILE_CODES } from './allergen-filter'
 import { LANGS } from './lang'
-import { TEXTS } from './texts'
 import type { Dish, Lang, SiteData } from './types'
 
 const dish = (extra: Partial<Dish> = {}): Dish => ({
