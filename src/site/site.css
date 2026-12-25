@@ -208,8 +208,8 @@
   gap: 8px;
   width: 100%;
   max-width: 420px;
-}
-.pub .table-service .card-flat {
+  padding: 16px;
+  background: var(--paper);
   color: var(--ink);
 }
 .pub .table-service .toast {
