@@ -1,8 +1,10 @@
+import { dateTile } from '../content/dates'
 import { Plate } from './Art'
 import { Choices } from './Choices'
 import { formatPrice } from './format'
 import type { SiteTexts } from './texts'
-import type { Bundle } from './types'
+import type { Bundle, Lang } from './types'
+import { versionOf } from './version'
 
 const WORKDAYS = '1,2,3,4,5'
 const WEEKEND = '6,7'
@@ -19,8 +21,29 @@ function daysText(days: number[], texts: SiteTexts): string {
   return known[sorted.join(',')] ?? sorted.map((day) => names[day - 1]).join(', ')
 }
 
+/** The first and the last day a combo is sold, such as "Del 24 dic al 31 dic". Null when it has no dates. */
+function datesText({ starts_on: from, ends_on: to }: Bundle, lang: Lang, texts: SiteTexts) {
+  const text = texts.carta.bundles.dates
+  const short = (date: string) => {
+    const { day, month } = dateTile(date, lang)
+    return `${day} ${month}`
+  }
+  if (from && to) return text.both.replace('{from}', short(from)).replace('{to}', short(to))
+  if (from) return text.from.replace('{from}', short(from))
+  return to ? text.to.replace('{to}', short(to)) : null
+}
+
 /** A combo, such as the menú del día: when it is served and one choice for each course. */
-export function BundleCard({ bundle, texts }: { bundle: Bundle; texts: SiteTexts }) {
+export function BundleCard({
+  bundle,
+  lang,
+  texts,
+}: {
+  bundle: Bundle
+  lang: Lang
+  texts: SiteTexts
+}) {
+  const dates = datesText(bundle, lang, texts)
   const soldOut = !bundle.courses.every((course) =>
     course.options.some((option) => option.is_available),
   )
@@ -29,6 +52,7 @@ export function BundleCard({ bundle, texts }: { bundle: Bundle; texts: SiteTexts
       className={`dish card${soldOut ? ' is-sold-out' : ''}`}
       data-dish={bundle.id}
       data-bundle
+      data-version={versionOf(bundle)}
     >
       <div className="thumb">
         <Plate />
@@ -40,6 +64,7 @@ export function BundleCard({ bundle, texts }: { bundle: Bundle; texts: SiteTexts
         <p className="dish-price">{formatPrice(bundle.price_cents)}</p>
         <p className="muted">
           {`${daysText(bundle.days, texts)} · ${bundle.starts_at}–${bundle.ends_at}`}
+          {dates !== null && ` · ${dates}`}
         </p>
         {bundle.courses.map((course) => (
           <Choices

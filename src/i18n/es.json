@@ -239,7 +239,12 @@
         "everyDay": "Todos los días",
         "workdays": "Lun–Vie",
         "weekend": "Sáb–Dom",
-        "days": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+        "days": ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
+        "dates": {
+          "both": "Del {from} al {to}",
+          "from": "Desde el {from}",
+          "to": "Hasta el {to}"
+        }
       },
       "traces": "trazas",
       "tracesNote": "Puede contener trazas de {names}.",
@@ -548,7 +553,24 @@
     "for": "Para la mesa {label}",
     "bill": "Se suma a la cuenta de la mesa. Pagas al final, como siempre.",
     "done": "¡Marchando para la mesa {label}!",
-    "more": "Pedir algo más"
+    "more": "Pedir algo más",
+    "service": {
+      "order": "Pedir a la mesa",
+      "waiter": "Llamar al camarero",
+      "bill": "Pedir la cuenta",
+      "sentTitle": "Aviso enviado",
+      "sent": "Alguien del equipo pasa por la mesa {label} enseguida.",
+      "billTitle": "Te traemos la cuenta",
+      "billTotal": "Total en mesa: {total}.",
+      "billPay": "Puedes pagar con tarjeta o efectivo.",
+      "failed": "No hemos podido avisar. Prueba otra vez o llama al camarero.",
+      "tooMany": "Ya hemos avisado. Danos un momento.",
+      "open": "Ya en la mesa",
+      "opened": "Abierta",
+      "paid": "Pagado",
+      "total": "Total",
+      "help": "Este enlace es solo para la mesa {label}."
+    }
   },
   "reservation": {
     "eyebrow": "Reservar mesa",

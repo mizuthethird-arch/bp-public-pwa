@@ -36,6 +36,9 @@ export interface Bundle {
   days: number[]
   starts_at: string
   ends_at: string
+  /** The first and the last day on sale, YYYY-MM-DD. */
+  starts_on?: string | null
+  ends_on?: string | null
   courses: { name: string; options: BundleOption[] }[]
 }
 

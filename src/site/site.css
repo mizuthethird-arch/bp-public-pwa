@@ -202,6 +202,19 @@
 .pub .table-band p {
   margin: 0;
 }
+.pub .table-service {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+}
+.pub .table-service .card-flat {
+  color: var(--ink);
+}
+.pub .table-service .toast {
+  min-width: 0;
+}
 .pub .table-band .table-name {
   font-size: 40px;
   font-weight: 700;

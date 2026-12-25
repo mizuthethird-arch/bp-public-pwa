@@ -7,6 +7,7 @@ import { ACCOUNT_TEXTS } from '../account/texts'
 import { TEXTS } from './texts'
 import { ALLERGENS, PROFILE_CODES } from './allergen-filter'
 import { LANGS } from './lang'
+import { dateTile } from '../content/dates'
 import type { Dish, Lang, SiteData } from './types'
 
 const dish = (extra: Partial<Dish> = {}): Dish => ({
@@ -205,7 +206,7 @@ describe('T154 the carta', () => {
 })
 
 describe('the choices of a dish', () => {
-  const page = (data: SiteData, lang: 'es' | 'gl' = 'es') => {
+  const page = (data: SiteData, lang: Lang = 'es') => {
     const box = document.createElement('div')
     box.innerHTML = html('carta', data, lang)
     return box
@@ -263,9 +264,31 @@ describe('the choices of a dish', () => {
     const old = page(FIXTURE)
     expect(old.querySelector('[data-group]')).toBeNull()
     expect(old.querySelector('[data-bundle]')).toBeNull()
-    expect(old.textContent).not.toContain('Menús y combos')
-    const none = page({ ...FIXTURE, menu: { ...FIXTURE.menu, bundles: [] } })
-    expect(none.textContent).not.toContain('Menús y combos')
+  })
+
+  it.each([
+    ['without the key', FIXTURE.menu, true, '0'],
+    ['with none', { ...FIXTURE.menu, bundles: [] }, true, '0'],
+    ['with one', CHOICES_FIXTURE.menu, false, '1'],
+  ])('keeps the section and the tab of the combos in a menu %s', (_, menu, isHidden, count) => {
+    const root = page({ ...FIXTURE, menu })
+    const section = root.querySelector('section[data-bundles]') as HTMLElement
+    const tab = root.querySelector('.cat-tabs a[href="#carta-menus"]') as HTMLElement
+    expect(section.getAttribute('aria-labelledby')).toBe('carta-menus')
+    expect(section.hasAttribute('data-category')).toBe(true)
+    expect(section.querySelector('h2')?.id).toBe('carta-menus')
+    expect(section.querySelectorAll('.dgrid [data-bundle]')).toHaveLength(Number(count))
+    expect(section.hidden).toBe(isHidden)
+    expect(tab.hidden).toBe(isHidden)
+    expect(tab.querySelector('small')?.textContent).toBe(count)
+  })
+
+  it('keeps the options of every dish card in one place, also when there are none', () => {
+    const cards = all(page(CHOICES_FIXTURE), '[data-dish]:not([data-bundle])')
+    const places = cards.map((card) => all(card, '[data-choices]').length)
+    const groups = cards.map((card) => all(card, '[data-choices] [data-group]').length)
+    expect(places).toEqual([1, 1, 1, 1])
+    expect(groups).toEqual([2, 0, 0, 2])
   })
 
   it('writes names with HTML as text', () => {
@@ -337,6 +360,45 @@ describe('the choices of a dish', () => {
     const bundles = menu.bundles?.map((bundle) => ({ ...bundle, days: [...days] }))
     const root = page({ ...CHOICES_FIXTURE, menu: { ...menu, bundles } }, lang)
     expect(root.querySelector('[data-bundle]')?.textContent).toContain(`${text} · 13:00–16:00`)
+  })
+
+  it.each([
+    ['es', '2026-12-24', '2026-12-31', 'Del 24 dic al 31 dic'],
+    ['es', '2026-12-24', null, 'Desde el 24 dic'],
+    ['es', null, '2026-12-31', 'Hasta el 31 dic'],
+    ['es', '2026-12-24', '2026-12-24', 'Del 24 dic al 24 dic'],
+    ['gl', '2026-12-24', '2026-12-31', 'Do 24 {dic} ao 31 {dic}'],
+    ['gl', '2026-12-24', null, 'Desde o 24 {dic}'],
+    ['gl', null, '2026-12-31', 'Ata o 31 {dic}'],
+    ['en', '2026-12-24', '2026-12-31', 'From 24 Dec to 31 Dec'],
+    ['en', '2026-12-24', null, 'From 24 Dec'],
+    ['en', null, '2026-12-31', 'Until 31 Dec'],
+    ['pt', '2026-12-24', '2026-12-31', 'De 24 dez a 31 dez'],
+    ['pt', '2026-12-24', null, 'A partir de 24 dez'],
+    ['pt', null, '2026-12-31', 'Até 31 dez'],
+  ] as const)(
+    'writes the dates of a combo in %s, from %s to %s',
+    (lang, starts_on, ends_on, text) => {
+      const { menu } = CHOICES_FIXTURE
+      const bundles = menu.bundles?.map((bundle) => ({ ...bundle, starts_on, ends_on }))
+      const root = page({ ...CHOICES_FIXTURE, menu: { ...menu, bundles } }, lang)
+      const when = all(root, '[data-bundle] .muted').find((line) =>
+        line.textContent.includes('13:00–16:00'),
+      )
+      const dates = text.replaceAll('{dic}', dateTile('2026-12-24', lang).month)
+      expect(when?.textContent.endsWith(`13:00–16:00 · ${dates}`)).toBe(true)
+    },
+  )
+
+  it.each([
+    ['null dates', { starts_on: null, ends_on: null }],
+    ['no dates, as in an older menu', {}],
+  ])('writes only the days and hours of a combo with %s', (_name, dates) => {
+    const { menu } = CHOICES_FIXTURE
+    const bundles = menu.bundles?.map((bundle) => ({ ...bundle, ...dates }))
+    const root = page({ ...CHOICES_FIXTURE, menu: { ...menu, bundles } })
+    const lines = all(root, '[data-bundle] .muted').map((line) => line.textContent)
+    expect(lines).toContain('Lun–Vie · 13:00–16:00')
   })
 
   it('shows a combo as sold out when a course has nothing left', () => {

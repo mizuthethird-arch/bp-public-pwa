@@ -14,15 +14,20 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 const found = (label = '4') => json(200, { table_label: label, zone_name: 'Terraza' })
 const refused = (status: number, code: string) => json(status, { error: { code } })
 
+const NO_BILL = { table_label: '4', lines: [], total_cents: 0, paid_cents: 0 }
+
 const clearHash = vi.fn()
 const changed = vi.fn()
+const bill = vi.fn()
 
 function show(hash: string, fetcher = vi.fn(), lang: 'es' | 'gl' = 'es') {
+  const route = (url: string, init: RequestInit) =>
+    url.endsWith('/bill') ? bill(url, init) : fetcher(url, init)
   return render(
     <TableBanner
       lang={lang}
       hash={hash}
-      fetcher={fetcher as unknown as typeof fetch}
+      fetcher={route as unknown as typeof fetch}
       session={sessionStorage}
       clearHash={clearHash}
     />,
@@ -37,6 +42,7 @@ beforeEach(() => {
   sessionStorage.clear()
   clearHash.mockReset()
   changed.mockReset()
+  bill.mockReset().mockImplementation(() => Promise.resolve(json(200, NO_BILL)))
   window.addEventListener('bp-table', changed)
 })
 afterEach(() => window.removeEventListener('bp-table', changed))
@@ -162,6 +168,32 @@ describe('coming back without a QR', () => {
     expect(stored()).toBeNull()
     expect(changed).toHaveBeenCalledTimes(1)
     expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('the service of the table', () => {
+  it('comes with the table, inside its section', async () => {
+    show(HASH, vi.fn().mockResolvedValue(found()))
+    const name = await screen.findByText('Mesa 4')
+    const waiter = screen.getByRole('button', { name: 'Llamar al camarero' })
+    expect(name.closest('section')).toContainElement(waiter)
+    expect(bill).toHaveBeenCalledWith(`/api/v1/qr/${TOKEN}/bill`, { cache: 'no-store' })
+  })
+
+  it('reads the bill of a stored table, and goes away with it', async () => {
+    store()
+    show('')
+    expect(screen.getByRole('button', { name: 'Pedir la cuenta' })).toBeInTheDocument()
+    expect(bill).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Salir de la mesa' }))
+    expect(screen.queryByRole('button', { name: 'Pedir la cuenta' })).not.toBeInTheDocument()
+  })
+
+  it('is not there with a dead QR', async () => {
+    show(HASH, vi.fn().mockResolvedValue(refused(410, 'qr_rotated')))
+    await screen.findByRole('alert')
+    expect(screen.queryByRole('button', { name: 'Llamar al camarero' })).not.toBeInTheDocument()
+    expect(bill).not.toHaveBeenCalled()
   })
 })
 
