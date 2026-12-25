@@ -3,7 +3,7 @@ import { dateTile } from '../content/dates'
 import { Allergens } from './Allergens'
 import { LineIcon, Plate, StreetPlan, Waiter, type ArtIcon } from './Art'
 import { BundleCard } from './BundleCard'
-import { Choices } from './Choices'
+import { DishChoices } from './Choices'
 import { AgendaBoard } from './AgendaBoard'
 import { Announcements, HistoriaText, NextEvents } from './content'
 import { HouseCards } from './HouseCards'
@@ -168,9 +168,7 @@ function DishCard({
           texts={texts}
         />
         <Sheet dish={dish} texts={texts} names={names} />
-        {dish.modifier_groups?.map((group) => (
-          <Choices key={group.id} group={group} texts={texts} />
-        ))}
+        <DishChoices groups={dish.modifier_groups ?? []} texts={texts} />
         <p className="dish-add">
           {dish.variants.map((variant) => (
             <button
@@ -342,12 +340,10 @@ function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: 
         <FilterIsland lang={lang} />
         <nav className="cat-tabs" aria-label={texts.carta.categories}>
           <b className="t-sh">{texts.carta.categories}</b>
-          {bundles.length > 0 && (
-            <a href="#carta-menus">
-              {texts.carta.bundles.heading}
-              <small>{bundles.length}</small>
-            </a>
-          )}
+          <a href="#carta-menus" hidden={bundles.length === 0}>
+            {texts.carta.bundles.heading}
+            <small>{bundles.length}</small>
+          </a>
           {data.menu.categories.map((category) => (
             <a key={category.slug} href={`#cat-${category.slug}`}>
               {category.name}
@@ -377,18 +373,21 @@ function Carta({ data, texts, lang }: { data: SiteData; texts: SiteTexts; lang: 
             </div>
           </section>
         )}
-        {bundles.length > 0 && (
-          <section aria-labelledby="carta-menus" data-category>
-            <h2 id="carta-menus" className="secband">
-              {texts.carta.bundles.heading}
-            </h2>
-            <div className="dgrid">
-              {bundles.map((bundle) => (
-                <BundleCard key={bundle.id} bundle={bundle} texts={texts} />
-              ))}
-            </div>
-          </section>
-        )}
+        <section
+          aria-labelledby="carta-menus"
+          data-category
+          data-bundles
+          hidden={bundles.length === 0}
+        >
+          <h2 id="carta-menus" className="secband">
+            {texts.carta.bundles.heading}
+          </h2>
+          <div className="dgrid">
+            {bundles.map((bundle) => (
+              <BundleCard key={bundle.id} bundle={bundle} lang={lang} texts={texts} />
+            ))}
+          </div>
+        </section>
         {empty && <p className="muted">{texts.carta.empty}</p>}
         {data.menu.categories.map((category) => (
           <section key={category.slug} aria-labelledby={`cat-${category.slug}`} data-category>

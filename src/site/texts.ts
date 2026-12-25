@@ -72,6 +72,8 @@ export interface SiteTexts {
     bundles: {
       heading: string
       everyDay: string
+      /** From one day to another, only the first day and only the last day. */
+      dates: { both: string; from: string; to: string }
       workdays: string
       weekend: string
       days: string[]

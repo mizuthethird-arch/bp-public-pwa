@@ -18,7 +18,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { CHECKOUT_TEXTS } from './checkout-texts'
 import { CHOICES_FIXTURE } from './fixtures'
 import { PageBody } from './pages'
-import type { SiteData } from './types'
+import type { Bundle, Dish, Menu, SiteData } from './types'
 
 const store = (value: string | null) => ({ getItem: () => value })
 const menu = (available: boolean) => ({
@@ -36,10 +36,13 @@ function page(): void {
 
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.spyOn(document, 'addEventListener')
   sessionStorage.clear()
   localStorage.clear()
 })
 afterEach(() => {
+  for (const [type, listener] of vi.mocked(document.addEventListener).mock.calls)
+    if (type === 'bp-menu') document.removeEventListener(type, listener)
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -84,7 +87,7 @@ describe('watchAvailability', () => {
     ) as unknown as typeof fetch
     const stop = watchAvailability(document, 'Agotado', fetcher)
     await vi.advanceTimersByTimeAsync(0)
-    expect(fetcher).toHaveBeenCalledWith('/api/v1/menu', { cache: 'no-store' })
+    expect(fetcher).toHaveBeenCalledWith('/api/v1/menu?locale=es', { cache: 'no-store' })
     expect(document.querySelector('[data-dish="p-1"]')?.classList.contains('is-sold-out')).toBe(
       true,
     )
@@ -96,6 +99,15 @@ describe('watchAvailability', () => {
     await vi.advanceTimersByTimeAsync(60_000)
     window.dispatchEvent(new Event('focus'))
     expect(fetcher).toHaveBeenCalledTimes(3)
+  })
+
+  it.each(['es', 'gl', 'en', 'pt'])('reads the menu in the language of a page in %s', (lang) => {
+    page()
+    document.documentElement.lang = lang
+    const fetcher = vi.fn(() => Promise.resolve({ ok: false })) as unknown as typeof fetch
+    watchAvailability(document, 'Agotado', fetcher)()
+    document.documentElement.lang = ''
+    expect(fetcher).toHaveBeenCalledWith(`/api/v1/menu?locale=${lang}`, { cache: 'no-store' })
   })
 
   it('does not read while the page is hidden and ignores an error or a bad answer', async () => {
@@ -635,7 +647,10 @@ describe('the table island', () => {
 
   async function open(address: string, lang: string, answer: () => Response) {
     window.history.replaceState({}, '', address)
-    const fetcher = vi.fn(() => Promise.resolve(answer()))
+    const bill = { table_label: '4', lines: [], total_cents: 0, paid_cents: 0 }
+    const fetcher = vi.fn((url: string) =>
+      Promise.resolve(url.endsWith('/bill') ? new Response(JSON.stringify(bill)) : answer()),
+    )
     vi.stubGlobal('fetch', fetcher)
     document.body.innerHTML = `<div data-island="table" data-lang="${lang}"></div>`
     await act(async () => {
@@ -907,5 +922,209 @@ describe('the current tab of the header', () => {
     Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
     document.body.innerHTML = header(' aria-current="page"')
     expect(() => mountIslands(document)).not.toThrow()
+  })
+})
+
+describe('the page after a live menu', () => {
+  const { menu: printed } = CHOICES_FIXTURE
+  const lunch = printed.bundles?.[0] as Bundle
+  const stew: Bundle = {
+    ...lunch,
+    id: 'b-2',
+    name: 'Cocido completo',
+    courses: [
+      {
+        name: 'Plato',
+        options: [
+          {
+            id: 'o-cocido',
+            variant_id: 'v-cocido',
+            name: 'Cocido',
+            price_delta_cents: 0,
+            is_available: true,
+            allergens: [{ code: 'gluten', name: 'Gluten', may_contain: false }],
+            allergens_confirmed: true,
+          },
+          {
+            id: 'o-lacon',
+            variant_id: 'v-lacon',
+            name: 'Lacón',
+            price_delta_cents: 0,
+            is_available: false,
+            allergens: [],
+            allergens_confirmed: true,
+          },
+        ],
+      },
+    ],
+  }
+  const stewOptions = stew.courses.flatMap((course) => course.options)
+  const withStew = (change: Partial<Bundle> = {}): Menu => ({
+    ...printed,
+    bundles: [lunch, { ...stew, ...change }],
+  })
+  const withOptions = (isAvailable: boolean) =>
+    stew.courses.map((course) => ({
+      ...course,
+      options: course.options.map((option) => ({
+        ...option,
+        is_available: isAvailable,
+        allergens: [{ code: 'leche', name: 'Lácteos', may_contain: false }],
+      })),
+    }))
+  const withGroups = (groups: Dish['modifier_groups']): Menu => ({
+    ...printed,
+    categories: printed.categories.map((category) => ({
+      ...category,
+      items: category.items.map((dish) =>
+        dish.id === 'p-3' ? { ...dish, modifier_groups: groups ?? [] } : dish,
+      ),
+    })),
+  })
+
+  let live: Menu
+  const find = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T
+  const cardOf = (id: string) => find(`[data-dish="${id}"]`)
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+  async function open(first: Menu): Promise<void> {
+    live = first
+    document.body.innerHTML = renderToStaticMarkup(
+      <PageBody route="carta" lang="es" data={CHOICES_FIXTURE} />,
+    )
+    await act(async () => {
+      mountIslands(document)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+  }
+
+  async function read(next: Menu): Promise<void> {
+    live = next
+    await wait(30_000)
+  }
+
+  async function search(text: string): Promise<void> {
+    await act(() => {
+      const input = find<HTMLInputElement>('#carta-search')
+      input.value = text
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+  }
+
+  beforeEach(() => {
+    delete document.documentElement.dataset['ordersBlocked']
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.startsWith('/api/v1/menu')
+            ? { ok: true, status: 200, json: () => Promise.resolve(live) }
+            : { ok: false, status: 503 },
+        ),
+      ),
+    )
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    delete document.documentElement.dataset['ordersBlocked']
+    document.body.innerHTML = ''
+  })
+
+  it('hides a new combo that the allergen filter excludes', async () => {
+    localStorage.setItem('bp-allergens', '{"codes":["gluten"],"saved":false}')
+    await open(withStew())
+    expect(find('[data-option="o-cocido"]').hidden).toBe(true)
+    expect(find('[data-option="o-lacon"]').hidden).toBe(false)
+    expect(cardOf('b-2').hidden).toBe(false)
+    await read(withStew({ courses: [{ name: 'Plato', options: stewOptions.slice(0, 1) }] }))
+    expect(cardOf('b-2').hidden).toBe(true)
+    expect(cardOf('b-1').hidden).toBe(false)
+  })
+
+  it('hides a new option of a dish that the allergen filter excludes', async () => {
+    localStorage.setItem('bp-allergens', '{"codes":["leche"],"saved":false}')
+    const milk = [{ code: 'leche', name: 'Lácteos', may_contain: false }]
+    const modifiers = [
+      { id: 'm-nata', name: 'Nata', price_delta_cents: 0, allergens: milk },
+      { id: 'm-ajo', name: 'Ajo', price_delta_cents: 0, allergens: [] },
+    ]
+    await open(
+      withGroups([{ id: 'g-nuevo', name: 'Salsa', min_choices: 1, max_choices: 1, modifiers }]),
+    )
+    const hidden = (id: string) =>
+      [...document.querySelectorAll<HTMLElement>(`[data-option="${id}"]`)].map((one) => one.hidden)
+    expect(hidden('m-nata')).toEqual([true, true])
+    expect(hidden('m-ajo')).toEqual([false, false])
+  })
+
+  it('finds a new combo, and keeps out the one the search does not find', async () => {
+    await open(printed)
+    await search('cocido completo')
+    expect(find('[data-no-results]')).not.toBeNull()
+    await read(withStew())
+    expect(cardOf('b-2').hidden).toBe(false)
+    expect(cardOf('b-1').hidden).toBe(true)
+    expect(find('[data-bundles]').hidden).toBe(false)
+    expect(find('[data-no-results]')).toBeNull()
+    await search('albarino')
+    await read(withStew({ price_cents: 1500 }))
+    expect(cardOf('b-2').hidden).toBe(true)
+    expect(find('[data-bundles]').hidden).toBe(true)
+  })
+
+  it('marks the sold out options of a new combo, then the combo', async () => {
+    await open(withStew())
+    expect(find<HTMLInputElement>('[value="o-lacon"]').disabled).toBe(true)
+    expect(find<HTMLInputElement>('[value="o-cocido"]').disabled).toBe(false)
+    expect(cardOf('b-2').classList.contains('is-sold-out')).toBe(false)
+    await read(withStew({ courses: withOptions(false) }))
+    expect(cardOf('b-2').classList.contains('is-sold-out')).toBe(true)
+    expect(cardOf('b-2').querySelectorAll('.tag-out')).toHaveLength(1)
+    expect(find<HTMLButtonElement>('[data-add="b-2"]').disabled).toBe(true)
+  })
+
+  it('draws a combo again after the page wrote its marks and allergens on it', async () => {
+    await open(withStew())
+    await read(withStew({ courses: withOptions(false) }))
+    await read(withStew({ name: 'Cocido gallego', courses: withOptions(false) }))
+    expect(cardOf('b-2').querySelector('h3')?.textContent).toBe('Cocido gallego')
+    expect(cardOf('b-2').querySelectorAll('.tag-out')).toHaveLength(1)
+    await read(withStew({ name: 'Cocido de la casa', courses: withOptions(true) }))
+    expect(cardOf('b-2').querySelector('h3')?.textContent).toBe('Cocido de la casa')
+    expect(cardOf('b-2').querySelector('.tag-out')).toBeNull()
+    expect(cardOf('b-2').classList.contains('is-sold-out')).toBe(false)
+    expect(find('[data-option="o-cocido"] [data-allergen-list]').textContent).toBe('Lácteos')
+    expect(find<HTMLButtonElement>('[data-add="b-2"]').disabled).toBe(false)
+  })
+
+  it('blocks a new combo while the bar takes no orders', async () => {
+    await open(printed)
+    document.documentElement.dataset['ordersBlocked'] = 'true'
+    await read(withStew())
+    expect(find<HTMLButtonElement>('[data-add="b-2"]').disabled).toBe(true)
+  })
+
+  it('adds a new combo to the cart with its option', async () => {
+    await open(withStew())
+    find('[value="o-cocido"]').click()
+    find('[data-add="b-2"]').click()
+    expect(JSON.parse(sessionStorage.getItem('bp-cart') as string)).toEqual([
+      {
+        variant_id: 'b-2',
+        name: 'Cocido completo',
+        price_cents: 1350,
+        qty: 1,
+        modifiers: [{ id: 'o-cocido', name: 'Cocido' }],
+      },
+    ])
+  })
+
+  it('keeps the ticked options when the menu is read again without changes', async () => {
+    await open(withStew())
+    find('[value="o-cocido"]').click()
+    find('[value="m-queso"]').click()
+    await read(structuredClone(live))
+    expect(find<HTMLInputElement>('[value="o-cocido"]').checked).toBe(true)
+    expect(find<HTMLInputElement>('[value="m-queso"]').checked).toBe(true)
   })
 })

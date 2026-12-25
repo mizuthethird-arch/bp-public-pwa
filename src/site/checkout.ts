@@ -124,6 +124,7 @@ export async function call<T>(
   try {
     const response = await fetcher(url, init)
     if (response.status === 429) return { ok: false, code: 'rate_limited' }
+    if (response.status === 204) return { ok: true, value: undefined as T }
     const body = (await response.json()) as T & { error?: { code?: string } }
     if (response.ok) return { ok: true, value: body }
     return { ok: false, code: body.error?.code ?? 'network' }

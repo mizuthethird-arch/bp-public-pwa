@@ -239,7 +239,12 @@
         "everyDay": "Every day",
         "workdays": "Mon–Fri",
         "weekend": "Sat–Sun",
-        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "dates": {
+          "both": "From {from} to {to}",
+          "from": "From {from}",
+          "to": "Until {to}"
+        }
       },
       "traces": "traces",
       "tracesNote": "May contain traces of {names}.",
@@ -548,7 +553,24 @@
     "for": "For table {label}",
     "bill": "It is added to the table's bill. You pay at the end, as usual.",
     "done": "Coming right up for table {label}!",
-    "more": "Order something else"
+    "more": "Order something else",
+    "service": {
+      "order": "Order to the table",
+      "waiter": "Call the waiter",
+      "bill": "Ask for the bill",
+      "sentTitle": "Request sent",
+      "sent": "Someone from the team will come to table {label} right away.",
+      "billTitle": "We are bringing the bill",
+      "billTotal": "Table total: {total}.",
+      "billPay": "You can pay by card or in cash.",
+      "failed": "We could not send your request. Try again or call the waiter in person.",
+      "tooMany": "We have already let the team know. Give us a moment.",
+      "open": "Already at the table",
+      "opened": "Open",
+      "paid": "Paid",
+      "total": "Total",
+      "help": "This link is only for table {label}."
+    }
   },
   "reservation": {
     "eyebrow": "Book a table",

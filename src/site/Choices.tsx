@@ -3,7 +3,8 @@ import { Allergens } from './Allergens'
 import { codesOf } from './allergen-filter'
 import { formatPrice } from './format'
 import type { SiteTexts } from './texts'
-import type { BundleOption, Modifier } from './types'
+import type { BundleOption, Modifier, ModifierGroup } from './types'
+import { versionOf } from './version'
 
 interface Group {
   name: string
@@ -63,5 +64,16 @@ export function Choices({ group, texts }: { group: Group; texts: SiteTexts }) {
         </div>
       ))}
     </fieldset>
+  )
+}
+
+/** The place of the options of a dish, also when it has none. The live menu draws it again when they change. */
+export function DishChoices({ groups, texts }: { groups: ModifierGroup[]; texts: SiteTexts }) {
+  return (
+    <div data-choices data-version={versionOf(groups)}>
+      {groups.map((group) => (
+        <Choices key={group.id} group={group} texts={texts} />
+      ))}
+    </div>
   )
 }

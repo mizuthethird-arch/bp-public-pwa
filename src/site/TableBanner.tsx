@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { TABLE_TEXTS } from './checkout-texts'
+import { TableService } from './TableService'
 import { clearTable, fetchTable, readTable, saveTable, tokenOf } from './table'
 import type { Lang } from './types'
 
@@ -74,6 +75,13 @@ export function TableBanner({
       <p>{table.zone}</p>
       <p className="table-name">{texts.name.replace('{label}', () => table.label)}</p>
       <p>{texts.welcome}</p>
+      <TableService
+        key={table.token}
+        lang={lang}
+        token={table.token}
+        label={table.label}
+        fetcher={fetcher}
+      />
       <button type="button" className="btn" onClick={leave}>
         {texts.leave}
       </button>

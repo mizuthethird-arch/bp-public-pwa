@@ -27,16 +27,17 @@ import { safeReturn } from '../account/session'
 import { SignIn } from '../account/SignIn'
 import { langOf, prefixOf } from './lang'
 import { keepFresh, watchContent } from './live'
+import { createLiveMenu } from './live-menu'
 import { reachStep } from './analytics'
 import { GiftCardPage } from './GiftCardPage'
 import { ReservationForm } from './ReservationForm'
 import { TableBanner } from './TableBanner'
 import { Waitlist } from './Waitlist'
-import type { Lang, Size } from './types'
+import type { Lang, Menu, Size } from './types'
 
 export { normalize } from './cards'
 
-const MENU_URL = '/api/v1/menu'
+const MENU_URL = '/api/v1/menu?locale='
 const CART_KEY = 'bp-cart'
 const ORDER_KEY = 'bp-last-order'
 const STATUS_URL = '/api/v1/venue/public-status'
@@ -117,11 +118,14 @@ export function watchAvailability(
   label: string,
   fetcher: typeof fetch = fetch,
 ): () => void {
+  const lang = langOf(doc.documentElement.lang)
+  const showMenu = createLiveMenu(doc, lang)
   const refresh = (): void => {
-    fetcher(MENU_URL, { cache: 'no-store' })
-      .then((response) => (response.ok ? (response.json() as Promise<MenuAnswer>) : null))
+    fetcher(`${MENU_URL}${lang}`, { cache: 'no-store' })
+      .then((response) => (response.ok ? (response.json() as Promise<MenuAnswer & Menu>) : null))
       .then((menu) => {
         if (menu === null) return
+        showMenu(menu)
         applyAvailability(doc, menu, label)
         applyLiveAllergens(doc, menu)
         const dishes = menu.categories.flatMap((category) => category.items)

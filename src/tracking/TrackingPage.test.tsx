@@ -293,6 +293,235 @@ describe('the tracking page', () => {
   })
 })
 
+describe('the order kept up to date', () => {
+  const FULL = '2× Pulpo á feira · Media'
+  const changed = {
+    number: '48',
+    pickup_at: '2026-11-20T20:45:00.000Z',
+    total_cents: 2200,
+    items: [order.items[0]],
+  }
+  const body = (change: object) =>
+    new Response(JSON.stringify({ ...order, ...change }), { status: 200 })
+  const answer = (change: object) =>
+    fetchMock.mockImplementation(() => Promise.resolve(body(change)))
+  const reads = () =>
+    fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/orders/o-1')).length
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const focus = async () => {
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    await wait(10)
+  }
+  const send = async (status: string, at = '2026-11-20T20:12:00.000Z') => {
+    stream().send(status, at)
+    await wait(10)
+  }
+  const tag = (name: string) => screen.queryByText(name, { selector: '.tag' })
+
+  async function follow(path = `/pedido/o-1#${TOKEN}`) {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    answer({})
+    const view = show(path)
+    await screen.findByText(FULL)
+    await wait(10)
+    stream().open()
+    return view
+  }
+
+  it.each([
+    ['after 15 s', () => wait(15_000)],
+    ['when the window gets the focus', focus],
+    ['after a status event', () => send('new')],
+  ])('shows the new lines, total, number and pickup time %s', async (_name, trigger) => {
+    await follow()
+    answer(changed)
+    await trigger()
+    expect(screen.getByText('48')).toBeInTheDocument()
+    expect(screen.getByText('21:45')).toBeInTheDocument()
+    expect(screen.getByText('22,00 €', { selector: '.tot span' })).toBeInTheDocument()
+    expect(screen.queryByText('1× Tortilla de patatas')).toBeNull()
+    expect(screen.getByText('En directo')).toBeInTheDocument()
+  })
+
+  it('reads the order again every 15 s, once each time', async () => {
+    await follow()
+    const before = reads()
+    await wait(15_000)
+    expect(reads()).toBe(before + 1)
+    await wait(15_000)
+    expect(reads()).toBe(before + 2)
+  })
+
+  it('reads the order again with the customer session when the link has no token', async () => {
+    await follow('/pedido/o-1')
+    answer(changed)
+    await focus()
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/me/orders/o-1', { cache: 'no-store' })
+    expect(reads()).toBe(2)
+    expect(screen.getByText('48')).toBeInTheDocument()
+  })
+
+  it('moves the status forward when the answer is ahead of the stream', async () => {
+    await follow()
+    answer({ status: 'preparing' })
+    await focus()
+    expect(tag('Preparando')).toBeInTheDocument()
+  })
+
+  it('shows the cancelled screen when the answer says it was cancelled', async () => {
+    await follow()
+    await send('preparing')
+    answer({ status: 'cancelled' })
+    await focus()
+    expect(screen.getByRole('heading', { name: 'Lo sentimos' })).toBeInTheDocument()
+  })
+
+  it('takes only the lines, total and pickup time of an answer behind the live status', async () => {
+    await follow()
+    answer({ ...changed, status: 'new' })
+    await send('preparing')
+    expect(tag('Preparando')).toBeInTheDocument()
+    expect(screen.getByText('47')).toBeInTheDocument()
+    expect(screen.queryByText('48')).toBeNull()
+    expect(screen.getByText('21:45')).toBeInTheDocument()
+    expect(screen.getByText('22,00 €', { selector: '.tot span' })).toBeInTheDocument()
+    expect(screen.queryByText('1× Tortilla de patatas')).toBeNull()
+  })
+
+  it('keeps the live status when an answer asked for before it arrives later', async () => {
+    await follow()
+    let finish: (response: Response) => void = () => undefined
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (finish = resolve)))
+    await focus()
+    answer({ status: 'ready' })
+    await send('ready')
+    finish(body({ status: 'preparing' }))
+    await wait(10)
+    expect(screen.getByRole('heading', { name: '¡Pedido listo!' })).toBeInTheDocument()
+  })
+
+  it('keeps the time of a step when the status did not change', async () => {
+    await follow()
+    answer({ status: 'preparing' })
+    await send('preparing')
+    await wait(15_000)
+    const steps = within(screen.getByRole('list', { name: 'Estado del pedido' }))
+    expect(steps.getAllByRole('listitem')[0]).toHaveTextContent('21:08')
+    expect(steps.getAllByRole('listitem')[1]).toHaveTextContent('En la cocina · 21:12')
+  })
+
+  it.each([
+    ['fails', () => Promise.reject(new TypeError('offline'))],
+    ['is an error', () => Promise.resolve(new Response('{}', { status: 503 }))],
+    ['finds no order', () => Promise.resolve(new Response('{}', { status: 404 }))],
+  ])('keeps what is shown when the new read %s, and reads again later', async (_name, reply) => {
+    await follow()
+    fetchMock.mockImplementation(reply)
+    const before = reads()
+    await focus()
+    await wait(15_000)
+    expect(reads()).toBe(before + 2)
+    expect(screen.getByText('47')).toBeInTheDocument()
+    expect(screen.getByText(FULL)).toBeInTheDocument()
+    expect(screen.getByText('En directo')).toBeInTheDocument()
+    expect(screen.queryByText(/Reconectando/)).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    answer(changed)
+    await wait(15_000)
+    expect(screen.getByText('48')).toBeInTheDocument()
+  })
+
+  it.each(['collected', 'paid', 'cancelled'])(
+    'reads one last time after the final status %s, and then never again',
+    async (status) => {
+      await follow()
+      answer({ ...changed, status })
+      const before = reads()
+      await send(status)
+      expect(reads()).toBe(before + 1)
+      expect(screen.getByText('22,00 €', { selector: '.tot span' })).toBeInTheDocument()
+      await focus()
+      await wait(60_000)
+      expect(reads()).toBe(before + 1)
+    },
+  )
+
+  it.each(['new', 'preparing'])(
+    'stays cancelled when the last answer still says %s',
+    async (status) => {
+      await follow()
+      answer({ status })
+      await send('cancelled')
+      expect(screen.getByRole('heading', { name: 'Lo sentimos' })).toBeInTheDocument()
+    },
+  )
+
+  it('stops when a new read brings the final status', async () => {
+    await follow()
+    answer({ status: 'collected' })
+    await wait(15_000)
+    expect(tag('Recogido')).toBeInTheDocument()
+    expect(stream().closed).toBe(true)
+    const settled = reads()
+    await focus()
+    await wait(60_000)
+    expect(reads()).toBe(settled)
+  })
+
+  it('never reads again an order that was already final', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    answer({ status: 'collected' })
+    show(`/pedido/o-1#${TOKEN}`)
+    await screen.findByText(FULL)
+    await focus()
+    await wait(60_000)
+    expect(reads()).toBe(1)
+  })
+
+  it('has one poll when the stream is refused, and shows the new lines', async () => {
+    await follow()
+    stream().fail(2)
+    answer(changed)
+    const before = reads()
+    await wait(15_100)
+    expect(reads()).toBe(before + 1)
+    expect(screen.getByText('48')).toBeInTheDocument()
+    expect(screen.getByText('22,00 €', { selector: '.tot span' })).toBeInTheDocument()
+    await wait(15_000)
+    expect(reads()).toBe(before + 2)
+  })
+
+  it('stops the poll of a refused stream after a final status', async () => {
+    await follow()
+    stream().fail(2)
+    answer({ status: 'collected' })
+    await wait(15_100)
+    expect(tag('Recogido')).toBeInTheDocument()
+    const settled = reads()
+    await focus()
+    await wait(60_000)
+    expect(reads()).toBe(settled)
+  })
+
+  it.each([
+    ['connected', () => undefined],
+    ['refused', () => stream().fail(2)],
+  ])('stops every read when the page is left with the stream %s', async (_name, prepare) => {
+    const view = await follow()
+    prepare()
+    await wait(15_100)
+    const before = reads()
+    expect(before).toBe(2)
+    view.unmount()
+    await focus()
+    await wait(60_000)
+    expect(reads()).toBe(before)
+    expect(stream().closed).toBe(true)
+  })
+})
+
 describe('the tracking page for a signed-in customer', () => {
   it('reads the order with the customer session when the link has no token', async () => {
     show('/pedido/o-1')

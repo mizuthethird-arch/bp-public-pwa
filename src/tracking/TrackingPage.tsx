@@ -4,30 +4,51 @@ import { clock, euros, type Texts } from '../i18n'
 import { Icon } from '../icons/Icon'
 import { PushOptIn } from '../push/PushOptIn'
 import type { Lang } from '../site/types'
-import {
-  FINAL_STATUSES,
-  fetchMyOrder,
-  fetchOrder,
-  followOrder,
-  type Order,
-  type StatusMessage,
-} from './api'
+import { FINAL_STATUSES, fetchMyOrder, fetchOrder, followOrder, type Order } from './api'
 import { PaymentNote } from './PaymentNote'
 import { RateOrder } from './RateOrder'
 
 const TOKEN = /^[0-9a-f]{32}$/
-const POLL_MS = 15_000
+const REFRESH_MS = 15_000
 const STEPS = ['new', 'preparing', 'ready', 'collected']
 const WAITING = ['new', 'preparing']
 const RATEABLE = ['collected', 'paid']
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 
+interface Shown {
+  order: Order
+  /** When each status was reached, as far as this page knows. */
+  times: Record<string, string>
+}
+
 type Load =
-  { kind: 'loading' } | { kind: 'notFound' } | { kind: 'error' } | { kind: 'ok'; order: Order }
+  { kind: 'loading' } | { kind: 'notFound' } | { kind: 'error' } | ({ kind: 'ok' } & Shown)
 
 /** Position of a status on the four steps; paid counts as collected. */
 function stepOf(status: string): number {
   return status === 'paid' ? 3 : STEPS.indexOf(status)
+}
+
+/** Whether a status just read is older than the one on the page. */
+function isBehind(read: string, shown: string): boolean {
+  if (read === shown) return false
+  return FINAL_STATUSES.includes(shown) || (read !== 'cancelled' && stepOf(read) < stepOf(shown))
+}
+
+/** The page after a new status. */
+function withStatus({ order, times }: Shown, status: string, at: string): Shown {
+  return { order: { ...order, status }, times: { ...times, [status]: at } }
+}
+
+/** The page after reading the order again. The status never goes back. */
+function withOrder(shown: Shown, read: Order): Shown {
+  const { status } = shown.order
+  if (isBehind(read.status, status)) {
+    const { items, total_cents, pickup_at } = read
+    return { ...shown, order: { ...shown.order, items, total_cents, pickup_at } }
+  }
+  const next = { ...shown, order: read }
+  return read.status === status ? next : withStatus(next, read.status, new Date().toISOString())
 }
 
 /** Reads the order with the token of a private link, or with the customer session when the link has none. */
@@ -60,7 +81,6 @@ export function TrackingPage({
 }) {
   const valid = token === '' || TOKEN.test(token)
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
-  const [times, setTimes] = useState<Record<string, string>>({})
   const [connected, setConnected] = useState<boolean | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [liveId, setLiveId] = useState<string | null>(null)
@@ -73,8 +93,7 @@ export function TrackingPage({
           setLoad({ kind: 'notFound' })
           return
         }
-        setTimes({ new: order.placed_at })
-        setLoad({ kind: 'ok', order })
+        setLoad({ kind: 'ok', order, times: { new: order.placed_at } })
         if (!FINAL_STATUSES.includes(order.status)) setLiveId(order.id)
       })
       .catch(() => setLoad({ kind: 'error' }))
@@ -82,34 +101,42 @@ export function TrackingPage({
 
   useEffect(() => {
     if (liveId === null) return
-    function applyStatus(message: StatusMessage) {
-      setTimes((current) => ({ ...current, [message.status]: message.at }))
-      setLoad((current) => ({
-        kind: 'ok',
-        order: { ...(current as { order: Order }).order, status: message.status },
-      }))
+    let isLeft = false
+    let isRefused = false
+    const change = (next: (shown: Shown) => Shown): void =>
+      setLoad((current) => (current.kind === 'ok' ? { kind: 'ok', ...next(current) } : current))
+    const refresh = (): void => {
+      readOrder(liveId, token)
+        .then((order) => {
+          if (order === null || isLeft) return
+          change((shown) => withOrder(shown, order))
+          if (FINAL_STATUSES.includes(order.status)) end()
+        })
+        .catch(() => {
+          if (isRefused) setConnected(false)
+        })
     }
-    let poll: ReturnType<typeof setInterval> | undefined
     const stop = followOrder(liveId, {
-      onStatus: (message) => {
-        applyStatus(message)
-        if (FINAL_STATUSES.includes(message.status)) stop()
+      onStatus: ({ status, at }) => {
+        change((shown) => withStatus(shown, status, at))
+        if (FINAL_STATUSES.includes(status)) end()
+        refresh()
       },
       onConnected: setConnected,
       onRefused: () => {
-        poll = setInterval(() => {
-          readOrder(liveId, token)
-            .then((order) => {
-              if (order !== null)
-                applyStatus({ status: order.status, at: new Date().toISOString() })
-            })
-            .catch(() => setConnected(false))
-        }, POLL_MS)
+        isRefused = true
       },
     })
-    return () => {
+    const timer = setInterval(refresh, REFRESH_MS)
+    window.addEventListener('focus', refresh)
+    function end(): void {
       stop()
-      clearInterval(poll)
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+    return () => {
+      isLeft = true
+      end()
     }
   }, [liveId, token])
 
@@ -142,7 +169,7 @@ export function TrackingPage({
     )
   }
 
-  const { order } = load
+  const { order, times } = load
   const texts = order.channel === 'table' ? { ...pageTexts, ...pageTexts.table } : pageTexts
   const payment = (
     <PaymentNote

@@ -1,7 +1,7 @@
 import { Allergens } from './Allergens'
 import { codesOf } from './allergen-filter'
 import { LineIcon, Plate } from './Art'
-import { Choices } from './Choices'
+import { DishChoices } from './Choices'
 import { formatPrice } from './format'
 import {
   KIND_CLASS,
@@ -66,9 +66,7 @@ function DishOrder({ dish, size, lang }: { dish: Dish; size: Size; lang: Lang })
           <Price size={size} />
         </p>
       )}
-      {dish.modifier_groups?.map((group) => (
-        <Choices key={group.id} group={group} texts={texts} />
-      ))}
+      <DishChoices groups={dish.modifier_groups ?? []} texts={texts} />
       <section className="card-flat col" aria-labelledby="alergenos">
         <h2 id="alergenos" className="t-sh">
           {texts.carta.allergens}
