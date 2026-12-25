@@ -347,6 +347,9 @@ export function bindAdd(doc: Document, win: Window): void {
 /** Starts every island of the page. The rest of the page stays plain HTML. */
 export function mountIslands(doc: Document, win: Window & typeof globalThis = window): void {
   bindAdd(doc, win)
+  doc
+    .querySelector('.ptop .tabs [aria-current="page"]')
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   for (const element of doc.querySelectorAll<HTMLElement>('[data-island]')) {
     const island = element.dataset['island']
     if (island === 'cart') {

@@ -873,3 +873,39 @@ describe('adding a dish with choices', () => {
     expect(input(card('p-3'), 'm-queso').disabled).toBe(false)
   })
 })
+
+describe('the current tab of the header', () => {
+  const header = (current: string) =>
+    `<header class="ptop"><nav class="tabs"><a href="/">Inicio</a><a href="/agenda"${current}>Agenda</a></nav></header>`
+  const scroll = vi.fn()
+
+  beforeEach(() => {
+    scroll.mockReset()
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scroll,
+    })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('scrolls into view when the page starts', () => {
+    document.body.innerHTML = header(' aria-current="page"')
+    mountIslands(document)
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', inline: 'center' })
+    expect(scroll.mock.contexts[0]).toBe(document.querySelector('[aria-current="page"]'))
+  })
+
+  it('scrolls nothing when no tab is the current one', () => {
+    document.body.innerHTML = `${header('')}<a aria-current="page">Otro</a>`
+    expect(() => mountIslands(document)).not.toThrow()
+    expect(scroll).not.toHaveBeenCalled()
+  })
+
+  it('breaks nothing in a browser without the method', () => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    document.body.innerHTML = header(' aria-current="page"')
+    expect(() => mountIslands(document)).not.toThrow()
+  })
+})

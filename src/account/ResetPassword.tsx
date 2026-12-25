@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { prefixOf } from '../site/lang'
 import type { Lang } from '../site/types'
 import type { AccountApi } from './api'
 import { signInUrl, accountUrl } from './session'
 import { ACCOUNT_TEXTS, errorText } from './texts'
+
+const DEAD_LINK = ['invalid_link', 'link_expired']
 
 interface Props {
   lang: Lang
@@ -60,6 +63,11 @@ export function ResetPassword({ lang, api, token }: Props) {
         <p className="banner banner-err" role="alert">
           {errorText(texts, error)}
         </p>
+      )}
+      {error !== null && DEAD_LINK.includes(error) && (
+        <a className="btn wfull" href={`${prefixOf(lang)}/entrar`}>
+          {texts.askAgain}
+        </a>
       )}
       <button className="btn btn-primary wfull" type="submit" disabled={busy || token === ''}>
         {texts.saveNewPassword}

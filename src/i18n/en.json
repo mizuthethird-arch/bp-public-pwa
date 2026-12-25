@@ -441,6 +441,7 @@
     "registerTitle": "Create your account",
     "forgotTitle": "Recover your password",
     "resetTitle": "Choose a new password",
+    "askAgain": "Ask for a new link",
     "registerHelp": "We only ask for what your orders need.",
     "name": "Name",
     "email": "Email",

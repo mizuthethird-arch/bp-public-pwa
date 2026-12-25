@@ -8,6 +8,32 @@ const LOCALE: Record<Lang, string> = {
   pt: 'pt-PT',
 }
 
+const GL_WEEKDAYS = ['luns', 'martes', 'mércores', 'xoves', 'venres', 'sábado', 'domingo']
+const GL_MONTHS = [
+  'xaneiro',
+  'febreiro',
+  'marzo',
+  'abril',
+  'maio',
+  'xuño',
+  'xullo',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'decembro',
+]
+
+/** The names of a day in Galician, which Chromium browsers do not have. */
+function galicianDay(iso: string) {
+  const date = new Date(dayKey(iso))
+  return {
+    weekday: GL_WEEKDAYS[(date.getUTCDay() + 6) % 7] as string,
+    day: String(date.getUTCDate()),
+    month: GL_MONTHS[date.getUTCMonth()] as string,
+  }
+}
+
 function part(iso: string, lang: Lang, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(LOCALE[lang], { ...options, timeZone: ZONE })
     .format(new Date(iso))
@@ -16,8 +42,12 @@ function part(iso: string, lang: Lang, options: Intl.DateTimeFormatOptions): str
 
 /** The parts of the date tile of an event: weekday, day and month, short. */
 export function dateTile(iso: string, lang: Lang) {
+  if (lang === 'gl') {
+    const { weekday, day, month } = galicianDay(iso)
+    return { weekday: weekday.slice(0, 3), day, month: month.slice(0, 3) }
+  }
   return {
-    weekday: part(iso, lang, { weekday: 'short' }),
+    weekday: part(iso, lang, { weekday: 'short' }).slice(0, 3),
     day: part(iso, lang, { day: 'numeric' }),
     month: part(iso, lang, { month: 'short' }),
   }
@@ -30,6 +60,10 @@ export function dayKey(iso: string): string {
 
 /** The day of an instant in words: "viernes, 18 de diciembre". */
 export function dayTitle(iso: string, lang: Lang): string {
+  if (lang === 'gl') {
+    const { weekday, day, month } = galicianDay(iso)
+    return `${weekday}, ${day} de ${month}`
+  }
   return new Intl.DateTimeFormat(LOCALE[lang], {
     weekday: 'long',
     day: 'numeric',
@@ -40,9 +74,9 @@ export function dayTitle(iso: string, lang: Lang): string {
 
 /** The name of an ISO weekday, 1 is Monday: "Lunes" or "Lun". */
 export function weekdayName(weekday: number, lang: Lang, style: 'long' | 'short'): string {
-  const name = part(new Date(Date.UTC(2024, 0, weekday, 12)).toISOString(), lang, {
-    weekday: style,
-  })
+  const iso = new Date(Date.UTC(2024, 0, weekday, 12)).toISOString()
+  const long = lang === 'gl' ? galicianDay(iso).weekday : part(iso, lang, { weekday: 'long' })
+  const name = style === 'long' ? long : dateTile(iso, lang).weekday
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
