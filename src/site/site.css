@@ -227,12 +227,15 @@
   padding: 8px 12px;
 }
 
-.pub .checkout .list {
+.pub .list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.pub .checkout .price {
+.pub .track > .btn {
+  align-self: flex-start;
+}
+.pub .line .price {
   white-space: nowrap;
 }
 .pub .line-choices {
