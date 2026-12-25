@@ -252,7 +252,7 @@
         "close": "Fechar",
         "clear": "Limpar filtros",
         "show": "Ver {n} pratos",
-        "count": "{shown} pratos. Ocultamos {hidden}.",
+        "count": "Pratos: {shown}. Ocultamos {hidden}.",
         "without": "Sem",
         "remove": "Remover filtro sem {name}",
         "none": "Sem filtros",

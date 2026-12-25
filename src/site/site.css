@@ -214,6 +214,14 @@
   padding: 8px 12px;
 }
 
+.pub .checkout .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pub .checkout .price {
+  white-space: nowrap;
+}
 .pub .line-choices {
   display: block;
 }
@@ -1044,15 +1052,8 @@
   .pub .checkout section > .field:nth-of-type(2) {
     grid-column: auto;
   }
-  .pub .checkout .list {
-    margin: 0;
-    padding: 0;
-  }
   .pub .checkout .list .line:last-child {
     border: 0;
-  }
-  .pub .checkout .price {
-    white-space: nowrap;
   }
   .pub .checkout .h2p {
     font:

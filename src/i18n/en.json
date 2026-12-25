@@ -252,7 +252,7 @@
         "close": "Close",
         "clear": "Clear filters",
         "show": "See {n} dishes",
-        "count": "{shown} dishes. {hidden} hidden.",
+        "count": "Dishes: {shown}. {hidden} hidden.",
         "without": "No",
         "remove": "Remove the “no {name}” filter",
         "none": "No filters",
