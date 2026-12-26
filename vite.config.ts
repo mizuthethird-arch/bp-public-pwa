@@ -1,5 +1,16 @@
+import { relative, sep } from 'node:path'
+
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+
+// Every watched file is read again on each round, over the slow Windows mount. Only what the
+// page is built from is watched, so page requests do not wait behind docs or stray folders.
+const WATCHED = /^(src|public|index\.html|vite\.config\.ts|package\.json|tsconfig.*\.json|\.env.*)$/
+
+function isUnwatched(path: string) {
+  const [top] = relative(import.meta.dirname, path).split(sep)
+  return top !== '' && top !== '..' && !WATCHED.test(top)
+}
 
 export default defineConfig({
   plugins: [react()],
@@ -25,6 +36,6 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: ['pedir.bp.localhost'],
     hmr: { clientPort: 443, protocol: 'wss', host: 'pedir.bp.localhost' },
-    watch: { usePolling: true, interval: 300 },
+    watch: { usePolling: true, interval: 2000, binaryInterval: 2000, ignored: isUnwatched },
   },
 })
